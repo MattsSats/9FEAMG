@@ -99,17 +99,17 @@ window.SEASON = {
   // The week in progress. Set to null between weeks.
   live: {
     week: 12,
-    status: 'Live · Wednesday–Friday games final · Sunday noon games next',
+    status: 'Live · Sunday noon games in the 2nd quarter',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-11-29T11:56:00-06:00',
+    asOf: '2026-11-29T12:59:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Sun Nov 29, 11:56 AM CT.
+    // Yahoo API (/api/league) as of Sun Nov 29, 12:59 PM CT.
     scores: {
-      Matt: [27.50, 119.00], Tristan: [60.86, 119.90],
-      Jerger: [99.04, 140.46], DLin: [36.02, 94.08],
-      Tony: [21.14, 94.68], Pablo: [21.00, 108.76],
-      Kurt: [21.80, 72.52], 'Mr. G': [49.90, 131.25],
-      Colin: [17.40, 109.61], Andy: [90.90, 140.12]
+      Matt: [32.40, 118.15], Tristan: [89.86, 129.81],
+      Jerger: [121.84, 143.54], DLin: [51.22, 99.37],
+      Tony: [33.84, 92.94], Pablo: [27.98, 98.63],
+      Kurt: [23.80, 66.73], 'Mr. G': [86.78, 138.60],
+      Colin: [42.80, 103.41], Andy: [99.62, 130.45]
     },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
@@ -127,13 +127,27 @@ window.SEASON = {
       'Rashee Rice': 2.90, 'Kyle Monangai': 15.40, 'Davante Adams': 0.00, 'Jared Goff': 16.82,
       'George Pickens': 9.20, 'Chiefs': 10.00, 'Dallas Goedert': 1.40, 'Rico Dowdle': 5.90,
       'RJ Harvey': 0.00, 'Brandon Aubrey': 10.00, 'Rams': 11.00, 'Caleb Williams': 25.30,
-      'Cairo Santos': 8.00, 'Bears': 2.00
+      'Cairo Santos': 8.00, 'Bears': 2.00, 'C.J. Stroud': 3.28, 'Tony Pollard': 5.30,
+      'Breece Hall': -1.60, 'Dalton Schultz': 0.00, 'Malik Washington': 2.30, 'Elic Ayomanor': 0.00,
+      'Joe Burrow': 12.10, "Ja'Marr Chase": 2.00, 'Travis Etienne Jr.': 4.30, 'Dominic Zvada': 7.00,
+      'Jordyn Tyson': 4.20, 'Jordan Mason': 1.40, 'Spencer Shrader': 5.00, 'Jonathan Taylor': 12.00,
+      'Cam Skattebo': 3.20, 'Tee Higgins': 0.00, 'Bijan Robinson': 15.40, 'Carnell Tate': 0.00,
+      'Chris Rodriguez Jr.': 13.60, 'Evan McPherson': 0.00, 'Derrick Henry': 1.70, 'Caleb Douglas': 0.00,
+      'Josh Cameron': 2.90, 'Ollie Gordon II': 4.70, 'Will Reichard': 2.00, 'Jaguars': 6.00,
+      'Jakobi Meyers': 5.10, 'Tank Dell': 4.20, 'Tyler Warren': 1.10, 'Justin Jefferson': 4.90,
+      'Garrett Wilson': 4.20, 'Cam Ward': 8.88, 'Chase Brown': 0.60, 'Nico Collins': 2.30,
+      'T.J. Hockenson': 10.10, "Ka'imi Fairbairn": 4.00, 'Jets': 11.00, 'Drake London': 2.50,
+      'Woody Marks': 2.90, 'Trevor Lawrence': 4.72, 'Isaiah Likely': 0.00, 'Texans': 4.00,
+      'Parker Washington': 0.00, 'Xavier Hutchinson': 0.00, 'Bengals': 10.00, 'Zay Flowers': 0.00,
+      'Cam Little': 2.00, 'Brenton Strange': 2.60, 'Aaron Jones Sr.': 1.00, 'Chris Olave': 1.40,
+      'Malik Nabers': 7.40, 'Jason Sanders': 4.00, 'Vikings': 10.00, 'David Montgomery': 1.60,
+      'Braelon Allen': 0.00, 'Kirk Cousins': 6.60, 'Giants': 6.00
     },
-    inProgress: [],
+    inProgress: ['C.J. Stroud', 'Tony Pollard', 'Breece Hall', 'Dalton Schultz', 'Malik Washington', 'Elic Ayomanor', 'Joe Burrow', "Ja'Marr Chase", 'Travis Etienne Jr.', 'Dominic Zvada', 'Jordyn Tyson', 'Jordan Mason', 'Spencer Shrader', 'Jonathan Taylor', 'Cam Skattebo', 'Tee Higgins', 'Bijan Robinson', 'Carnell Tate', 'Chris Rodriguez Jr.', 'Evan McPherson', 'Derrick Henry', 'Caleb Douglas', 'Josh Cameron', 'Ollie Gordon II', 'Will Reichard', 'Jaguars', 'Jakobi Meyers', 'Tank Dell', 'Tyler Warren', 'Justin Jefferson', 'Garrett Wilson', 'Cam Ward', 'Chase Brown', 'Nico Collins', 'T.J. Hockenson', "Ka'imi Fairbairn", 'Jets', 'Drake London', 'Woody Marks', 'Trevor Lawrence', 'Isaiah Likely', 'Texans', 'Parker Washington', 'Xavier Hutchinson', 'Bengals', 'Zay Flowers', 'Cam Little', 'Brenton Strange', 'Aaron Jones Sr.', 'Chris Olave', 'Malik Nabers', 'Jason Sanders', 'Vikings', 'David Montgomery', 'Braelon Allen', 'Kirk Cousins', 'Giants'],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Sun 11:56 AM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Sun 12:59 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
@@ -378,7 +392,8 @@ window.SEASON = {
     8: ['Colin', 'Tristan', 'Tony', 'Kurt', 'Andy'],
     9: ['Matt', 'Tristan', 'Jerger', 'Andy', 'Colin'],
     10: ['Matt', 'Kurt', 'Jerger', 'Tony', 'DLin'],
-    11: ['Matt', 'Jerger', 'Tony', 'Kurt', 'Colin']
+    11: ['Matt', 'Jerger', 'Tony', 'Kurt', 'Colin'],
+    12: ['Matt', 'Jerger', 'Pablo', 'Mr. G', 'Andy']
   },
   // The group chat's power rankings, 1 to 10, one set a week: { by: who wrote them, order } (Matt, Oct 20,
   // 2026, Tristan; Nov 17, 2026, Colin too, never both in one week). Keyed by the last final week the
@@ -386,7 +401,8 @@ window.SEASON = {
   // order only; the Season tab shows it beside the site's own power rankings for the same week.
   chatRanks: {
     6: { by: 'Tristan', order: ['Tony', 'Kurt', 'Andy', 'Jerger', 'Matt', 'Colin', 'Pablo', 'DLin', 'Mr. G', 'Tristan'] },
-    10: { by: 'Colin', order: ['Andy', 'Tony', 'Colin', 'Matt', 'Tristan', 'Jerger', 'DLin', 'Pablo', 'Kurt', 'Mr. G'] }
+    10: { by: 'Colin', order: ['Andy', 'Tony', 'Colin', 'Matt', 'Tristan', 'Jerger', 'DLin', 'Pablo', 'Kurt', 'Mr. G'] },
+    11: { by: 'Colin', order: ['Tony', 'Andy', 'Jerger', 'Tristan', 'Colin', 'Pablo', 'Matt', 'Kurt', 'DLin', 'Mr. G'] }
   },
   // Post-SNF lines, one per matchup in the same order: written Sunday after the night game, with
   // what each matchup still needs on Monday. [manager, line, written at].

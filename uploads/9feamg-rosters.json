@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29T17:56:14.073Z",
+  "asOf": "2026-11-29T18:59:00.053Z",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 12,
   "baseline": "yahoo-live",
@@ -636,7 +636,8 @@
           "slot": "bench",
           "nfl": "Mia",
           "proj": 7.58,
-          "espn": 6.99
+          "espn": 6.99,
+          "inj": "Q"
         },
         {
           "name": "Caleb Williams",
