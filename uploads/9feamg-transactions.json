@@ -1,5 +1,29 @@
 [
   {
+    "when": "Nov 29, 11:47 am",
+    "yahooTeam": "C Lambs Biggest Hater",
+    "manager": "Colin",
+    "action": "add",
+    "player": "Darren Waller",
+    "nfl": "Car",
+    "pos": "TE",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo facts Sun Nov 29, 11:55 AM CT"
+  },
+  {
+    "when": "Nov 29, 11:47 am",
+    "yahooTeam": "C Lambs Biggest Hater",
+    "manager": "Colin",
+    "action": "drop",
+    "player": "Mike Gesicki",
+    "nfl": "Cin",
+    "pos": "TE",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo facts Sun Nov 29, 11:55 AM CT"
+  },
+  {
     "when": "Nov 28, 6:06 pm",
     "yahooTeam": "C Lambs Biggest Hater",
     "manager": "Colin",

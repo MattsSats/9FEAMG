@@ -79,7 +79,7 @@ window.SEASON = {
     9: { Tony: 125.52, Tristan: 111.17, Andy: 123.81, Matt: 122.55, Kurt: 116.03, Jerger: 113.86, 'Mr. G': 117.83, Colin: 117.16, DLin: 102.26, Pablo: 108.12 },
     10: { Tony: 128.93, Tristan: 116.84, Andy: 123.25, Matt: 123.77, Kurt: 108.66, Jerger: 114.16, 'Mr. G': 113.09, Colin: 118.05, DLin: 105.83, Pablo: 99.15 },
     11: { Tony: 125.65, Tristan: 126.69, Andy: 120.21, Matt: 123.38, Kurt: 102.56, Jerger: 121.04, 'Mr. G': 122.13, Colin: 115.18, DLin: 111.93, Pablo: 107.51 },
-    12: { Tony: 118.38, Tristan: 112.17, Andy: 114.84, Matt: 120.29, Kurt: 104.9, Jerger: 112.21, 'Mr. G': 114.37, Colin: 110.92, DLin: 94.73, Pablo: 98.96 }
+    12: { Tony: 118.31, Tristan: 112.18, Andy: 114.86, Matt: 120.33, Kurt: 104.85, Jerger: 112.45, 'Mr. G': 114.61, Colin: 107.89, DLin: 94.78, Pablo: 99.09 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
@@ -101,17 +101,16 @@ window.SEASON = {
     week: 12,
     status: 'Live · Wednesday–Friday games final · Sunday noon games next',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-11-29T11:09:00-06:00',
+    asOf: '2026-11-29T11:56:00-06:00',
     // [current points, projected final]
-    // Yahoo as of Sun Nov 29, 11:09 AM CT (Week 12 matchup pages).
+    // Yahoo API (/api/league) as of Sun Nov 29, 11:56 AM CT.
     scores: {
       Matt: [27.50, 119.00], Tristan: [60.86, 119.90],
       Jerger: [99.04, 140.46], DLin: [36.02, 94.08],
       Tony: [21.14, 94.68], Pablo: [21.00, 108.76],
       Kurt: [21.80, 72.52], 'Mr. G': [49.90, 131.25],
-      Colin: [17.40, 106.93], Andy: [90.90, 140.12]
+      Colin: [17.40, 109.61], Andy: [90.90, 140.12]
     },
-    yahooWin: { Tony: 36, Tristan: 51, Andy: 84, Matt: 49, Kurt: 3, Jerger: 94, 'Mr. G': 97, Colin: 16, DLin: 6, Pablo: 64 },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
     playerPoints: {
@@ -134,7 +133,7 @@ window.SEASON = {
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Sun 11:09 AM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Sun 11:56 AM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
