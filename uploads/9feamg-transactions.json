@@ -1,5 +1,53 @@
 [
   {
+    "when": "Nov 28, 6:06 pm",
+    "yahooTeam": "C Lambs Biggest Hater",
+    "manager": "Colin",
+    "action": "add",
+    "player": "Mike Gesicki",
+    "nfl": "Cin",
+    "pos": "TE",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo facts Sun Nov 29, 11:09 AM CT"
+  },
+  {
+    "when": "Nov 28, 6:06 pm",
+    "yahooTeam": "C Lambs Biggest Hater",
+    "manager": "Colin",
+    "action": "drop",
+    "player": "Brandon Aiyuk",
+    "nfl": "Was",
+    "pos": "WR",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo facts Sun Nov 29, 11:09 AM CT"
+  },
+  {
+    "when": "Nov 28, 4:21 pm",
+    "yahooTeam": "Squirtle Squad",
+    "manager": "Tristan",
+    "action": "add",
+    "player": "Josh Cameron",
+    "nfl": "Jax",
+    "pos": "WR",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo facts Sun Nov 29, 11:09 AM CT"
+  },
+  {
+    "when": "Nov 28, 4:20 pm",
+    "yahooTeam": "Squirtle Squad",
+    "manager": "Tristan",
+    "action": "drop",
+    "player": "A.J. Brown",
+    "nfl": "NE",
+    "pos": "WR",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo facts Sun Nov 29, 11:09 AM CT"
+  },
+  {
     "when": "Nov 27, 4:28 pm",
     "yahooTeam": "Average Sports Enthusiast",
     "manager": "Kurt",
