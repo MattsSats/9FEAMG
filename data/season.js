@@ -79,7 +79,7 @@ window.SEASON = {
     9: { Tony: 125.52, Tristan: 111.17, Andy: 123.81, Matt: 122.55, Kurt: 116.03, Jerger: 113.86, 'Mr. G': 117.83, Colin: 117.16, DLin: 102.26, Pablo: 108.12 },
     10: { Tony: 128.93, Tristan: 116.84, Andy: 123.25, Matt: 123.77, Kurt: 108.66, Jerger: 114.16, 'Mr. G': 113.09, Colin: 118.05, DLin: 105.83, Pablo: 99.15 },
     11: { Tony: 125.65, Tristan: 126.69, Andy: 120.21, Matt: 123.38, Kurt: 102.56, Jerger: 121.04, 'Mr. G': 122.13, Colin: 115.18, DLin: 111.93, Pablo: 107.51 },
-    12: { Tony: 118.31, Tristan: 112.18, Andy: 114.86, Matt: 120.33, Kurt: 104.85, Jerger: 112.45, 'Mr. G': 114.61, Colin: 107.89, DLin: 94.78, Pablo: 99.09 }
+    12: { Tony: 118.64, Tristan: 112.38, Andy: 114.68, Matt: 120.61, Kurt: 104.59, Jerger: 112.33, 'Mr. G': 114.53, Colin: 107.44, DLin: 95.06, Pablo: 99.1 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
@@ -99,55 +99,65 @@ window.SEASON = {
   // The week in progress. Set to null between weeks.
   live: {
     week: 12,
-    status: 'Live · Sunday noon games in the 2nd quarter',
+    status: 'Live · Sunday final · Monday CAR @ TB',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-11-29T12:59:00-06:00',
+    asOf: '2026-11-29T23:05:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Sun Nov 29, 12:59 PM CT.
+    // Yahoo as of Sun Nov 29, 11:05 PM CT (Week 12 matchup pages).
     scores: {
-      Matt: [32.40, 118.15], Tristan: [89.86, 129.81],
-      Jerger: [121.84, 143.54], DLin: [51.22, 99.37],
-      Tony: [33.84, 92.94], Pablo: [27.98, 98.63],
-      Kurt: [23.80, 66.73], 'Mr. G': [86.78, 138.60],
-      Colin: [42.80, 103.41], Andy: [99.62, 130.45]
+      Matt: [86.90, 101.51], Tristan: [147.06, 147.06],
+      Jerger: [155.14, 155.14], DLin: [100.22, 100.22],
+      Tony: [79.74, 97.36], Pablo: [86.74, 98.34],
+      Kurt: [88.40, 88.40], 'Mr. G': [177.82, 177.82],
+      Colin: [86.44, 93.00], Andy: [121.62, 121.62]
     },
+    yahooWin: { Tony: 48, Tristan: 99, Andy: 99, Matt: 1, Colin: 1, Pablo: 52 },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
     playerPoints: {
-      'Josh Allen': 5.54, 'Matthew Golden': 4.40, 'Jonah Coleman': 11.20, 'Ryan Flournoy': 0.00,
-      'Patrick Mahomes': 7.16, 'Emmett Johnson': 17.60, 'Rome Odunze': 23.70, 'Sam LaPorta': 12.40,
-      'Josh Jacobs': 0.00, 'Jahmyr Gibbs': 45.70, "D'Andre Swift": 25.70, 'Luther Burden III': 6.00,
-      'DJ Moore': 2.50, 'Tyler Bass': 11.00, 'Jaylen Waddle': 7.80, 'Christian Watson': 14.50,
-      'Jake Bates': 10.00, 'Packers': 3.00, 'DeVonta Smith': 37.50, 'Khalil Shakir': 4.80,
-      'Jordan Love': 10.62, 'Josh Downs': 1.80, 'Eagles': 9.00, 'Jaylen Warren': 5.10,
-      'Saquon Barkley': 0.70, 'Jameson Williams': 11.00, 'Colston Loveland': -1.00, 'Broncos': 6.00,
-      'Kenneth Walker III': 0.00, 'Dak Prescott': 26.54, 'James Cook III': 19.00, 'Blake Corum': 27.50,
-      'CeeDee Lamb': 16.90, 'Travis Kelce': 9.10, 'Tucker Kraft': 1.90, 'Javonte Williams': 31.80,
-      'Amon-Ra St. Brown': 18.10, 'DK Metcalf': 11.10, 'Dalton Kincaid': 2.30, 'Kyren Williams': 14.50,
-      'Rashee Rice': 2.90, 'Kyle Monangai': 15.40, 'Davante Adams': 0.00, 'Jared Goff': 16.82,
-      'George Pickens': 9.20, 'Chiefs': 10.00, 'Dallas Goedert': 1.40, 'Rico Dowdle': 5.90,
-      'RJ Harvey': 0.00, 'Brandon Aubrey': 10.00, 'Rams': 11.00, 'Caleb Williams': 25.30,
-      'Cairo Santos': 8.00, 'Bears': 2.00, 'C.J. Stroud': 3.28, 'Tony Pollard': 5.30,
-      'Breece Hall': -1.60, 'Dalton Schultz': 0.00, 'Malik Washington': 2.30, 'Elic Ayomanor': 0.00,
-      'Joe Burrow': 12.10, "Ja'Marr Chase": 2.00, 'Travis Etienne Jr.': 4.30, 'Dominic Zvada': 7.00,
-      'Jordyn Tyson': 4.20, 'Jordan Mason': 1.40, 'Spencer Shrader': 5.00, 'Jonathan Taylor': 12.00,
-      'Cam Skattebo': 3.20, 'Tee Higgins': 0.00, 'Bijan Robinson': 15.40, 'Carnell Tate': 0.00,
-      'Chris Rodriguez Jr.': 13.60, 'Evan McPherson': 0.00, 'Derrick Henry': 1.70, 'Caleb Douglas': 0.00,
-      'Josh Cameron': 2.90, 'Ollie Gordon II': 4.70, 'Will Reichard': 2.00, 'Jaguars': 6.00,
-      'Jakobi Meyers': 5.10, 'Tank Dell': 4.20, 'Tyler Warren': 1.10, 'Justin Jefferson': 4.90,
-      'Garrett Wilson': 4.20, 'Cam Ward': 8.88, 'Chase Brown': 0.60, 'Nico Collins': 2.30,
-      'T.J. Hockenson': 10.10, "Ka'imi Fairbairn": 4.00, 'Jets': 11.00, 'Drake London': 2.50,
-      'Woody Marks': 2.90, 'Trevor Lawrence': 4.72, 'Isaiah Likely': 0.00, 'Texans': 4.00,
-      'Parker Washington': 0.00, 'Xavier Hutchinson': 0.00, 'Bengals': 10.00, 'Zay Flowers': 0.00,
-      'Cam Little': 2.00, 'Brenton Strange': 2.60, 'Aaron Jones Sr.': 1.00, 'Chris Olave': 1.40,
-      'Malik Nabers': 7.40, 'Jason Sanders': 4.00, 'Vikings': 10.00, 'David Montgomery': 1.60,
-      'Braelon Allen': 0.00, 'Kirk Cousins': 6.60, 'Giants': 6.00
+      'Josh Allen': 5.54, 'Ollie Gordon II': 14.80, 'Jaxon Smith-Njigba': 23.30, 'Matthew Golden': 4.40,
+      'George Kittle': 12.50, 'Jonah Coleman': 11.20, 'Will Reichard': 4.00, 'Jaguars': 4.00,
+      'Jakobi Meyers': 9.00, 'Ryan Flournoy': 0.00, 'Tank Dell': 8.40, 'Omarion Hampton': 18.90,
+      'Tyler Warren': 9.30, 'Tyler Allgeier': 16.10, 'Patrick Mahomes': 7.16, 'Bijan Robinson': 25.30,
+      'Emmett Johnson': 17.60, 'Carnell Tate': 18.10, 'Rome Odunze': 23.70, 'Sam LaPorta': 12.40,
+      'Chris Rodriguez Jr.': 21.80, 'Evan McPherson': 9.00, 'Patriots': 12.00, 'Derrick Henry': 9.10,
+      'Mike Evans': 4.90, 'Caleb Douglas': 6.40, 'Chig Okonkwo': 4.80, 'Josh Cameron': 8.30,
+      'Bhayshul Tuten': 0.00, 'Josh Jacobs': 0.00, 'Trevor Lawrence': 16.42, 'Jahmyr Gibbs': 45.70,
+      "D'Andre Swift": 25.70, 'Luther Burden III': 6.00, 'KC Concepcion Jr.': 8.80, 'Isaiah Likely': 3.50,
+      'DJ Moore': 2.50, 'Tyler Bass': 11.00, 'Texans': 2.00, 'Parker Washington': 0.00,
+      'Jaylen Waddle': 7.80, 'Xavier Hutchinson': 1.60, 'Antonio Williams': 5.20, 'Bengals': 8.00,
+      'Jayden Daniels': 8.10, 'Christian McCaffrey': 16.60, 'Justin Jefferson': 11.40, 'Christian Watson': 14.50,
+      'Trey McBride': 15.70, 'Quinshon Judkins': 7.60, 'Jake Bates': 10.00, 'Packers': 3.00,
+      'DeVonta Smith': 37.50, 'Garrett Wilson': 9.40, 'Khalil Shakir': 4.80, 'Jordan Love': 10.62,
+      'Josh Downs': 1.80, 'Eagles': 9.00, 'Deshaun Watson': 17.40, 'Jaylen Warren': 5.10,
+      'Saquon Barkley': 0.70, 'Zay Flowers': 19.50, 'Jameson Williams': 11.00, 'Colston Loveland': -1.00,
+      'Jacory Croskey-Merritt': 14.70, 'Cam Little': 15.00, 'Broncos': 6.00, 'Brenton Strange': 8.30,
+      'Brock Purdy': 0.00, 'Aaron Jones Sr.': 12.50, 'Kenneth Walker III': 0.00, 'Deebo Samuel Sr.': 13.90,
+      'Dak Prescott': 26.54, 'James Cook III': 19.00, 'Blake Corum': 27.50, 'Chris Olave': 16.40,
+      'CeeDee Lamb': 16.90, 'Travis Kelce': 9.10, 'Malik Nabers': 9.70, 'Jason Sanders': 12.00,
+      'Vikings': 18.00, 'David Montgomery': 5.90, 'Tucker Kraft': 1.90, 'Braelon Allen': 7.90,
+      'Kirk Cousins': 10.24, 'Denzel Boston': 0.00, 'Giants': 7.00, 'Cam Ward': 24.42,
+      'Chase Brown': 3.50, 'Javonte Williams': 31.80, 'Amon-Ra St. Brown': 18.10, 'Nico Collins': 13.20,
+      'T.J. Hockenson': 15.80, 'Rhamondre Stevenson': 40.00, "Ka'imi Fairbairn": 18.00, 'Jets': 13.00,
+      'DK Metcalf': 11.10, 'Dalton Kincaid': 2.30, 'Drake London': 13.80, 'Woody Marks': 6.80,
+      'Seahawks': 4.00, 'Drake Maye': 0.00, 'Jeremiyah Love': 0.00, 'Joe Burrow': 19.14,
+      'Kyren Williams': 14.50, 'Zach Charbonnet': 8.50, "Ja'Marr Chase": 2.00, 'Rashee Rice': 2.90,
+      'Travis Etienne Jr.': 9.40, 'Dominic Zvada': 10.00, 'Commanders': 20.00, 'Brock Bowers': 0.00,
+      'Jordyn Tyson': 5.30, 'Kyle Monangai': 15.40, 'Jadarian Price': 3.90, 'Jordan Mason': 13.00,
+      'Spencer Shrader': 14.00, 'Davante Adams': 0.00, 'Jared Goff': 16.82, 'Jonathan Taylor': 31.40,
+      'Cam Skattebo': 6.80, 'Tee Higgins': 0.00, 'George Pickens': 9.20, 'Harold Fannin Jr.': 7.90,
+      'Stefon Diggs': 10.10, 'Eddy Pineiro': 8.00, 'Chiefs': 10.00, 'Dallas Goedert': 1.40,
+      'Michael Wilson': 0.00, 'Rico Dowdle': 5.90, 'Drew Lock': 0.00, 'RJ Harvey': 0.00,
+      'Tyler Loop': 0.00, 'C.J. Stroud': 24.54, 'Tony Pollard': 11.70, 'Breece Hall': 2.30,
+      'Ladd McConkey': 4.80, 'Dalton Schultz': 10.10, 'Ashton Jeanty': 12.30, 'Brandon Aubrey': 10.00,
+      'Rams': 11.00, 'Malik Washington': 2.30, 'Caleb Williams': 25.30, 'Michael Mayer': 15.80,
+      'Elic Ayomanor': 9.80, 'Cairo Santos': 8.00, 'Bears': 2.00
     },
-    inProgress: ['C.J. Stroud', 'Tony Pollard', 'Breece Hall', 'Dalton Schultz', 'Malik Washington', 'Elic Ayomanor', 'Joe Burrow', "Ja'Marr Chase", 'Travis Etienne Jr.', 'Dominic Zvada', 'Jordyn Tyson', 'Jordan Mason', 'Spencer Shrader', 'Jonathan Taylor', 'Cam Skattebo', 'Tee Higgins', 'Bijan Robinson', 'Carnell Tate', 'Chris Rodriguez Jr.', 'Evan McPherson', 'Derrick Henry', 'Caleb Douglas', 'Josh Cameron', 'Ollie Gordon II', 'Will Reichard', 'Jaguars', 'Jakobi Meyers', 'Tank Dell', 'Tyler Warren', 'Justin Jefferson', 'Garrett Wilson', 'Cam Ward', 'Chase Brown', 'Nico Collins', 'T.J. Hockenson', "Ka'imi Fairbairn", 'Jets', 'Drake London', 'Woody Marks', 'Trevor Lawrence', 'Isaiah Likely', 'Texans', 'Parker Washington', 'Xavier Hutchinson', 'Bengals', 'Zay Flowers', 'Cam Little', 'Brenton Strange', 'Aaron Jones Sr.', 'Chris Olave', 'Malik Nabers', 'Jason Sanders', 'Vikings', 'David Montgomery', 'Braelon Allen', 'Kirk Cousins', 'Giants'],
+    inProgress: [],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Sun 12:59 PM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Sun 11:05 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
