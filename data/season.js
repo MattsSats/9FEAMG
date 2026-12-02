@@ -355,7 +355,7 @@ window.SEASON = {
     ],
     12: [
       ['Matt', 'Tristan clinched a playoff spot by beating Matt, while DeVonta’s 37.50 sat on Matt’s bench behind Judkins’ 7.60. There is no 2nd best bench in the league, either.', '2026-12-01T21:30-06:00'],
-      ['Jerger', 'Blake Corum scored 27.50, and Jerger beat DLin by 54.92 with a second straight personal best. The scouting report holds up, and Jerger would like the chat to please clap.', '2026-12-01T21:30-06:00'],
+      ['Jerger', 'Jerger beat DLin by 54.92 on a third straight personal best, with Blake Corum at 27.50. Jonathan Taylor’s 31.40 was the best DLin could do against that.', '2026-12-01T21:30-06:00'],
       ['Tony', 'Tony clinched a first-round bye by beating Pablo by 11.00 with Josh Allen at 5.54. 11 Shots In, and Bucky Irving’s 28.70 was the one that landed.', '2026-12-01T21:30-06:00'],
       ['Mr. G', 'Kurt won the first meeting by 60.82. Mr. G won this one by 89.42 with 177.82, the highest score of the season. Payback, with interest.', '2026-12-01T21:30-06:00'],
       ['Andy', 'Gibbs scored 45.70, more than half of Colin’s 88.34 by himself, and Andy won by 33.28 for a third straight win. It’s gibbing time, and Colin got the full experience.', '2026-12-01T21:30-06:00']
@@ -892,7 +892,7 @@ window.SEASON = {
       'Mr. G': 'Javonte Williams scored 22.60 for Mr. G in the first week after the trade from Andy. Opponents are scoring 121.74 a week against Mr. G, and no trade fixes that.'
     },
     12: {
-      Jerger: 'Jerger takes the top spot on a second straight personal best, 155.14 after 148.80. Two straight titles say the Jerger regime knows the view from here.',
+      Jerger: 'Jerger takes the top spot on a third straight personal best, 155.14 after 148.80. The ceiling keeps moving, and so did Jerger.',
       Andy: 'Andy won a third straight and still slid a spot, because Jerger outscored Andy by 33.52. It’s gibbing time, just with company at the top.',
       Tony: 'Tony is 10–2 with a first-round bye locked up, and still 3rd here. First in the standings, third in the math, and Tony will happily take the bye.',
       Tristan: 'Tristan scored 147.06, a season best and the week’s third-highest, and clinched a playoff spot. Squirtle Squad is in, with two weeks to spare.',
