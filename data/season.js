@@ -352,6 +352,13 @@ window.SEASON = {
       ['Tony', 'Josh Allen managed 14.16 for Tony, and Jonah Coleman made up for it with 32.90 out of the flex, more by himself than Tony’s 21.36 margin over Mr. G. The league’s luckiest team didn’t need its quarterback this week.', '2026-11-25T15:45-06:00'],
       ['Kurt', 'Kurt landed within 1.18 of Kurt’s season average, as the league’s most consistent team does, and that was enough on a week DLin scored ninth of ten. Average Sports Enthusiast had an average week, and average was plenty.', '2026-11-25T15:45-06:00'],
       ['Pablo', 'Pablo benched Jeanty (25.40) and McConkey (18.20), 43.60 between them, and still beat Colin by 43.16. Colin’s score was the lowest of the season. One lineup was enough; Pablo had two.', '2026-11-25T15:45-06:00']
+    ],
+    12: [
+      ['Matt', 'Tristan clinched a playoff spot by beating Matt, while DeVonta’s 37.50 sat on Matt’s bench behind Judkins’ 7.60. There is no 2nd best bench in the league, either.', '2026-12-01T21:30-06:00'],
+      ['Jerger', 'Blake Corum scored 27.50, and Jerger beat DLin by 54.92 with a second straight personal best. The scouting report holds up, and Jerger would like the chat to please clap.', '2026-12-01T21:30-06:00'],
+      ['Tony', 'Tony clinched a first-round bye by beating Pablo by 11.00 with Josh Allen at 5.54. 11 Shots In, and Bucky Irving’s 28.70 was the one that landed.', '2026-12-01T21:30-06:00'],
+      ['Mr. G', 'Kurt won the first meeting by 60.82. Mr. G won this one by 89.42 with 177.82, the highest score of the season. Payback, with interest.', '2026-12-01T21:30-06:00'],
+      ['Andy', 'Gibbs scored 45.70, more than half of Colin’s 88.34 by himself, and Andy won by 33.28 for a third straight win. It’s gibbing time, and Colin got the full experience.', '2026-12-01T21:30-06:00']
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
@@ -883,6 +890,18 @@ window.SEASON = {
       Pablo: 'Pablo holds 6th in the standings with the league’s worst lineup setting, 83.4% of possible points. The playoff spot is real; the lineups are a work in progress.',
       Colin: 'Colin is still 5th in the standings, four spots higher than here, the widest gap in the league. The standings are patient; the rankings aren’t.',
       'Mr. G': 'Javonte Williams scored 22.60 for Mr. G in the first week after the trade from Andy. Opponents are scoring 121.74 a week against Mr. G, and no trade fixes that.'
+    },
+    12: {
+      Jerger: 'Jerger takes the top spot on a second straight personal best, 155.14 after 148.80. Two straight titles say the Jerger regime knows the view from here.',
+      Andy: 'Andy won a third straight and still slid a spot, because Jerger outscored Andy by 33.52. It’s gibbing time, just with company at the top.',
+      Tony: 'Tony is 10–2 with a first-round bye locked up, and still 3rd here. First in the standings, third in the math, and Tony will happily take the bye.',
+      Tristan: 'Tristan scored 147.06, a season best and the week’s third-highest, and clinched a playoff spot. Squirtle Squad is in, with two weeks to spare.',
+      Matt: 'Matt’s 65–43 all-play record is third-best in the league, and Matt is 4–8. The most dangerous sleeper needs two wins and a lot of help to wake up.',
+      'Mr. G': 'Mr. G jumped four spots, the week’s biggest climb, on 177.82, the highest score of the season. Definitely not a Boomer, definitely a boom.',
+      Kurt: 'Kurt still has the league’s best lineup setting, 92.2% of possible points on the season. This week was about who scored, not who started.',
+      Pablo: 'Pablo is 6–6 and holding the last playoff spot with two weeks to go. 8th here, 6th where it counts.',
+      Colin: 'Colin is 5th in the standings and 9th here, after Chase scored 2.00 on a 19.41 projection. The projection owes Colin one.',
+      DLin: 'DLin slid three spots on a week Jonathan Taylor scored 31.40, which says more about Jerger’s 155.14 than DLin’s lineup. Toilet Bowl King drew the week’s toughest opponent.'
     }
   },
 
