@@ -362,7 +362,7 @@ window.SEASON = {
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
-  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25' },
+  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02' },
   // The Booth's picks, made with the previews: [pick, win % when picked], one per matchup in schedule
   // order. The win % is check.js's "Win odds" line before kickoff. The site grades them once the week is
   // final and keeps the season record.
@@ -406,6 +406,15 @@ window.SEASON = {
     ]
   },
   boothPreview: {
+    // Week 13: written by Claude at Matt's request (Wed Dec 2) from the fact sheet (Yahoo/ESPN and check.js
+    // win and playoff odds as of Wed 7:41 PM), two graders a round. Every pair met in Week 4.
+    13: [
+      ['Matt', 'A loss eliminates Matt or DLin. Matt is 3rd in all-play with the league’s worst luck, 3.22 wins below expected, but DLin beat Matt by 22.60 in Week 4 with no luck required. DLin can end Matt’s season the same way.', '2026-12-02T21:59-06:00'],
+      ['Colin', 'Colin has the league’s wildest swings, and the last two landed at the bottom of the week: 56.10 and 88.34. A win against Tristan still clinches Colin a playoff spot. Colin is due a swing the other way.', '2026-12-02T21:59-06:00'],
+      ['Jerger', 'Jerger beat Kurt by 1.44 in Week 4, the closest finish of the season. Kurt sets the best lineups in the league, 92.2% of possible points, so Jerger shouldn’t count on Kurt’s bench for help. Last time Jerger needed every one of those 1.44 points.', '2026-12-02T21:59-06:00'],
+      ['Andy', 'A win clinches Andy the other first-round bye. Andy already beat Tony once, 96.38–90.82 in Week 4, on Tony’s season low. A second win gives Andy a season sweep of the team in 1st, and the matching bye to prove it.', '2026-12-02T21:59-06:00'],
+      ['Pablo', 'Pablo clinches a playoff spot with a win; a loss drops Pablo’s odds to 50%. Pablo won the Week 4 meeting by 39.94 when Mr. G scored 93.84, and Mr. G just scored nearly twice that. Pablo picked a bad week to need one.', '2026-12-02T21:59-06:00']
+    ],
     // Week 12: written by Claude at Matt's request (Wed Nov 25, before the Wednesday GB @ LAR opener) from the fact
     // sheet (Yahoo read Wed 2:26 PM, ESPN 2:28 PM, check.js win and playoff odds), two graders a round.
     12: [
@@ -955,6 +964,18 @@ window.SEASON = {
       Pablo: 'Opponents have scored 1,135.64 against Pablo, the second-fewest in the league. He was #1, and the schedule still treats Pablo like a #1.',
       Colin: 'Joe Burrow has 219.44 points on 169.58 projected for Colin, the best season-long boom in the league. C Lambs Biggest Hater found a quarterback to love.',
       'Mr. G': 'Mr. G is 2–9 on 3.56 expected wins, the second-worst luck in the league. Definitely not a Boomer, and owed about a win and a half.'
+    },
+    12: {
+      Tony: 'Josh Allen scored 5.54 in Week 12, and Tony still beat Pablo by 11.00. Opponents average 96.00 against Tony, the fewest in the league. When Allen takes a week off, the schedule covers.',
+      Andy: 'Andy left 55.60 points on the bench in Week 8, the most by anyone in one week this season: 71.20 scored, 126.80 possible. Andy’s season low came with the answer key sitting on the bench.',
+      Jerger: 'Jerger is 2nd in all-play at 67–41, 2nd in scoring at 119.33 a week and 3rd in the standings. The team name says #1 Y! Fan; the stat sheet keeps saying runner-up.',
+      Tristan: 'Tristan has made 45 adds, second only to Colin, and sets lineups at 91.7% of possible points, second only to Kurt. Squirtle Squad churns the roster like Colin and sets it like Kurt.',
+      Matt: 'Chuba has beaten the projection by 59.77 points for Matt this season, the second-most in the league, and 27.33 of that came in Week 12 alone. The projection keeps lowballing Chuba, and Matt keeps cashing it.',
+      Kurt: 'Kurt averages 107.91 a week and usually lands within 14.59 of it, the steadiest team in the league. Average Sports Enthusiast is a team name that doubles as a scouting report.',
+      DLin: 'DLin scored 155.42 in Week 10, the second-best score of the season, and has a 39–69 all-play record anyway. The ceiling is real; it just doesn’t visit often.',
+      Pablo: 'Pablo has scored 1,228.72 of a possible 1,473.32, the worst lineup setting in the league. The 244.60 left out is more than two weeks of Pablo’s 102.39 average. Somewhere on that bench is a better record.',
+      Colin: 'Colin has made 49 adds through Week 12, 4 more than anyone in the league and more than four a week. The waiver wire has Colin’s number saved.',
+      'Mr. G': 'Stevenson scored 40.00 on a 12.45 projection for Mr. G in Week 12, the biggest boom of the season. Chase Brown is 40.42 under projection for the year, the biggest season bust. Mr. G’s backfield covers both ends of the chart.'
     }
   }
 };
