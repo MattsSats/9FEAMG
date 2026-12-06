@@ -81,7 +81,7 @@ window.SEASON = {
     10: { Tony: 128.93, Tristan: 116.84, Andy: 123.25, Matt: 123.77, Kurt: 108.66, Jerger: 114.16, 'Mr. G': 113.09, Colin: 118.05, DLin: 105.83, Pablo: 99.15 },
     11: { Tony: 125.5, Tristan: 124.76, Andy: 120.21, Matt: 122.22, Kurt: 102.56, Jerger: 121.04, 'Mr. G': 120.88, Colin: 111.37, DLin: 113.27, Pablo: 107.1 },
     12: { Tony: 123.16, Tristan: 113.89, Andy: 115.01, Matt: 120.55, Kurt: 82.27, Jerger: 115.36, 'Mr. G': 114.51, Colin: 109.3, DLin: 106.19, Pablo: 104.32 },
-    13: { Tony: 130.7, Tristan: 111.29, Andy: 114.14, Matt: 125.98, Kurt: 107.21, Jerger: 108.51, 'Mr. G': 107.69, Colin: 105.31, DLin: 96.95, Pablo: 99.36 }
+    13: { Tony: 130.93, Tristan: 113.46, Andy: 111.91, Matt: 124.77, Kurt: 107.42, Jerger: 108.44, 'Mr. G': 107.53, Colin: 105.57, DLin: 98.03, Pablo: 99.67 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
@@ -101,27 +101,31 @@ window.SEASON = {
   // The week in progress. Set to null between weeks.
   live: {
     week: 13,
-    status: 'Kicks off Thursday · KC @ LAR, 7:15 PM',
+    status: 'Live · Thursday final (KC 17, LAR 10) · Sunday next',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-03T18:24:00-06:00',
+    asOf: '2026-12-06T09:00:00-06:00',
     // [current points, projected final]
-    // Yahoo as of Thu Dec 3, 6:24 PM CT (Week 13 matchup pages).
+    // Yahoo as of Sun Dec 6, 9:00 AM CT (Week 13 matchup pages).
     scores: {
-      Matt: [0.00, 121.26], DLin: [0.00, 85.79],
-      Tristan: [0.00, 109.84], Colin: [0.00, 105.93],
-      Jerger: [0.00, 113.07], Kurt: [0.00, 103.05],
-      Tony: [0.00, 132.31], Andy: [0.00, 113.34],
-      'Mr. G': [0.00, 109.63], Pablo: [0.00, 88.08]
+      Matt: [0.00, 126.12], DLin: [7.00, 96.28],
+      Tristan: [15.20, 106.29], Colin: [9.20, 93.44],
+      Jerger: [16.90, 106.76], Kurt: [17.50, 105.15],
+      Tony: [0.00, 134.53], Andy: [0.00, 113.85],
+      'Mr. G': [0.00, 109.55], Pablo: [9.80, 83.99]
     },
-    yahooWin: { Tony: 65, Tristan: 54, Andy: 35, Matt: 80, Kurt: 41, Jerger: 59, 'Mr. G': 70, Colin: 46, DLin: 20, Pablo: 30 },
+    yahooWin: { Tony: 66, Tristan: 63, Andy: 34, Matt: 75, Kurt: 48, Jerger: 52, 'Mr. G': 74, Colin: 37, DLin: 25, Pablo: 26 },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
-    playerPoints: {},
+    playerPoints: {
+      'Patrick Mahomes': 15.20, 'Emmett Johnson': 4.50, 'Josh Downs': 12.60, 'Kenneth Walker III': 17.50,
+      'Blake Corum': 12.00, 'Travis Kelce': 4.90, 'Kyren Williams': 2.00, 'Rashee Rice': 7.20,
+      'Davante Adams': 0.00, 'Chiefs': 7.00, 'Konata Mumpfield': 4.80, 'Rams': 5.00
+    },
     inProgress: [],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Week 13 projections as of Thu 6:24 PM CT. Each player is tagged Final, Live or proj.'
+    sheetNote: 'Yahoo as of Sun 9:00 AM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
