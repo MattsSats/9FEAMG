@@ -1,10 +1,10 @@
 {
-  "asOf": "2026-12-06T09:00:00-06:00",
+  "asOf": "2026-12-06T11:09:00-06:00",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 13,
   "baseline": "yahoo-live",
   "baselineAvailable": true,
-  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 9:00 AM CT.",
+  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 11:09 AM CT.",
   "teams": [
     {
       "id": "1",
@@ -18,7 +18,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 18.83,
+          "proj": 18.88,
           "espn": 17.86
         },
         {
@@ -26,7 +26,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 24.58,
+          "proj": 24.64,
           "espn": 26.28
         },
         {
@@ -42,7 +42,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Buf",
-          "proj": 11.41,
+          "proj": 11.4,
           "espn": 11.37
         },
         {
@@ -50,7 +50,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "NYG",
-          "proj": 7.6,
+          "proj": 7.68,
           "espn": 8.51
         },
         {
@@ -58,7 +58,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "NYG",
-          "proj": 10.15,
+          "proj": 10.19,
           "espn": 8.93
         },
         {
@@ -66,7 +66,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Chi",
-          "proj": 11.87,
+          "proj": 11.88,
           "espn": 9.31
         },
         {
@@ -74,22 +74,22 @@
           "pos": "K",
           "slot": "starter",
           "nfl": "Buf",
-          "proj": 8.76
+          "proj": 8.74
         },
         {
           "name": "Bengals",
           "pos": "DEF",
           "slot": "starter",
           "nfl": "Cin",
-          "proj": 8.43
+          "proj": 8.42
         },
         {
           "name": "KC Concepcion Jr.",
           "pos": "WR",
           "slot": "bench",
           "nfl": "Cle",
-          "proj": 8.13,
-          "espn": 8.06
+          "proj": 7.94,
+          "espn": 7.34
         },
         {
           "name": "Trevor Lawrence",
@@ -104,7 +104,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Den",
-          "proj": 9.4,
+          "proj": 9.39,
           "espn": 7.61
         },
         {
@@ -160,7 +160,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Atl",
-          "proj": 19.5,
+          "proj": 19.52,
           "espn": 19.41
         },
         {
@@ -168,8 +168,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "GB",
-          "proj": 13.04,
-          "inj": "Q",
+          "proj": 13.18,
           "espn": 12.19
         },
         {
@@ -185,8 +184,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "SF",
-          "proj": 12.67,
-          "inj": "Q",
+          "proj": 12.57,
           "espn": 12.41
         },
         {
@@ -194,7 +192,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 9.54,
+          "proj": 9.57,
           "espn": 8.95
         },
         {
@@ -224,8 +222,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Ten",
-          "proj": 11.57,
-          "inj": "Q",
+          "proj": 11.58,
           "espn": 10.22
         },
         {
@@ -249,7 +246,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Mia",
-          "proj": 8.21,
+          "proj": 8.25,
           "espn": 7.83
         },
         {
@@ -291,8 +288,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Cin",
-          "proj": 19.57,
-          "inj": "Q",
+          "proj": 19.13,
           "espn": 19.14
         },
         {
@@ -300,7 +296,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 16.64,
+          "proj": 16.65,
           "espn": 15.17
         },
         {
@@ -316,8 +312,8 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Cin",
-          "proj": 14.31,
-          "espn": 16.75
+          "proj": 15.62,
+          "espn": 16.96
         },
         {
           "name": "Rashee Rice",
@@ -332,7 +328,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "Atl",
-          "proj": 7.63,
+          "proj": 7.64,
           "espn": 6.81
         },
         {
@@ -340,7 +336,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "NO",
-          "proj": 10.06,
+          "proj": 10.08,
           "espn": 11.65
         },
         {
@@ -355,7 +351,7 @@
           "pos": "DEF",
           "slot": "starter",
           "nfl": "Buf",
-          "proj": 7.76
+          "proj": 7.75
         },
         {
           "name": "Brock Bowers",
@@ -371,8 +367,8 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "NO",
-          "proj": 8.28,
-          "espn": 6.52
+          "proj": 8.41,
+          "espn": 6.53
         },
         {
           "name": "Kyle Monangai",
@@ -421,7 +417,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 19.77,
+          "proj": 19.84,
           "espn": 18.69
         },
         {
@@ -437,41 +433,41 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "NYG",
-          "proj": 10.79,
+          "proj": 10.69,
           "espn": 11.4
-        },
-        {
-          "name": "Tee Higgins",
-          "pos": "WR",
-          "slot": "starter",
-          "nfl": "Cin",
-          "proj": 11.19,
-          "inj": "Q",
-          "espn": 10.74
         },
         {
           "name": "George Pickens",
           "pos": "WR",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 11.87,
+          "proj": 11.86,
           "espn": 12.22
+        },
+        {
+          "name": "Stefon Diggs",
+          "pos": "WR",
+          "slot": "starter",
+          "nfl": "Was",
+          "proj": 11.32,
+          "espn": 10.47
         },
         {
           "name": "Harold Fannin Jr.",
           "pos": "TE",
           "slot": "starter",
           "nfl": "Cle",
-          "proj": 7.92,
-          "espn": 8.19
+          "proj": 7.77,
+          "espn": 7.53
         },
         {
-          "name": "Stefon Diggs",
+          "name": "RJ Harvey",
           "pos": "WRT",
           "slot": "starter",
-          "nfl": "Was",
-          "proj": 11.31,
-          "espn": 10.47
+          "nfl": "Den",
+          "proj": 7.04,
+          "inj": "Q",
+          "espn": 7.38
         },
         {
           "name": "Eddy Pineiro",
@@ -486,6 +482,15 @@
           "slot": "starter",
           "nfl": "KC",
           "proj": 5.47
+        },
+        {
+          "name": "Tee Higgins",
+          "pos": "WR",
+          "slot": "bench",
+          "nfl": "Cin",
+          "proj": 0,
+          "inj": "O",
+          "espn": 0
         },
         {
           "name": "Cam Skattebo",
@@ -514,15 +519,6 @@
           "espn": 0
         },
         {
-          "name": "Michael Wilson",
-          "pos": "WR",
-          "slot": "bench",
-          "nfl": "Ari",
-          "proj": 0,
-          "inj": "IR",
-          "espn": 0
-        },
-        {
           "name": "Kenny Gainwell",
           "pos": "RB",
           "slot": "bench",
@@ -532,22 +528,13 @@
           "espn": 0
         },
         {
-          "name": "Drew Lock",
-          "pos": "QB",
-          "slot": "bench",
-          "nfl": "Sea",
+          "name": "Michael Wilson",
+          "pos": "WR",
+          "slot": "IR",
+          "nfl": "Ari",
           "proj": 0,
           "inj": "IR",
           "espn": 0
-        },
-        {
-          "name": "RJ Harvey",
-          "pos": "RB",
-          "slot": "IR",
-          "nfl": "Den",
-          "proj": 7.06,
-          "inj": "Q",
-          "espn": 7.38
         },
         {
           "name": "Tyler Loop",
@@ -588,8 +575,8 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Cin",
-          "proj": 7.95,
-          "espn": 8.2
+          "proj": 8.06,
+          "espn": 8.24
         },
         {
           "name": "Tetairoa McMillan",
@@ -604,7 +591,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "LAC",
-          "proj": 8.8,
+          "proj": 9.12,
           "espn": 8.9
         },
         {
@@ -697,7 +684,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Buf",
-          "proj": 21.31,
+          "proj": 21.28,
           "espn": 20.34
         },
         {
@@ -713,7 +700,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Ari",
-          "proj": 12.86,
+          "proj": 12.84,
           "espn": 11.68
         },
         {
@@ -721,7 +708,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 22.65,
+          "proj": 22.69,
           "espn": 20.97
         },
         {
@@ -729,8 +716,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "GB",
-          "proj": 14.43,
-          "inj": "Q",
+          "proj": 14.47,
           "espn": 13.55
         },
         {
@@ -738,7 +724,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "SF",
-          "proj": 11.17,
+          "proj": 11.19,
           "espn": 11.63
         },
         {
@@ -746,7 +732,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Den",
-          "proj": 15.6,
+          "proj": 15.55,
           "espn": 14.38
         },
         {
@@ -761,14 +747,14 @@
           "pos": "DEF",
           "slot": "starter",
           "nfl": "SF",
-          "proj": 7.8
+          "proj": 7.81
         },
         {
           "name": "Ollie Gordon II",
           "pos": "RB",
           "slot": "bench",
           "nfl": "Mia",
-          "proj": 11.03,
+          "proj": 11.09,
           "espn": 12.03
         },
         {
@@ -793,7 +779,7 @@
           "pos": "RB",
           "slot": "bench",
           "nfl": "LAC",
-          "proj": 12,
+          "proj": 12.17,
           "espn": 12.54
         },
         {
@@ -833,7 +819,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 12.91,
+          "proj": 12.89,
           "espn": 13.73
         },
         {
@@ -841,7 +827,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "NE",
-          "proj": 13.26,
+          "proj": 13.28,
           "espn": 12.89
         },
         {
@@ -849,7 +835,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 16.97,
+          "proj": 17.03,
           "espn": 15.34
         },
         {
@@ -857,7 +843,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Hou",
-          "proj": 11.92,
+          "proj": 11.91,
           "espn": 10.31
         },
         {
@@ -873,7 +859,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Atl",
-          "proj": 14.3,
+          "proj": 14.32,
           "espn": 12.84
         },
         {
@@ -895,8 +881,8 @@
           "pos": "RB",
           "slot": "bench",
           "nfl": "Cin",
-          "proj": 10.99,
-          "espn": 10.9
+          "proj": 11.18,
+          "espn": 10.99
         },
         {
           "name": "DK Metcalf",
@@ -911,7 +897,7 @@
           "pos": "TE",
           "slot": "bench",
           "nfl": "Buf",
-          "proj": 7.64,
+          "proj": 7.65,
           "espn": 6.46
         },
         {
@@ -962,8 +948,8 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Was",
-          "proj": 20,
-          "espn": 21.65
+          "proj": 20.01,
+          "espn": 21.66
         },
         {
           "name": "Chuba Hubbard",
@@ -978,7 +964,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "SF",
-          "proj": 18.7,
+          "proj": 18.64,
           "espn": 17.97
         },
         {
@@ -994,16 +980,15 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "GB",
-          "proj": 14.19,
-          "inj": "Q",
-          "espn": 12.08
+          "proj": 14.27,
+          "espn": 12.07
         },
         {
           "name": "Trey McBride",
           "pos": "TE",
           "slot": "starter",
           "nfl": "Ari",
-          "proj": 12.72,
+          "proj": 12.7,
           "espn": 12.01
         },
         {
@@ -1011,7 +996,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Phi",
-          "proj": 14.13,
+          "proj": 14.08,
           "inj": "Q",
           "espn": 13.72
         },
@@ -1020,22 +1005,22 @@
           "pos": "K",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 8.89
+          "proj": 8.9
         },
         {
           "name": "Eagles",
           "pos": "DEF",
           "slot": "starter",
           "nfl": "Phi",
-          "proj": 7.46
+          "proj": 7.45
         },
         {
           "name": "Quinshon Judkins",
           "pos": "RB",
           "slot": "bench",
           "nfl": "Cle",
-          "proj": 9.84,
-          "espn": 11.08
+          "proj": 9.87,
+          "espn": 10.73
         },
         {
           "name": "Garrett Wilson",
@@ -1058,8 +1043,8 @@
           "pos": "QB",
           "slot": "bench",
           "nfl": "GB",
-          "proj": 19.57,
-          "espn": 16.49
+          "proj": 19.72,
+          "espn": 16.51
         },
         {
           "name": "Josh Downs",
@@ -1074,7 +1059,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Phi",
-          "proj": 6.62,
+          "proj": 6.61,
           "espn": 6.08
         }
       ]
@@ -1091,7 +1076,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 16.83,
+          "proj": 16.84,
           "espn": 17.27
         },
         {
@@ -1099,7 +1084,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Buf",
-          "proj": 16.14,
+          "proj": 16.11,
           "espn": 17.56
         },
         {
@@ -1115,7 +1100,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "NO",
-          "proj": 12.12,
+          "proj": 12.29,
           "espn": 11.06
         },
         {
@@ -1123,8 +1108,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "NYG",
-          "proj": 12.09,
-          "inj": "Q",
+          "proj": 12.57,
           "espn": 12.54
         },
         {
@@ -1140,7 +1124,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 15.46,
+          "proj": 15.52,
           "espn": 16.75
         },
         {
@@ -1148,7 +1132,7 @@
           "pos": "K",
           "slot": "starter",
           "nfl": "Den",
-          "proj": 8.9
+          "proj": 8.88
         },
         {
           "name": "Vikings",
@@ -1170,8 +1154,8 @@
           "pos": "TE",
           "slot": "bench",
           "nfl": "GB",
-          "proj": 8.85,
-          "espn": 7.53
+          "proj": 8.91,
+          "espn": 7.52
         },
         {
           "name": "Braelon Allen",
@@ -1202,7 +1186,7 @@
           "pos": "DEF",
           "slot": "bench",
           "nfl": "NYG",
-          "proj": 4.42
+          "proj": 4.41
         }
       ]
     },
@@ -1218,7 +1202,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "SF",
-          "proj": 19.82,
+          "proj": 19.74,
           "espn": 20.43
         },
         {
@@ -1242,7 +1226,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Det",
-          "proj": 11.02,
+          "proj": 11.06,
           "espn": 10.79
         },
         {
@@ -1250,7 +1234,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "TB",
-          "proj": 9.06,
+          "proj": 9.07,
           "espn": 9.88
         },
         {
@@ -1258,7 +1242,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 6.43,
+          "proj": 6.45,
           "espn": 7.98
         },
         {
@@ -1266,8 +1250,8 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Was",
-          "proj": 10.57,
-          "espn": 11.83
+          "proj": 10.63,
+          "espn": 11.84
         },
         {
           "name": "Cam Little",
@@ -1281,14 +1265,14 @@
           "pos": "DEF",
           "slot": "starter",
           "nfl": "Den",
-          "proj": 10.26
+          "proj": 10.25
         },
         {
           "name": "Saquon Barkley",
           "pos": "RB",
           "slot": "bench",
           "nfl": "Phi",
-          "proj": 10.38,
+          "proj": 10.4,
           "espn": 12.29
         },
         {
@@ -2110,7 +2094,7 @@
   ],
   "espn": {
     "week": 13,
-    "asOf": "2026-12-06T15:02:25.017Z",
+    "asOf": "2026-12-06T17:11:01.261Z",
     "source": "ESPN fantasy projections, half-PPR (average of ESPN standard and PPR)"
   }
 }
