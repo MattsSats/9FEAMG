@@ -1,10 +1,10 @@
 {
-  "asOf": "2026-12-06T15:42:00-06:00",
+  "asOf": "2026-12-06T18:36:00-06:00",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 13,
   "baseline": "yahoo-live",
   "baselineAvailable": true,
-  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 3:42 PM CT.",
+  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 6:36 PM CT.",
   "teams": [
     {
       "id": "1",
@@ -128,7 +128,7 @@
           "pos": "DEF",
           "slot": "bench",
           "nfl": "Hou",
-          "proj": 7.28
+          "proj": 7.27
         },
         {
           "name": "Parker Washington",
@@ -426,7 +426,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Pit",
-          "proj": 8,
+          "proj": 7.98,
           "espn": 6.88
         },
         {
@@ -559,7 +559,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Hou",
-          "proj": 16.57,
+          "proj": 16.52,
           "espn": 15.19
         },
         {
@@ -599,7 +599,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "Hou",
-          "proj": 5.92,
+          "proj": 5.91,
           "espn": 5.5
         },
         {
@@ -646,6 +646,7 @@
           "slot": "bench",
           "nfl": "Chi",
           "proj": 17.94,
+          "inj": "Q",
           "espn": 14.36
         },
         {
@@ -740,7 +741,7 @@
           "pos": "K",
           "slot": "starter",
           "nfl": "Min",
-          "proj": 9.17
+          "proj": 9.19
         },
         {
           "name": "49ers",
@@ -770,8 +771,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Hou",
-          "proj": 6.73,
-          "inj": "Q",
+          "proj": 6.71,
           "espn": 6.35
         },
         {
@@ -819,7 +819,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 12.88,
+          "proj": 12.89,
           "espn": 13.73
         },
         {
@@ -843,7 +843,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Hou",
-          "proj": 11.85,
+          "proj": 11.82,
           "espn": 10.31
         },
         {
@@ -867,7 +867,7 @@
           "pos": "K",
           "slot": "starter",
           "nfl": "Hou",
-          "proj": 8.08
+          "proj": 8.06
         },
         {
           "name": "Seahawks",
@@ -889,7 +889,7 @@
           "pos": "WR",
           "slot": "bench",
           "nfl": "Pit",
-          "proj": 7.85,
+          "proj": 7.83,
           "espn": 8.3
         },
         {
@@ -1146,7 +1146,7 @@
           "pos": "RB",
           "slot": "bench",
           "nfl": "Hou",
-          "proj": 9.25,
+          "proj": 9.24,
           "espn": 8.2
         },
         {
@@ -1210,7 +1210,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Pit",
-          "proj": 12.73,
+          "proj": 12.71,
           "espn": 12.68
         },
         {
@@ -2094,7 +2094,7 @@
   ],
   "espn": {
     "week": 13,
-    "asOf": "2026-12-06T21:44:27.384Z",
+    "asOf": "2026-12-07T00:38:00.248Z",
     "source": "ESPN fantasy projections, half-PPR (average of ESPN standard and PPR)"
   }
 }
