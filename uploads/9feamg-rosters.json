@@ -1,10 +1,10 @@
 {
-  "asOf": "2026-12-06T22:11:00-06:00",
+  "asOf": "2026-12-06T23:05:00-06:00",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 13,
   "baseline": "yahoo-live",
   "baselineAvailable": true,
-  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 10:11 PM CT.",
+  "baselineNote": "Rosters from Yahoo's Week 13 matchup pages (read in the built-in browser), with every player's Yahoo projection (proj) and injury tag (inj) as of Sun Dec 6, 11:05 PM CT.",
   "teams": [
     {
       "id": "1",
@@ -18,7 +18,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 18.93,
+          "proj": 18.9,
           "espn": 17.86
         },
         {
@@ -297,7 +297,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 17.18,
+          "proj": 17.17,
           "espn": 15.17
         },
         {
@@ -426,8 +426,8 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Pit",
-          "proj": 0,
-          "inj": "O",
+          "proj": 8,
+          "inj": "Q",
           "espn": 6.88
         },
         {
@@ -443,7 +443,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 11.86,
+          "proj": 11.87,
           "espn": 12.22
         },
         {
@@ -663,7 +663,7 @@
           "pos": "K",
           "slot": "bench",
           "nfl": "Dal",
-          "proj": 7.89
+          "proj": 7.91
         },
         {
           "name": "Bears",
@@ -710,7 +710,7 @@
           "pos": "WR",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 22.56,
+          "proj": 22.55,
           "espn": 20.97
         },
         {
@@ -820,7 +820,7 @@
           "pos": "RB",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 12.88,
+          "proj": 12.91,
           "espn": 13.73
         },
         {
@@ -875,7 +875,7 @@
           "pos": "DEF",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 6.3
+          "proj": 6.28
         },
         {
           "name": "Chase Brown",
@@ -1077,7 +1077,7 @@
           "pos": "QB",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 16.84,
+          "proj": 16.86,
           "espn": 17.27
         },
         {
@@ -1125,7 +1125,7 @@
           "pos": "WRT",
           "slot": "starter",
           "nfl": "Dal",
-          "proj": 15.44,
+          "proj": 15.45,
           "espn": 16.75
         },
         {
@@ -1243,7 +1243,7 @@
           "pos": "TE",
           "slot": "starter",
           "nfl": "Sea",
-          "proj": 6.35,
+          "proj": 6.36,
           "espn": 7.98
         },
         {
@@ -2095,7 +2095,7 @@
   ],
   "espn": {
     "week": 13,
-    "asOf": "2026-12-07T04:12:53.131Z",
+    "asOf": "2026-12-07T05:07:06.204Z",
     "source": "ESPN fantasy projections, half-PPR (average of ESPN standard and PPR)"
   }
 }
