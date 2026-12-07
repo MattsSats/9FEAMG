@@ -332,7 +332,7 @@ class Component extends DCLogic {
     if (!this.state.loaded) return null;
     const keyOf = () => NF + '|' + this.sidesSig(this.state.rosters), key = keyOf(), M = this.oddsMemo?.key == key ? this.oddsMemo : null;
     const run = () => playoffOdds(D, { rosters: this.state.rosters });
-    if (full) return M && 'prev' in M ? M : (this.oddsMemo = { key, now: M?.now ?? run(), prev: NF > 1 ? playoffOdds(D, { through: NF - 1, live: false }) : null });
+    if (full) return M && 'prev' in M ? M : (this.oddsMemo = { key, now: M?.now ?? run(), prev: (b => { const o = b && playoffOdds(D, b); return o ? Object.assign(o, { thisWeek: b.thisWeek }) : null; })(oddsBase(D, NF)) });
     if (M) return M;
     if (this.oddsLater != key) { this.oddsLater = key; setTimeout(() => { const k = keyOf(); if (this.oddsMemo?.key != k) { this.oddsMemo = { key: k, now: run() }; this.setState({ oddsAt: Date.now() }); } }, 80); }
     return null;
@@ -1432,16 +1432,16 @@ class Component extends DCLogic {
       ].filter(Boolean);
     };
     const oddsRows = !OD?.now ? [] : MGR.map(m => ({ m, o: OD.now.teams[m], p: OD.prev?.teams[m], s: ST.find(x => x.m == m) }))
-      .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.last - b.o.last).map(({ m, o, p, s }) => {
+      .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.toilet - b.o.toilet).map(({ m, o, p, s }) => {
         const ch = p ? Math.round(o.playoffs * 100) - Math.round(p.playoffs * 100) : 0;
         return { m, init: INIT[m], color: col(m), wl: s.w + '–' + s.l, pct: raceText(o, 'playoffs', oddsDone), bar: (o.playoffs * 100).toFixed(1) + '%',
-          bye: raceText(o, 'bye', oddsDone), last: raceText(o, 'last', oddsDone), move: !p ? '' : ch > 0 ? '▲' + ch : ch < 0 ? '▼' + -ch : '–',
+          bye: raceText(o, 'bye', oddsDone), toilet: raceText(o, 'toilet', oddsDone), move: !p ? '' : ch > 0 ? '▲' + ch : ch < 0 ? '▼' + -ch : '–',
           moveColor: ch > 0 ? 'var(--pos)' : ch < 0 ? 'var(--neg)' : 'var(--muted)', open: () => this.setState({ poOpen: poOpen == m ? null : m }),
           isOpen: poOpen == m, expanded: String(poOpen == m), why: poOpen == m ? whyOf(m, o) : [], teamLabel: m + '’s team page', toTeam: () => { this.setState({ tab: 'Teams', team: m }); window.scrollTo(0, 0); } };
       });
     const oddsSub = !OD ? '' : !OD.now ? 'Odds start once the rest of the regular season is on the schedule.'
       : oddsDone ? 'The regular season is over.'
-      : `${OD.now.sims.toLocaleString('en-US')} simulated seasons · ${OD.now.live ? `Week ${LW} from ${LIVE_STARTED ? 'live scores and what’s left to play' : 'Yahoo’s and ESPN’s projections'} · ` : ''}${OD.prev ? '± since last week' : ''}`;
+      : `${OD.now.sims.toLocaleString('en-US')} simulated seasons · ${OD.now.live ? `Week ${LW} from ${LIVE_STARTED ? 'live scores and what’s left to play' : 'Yahoo’s and ESPN’s projections'} · ` : ''}${!OD.prev ? '' : OD.prev.thisWeek ? '± this week so far' : '± since last week'}`;
     // Season awards (seasonAwards in api/_shared.js), once the box scores have loaded.
     const seasonAw = (S.tab == 'Awards' || S.tab == 'Teams') && S.box ? seasonAwards(D, S.box, { tx: S.tx }) : null;
     // Award cards (Matt, Nov 15, 2026): the number with its unit, the sentence, and the runner-up underneath,

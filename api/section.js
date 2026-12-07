@@ -9,7 +9,7 @@ import { loadSeason, escapeHtml, hash, anchorFor, describe, BOTS, goTo } from '.
 import { readJson, readData, dataOrigin } from './_yahoo.js';
 import { seasonStats, loadBox, powerRanks } from './_stats.js';
 import { loadTx, wireOf } from './_wire.js';
-import { lineupIssues, playoffOdds, oddsPct, pickChip, seasonAwards, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad } from './_shared.js';
+import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad } from './_shared.js';
 import { C, F, h, fonts, mgrColor, ImageResponse } from './_ogkit.js';
 
 const CHARTS = { luck: 'Luck', xw: 'Expected wins', src: 'Where the points come from', bench: 'Points left on bench', pfpa: 'Points for vs against', ledger: 'Parlay ledger' };
@@ -345,24 +345,24 @@ function standingsCard(season, st) {
 
 // Playoff odds: every team's chance to make the playoffs (bar), the change since last week, a bye and last place.
 function oddsOf(season, st, rosters = null) {
-  const now = playoffOdds(season, { rosters }), prev = st.NF > 1 ? playoffOdds(season, { through: st.NF - 1, live: false }) : null;
+  const now = playoffOdds(season, { rosters }), base = oddsBase(season, st.NF), prev = base ? playoffOdds(season, base) : null;
   if (!now) return null;
   const done = now.weeksLeft == 0, look = Object.fromEntries(st.rows.map(r => [r.m, r]));
   const rows = season.managers.map(x => x.m).map(m => ({ m, r: look[m], o: now.teams[m], ch: prev ? Math.round(now.teams[m].playoffs * 100) - Math.round(prev.teams[m].playoffs * 100) : null }))
-    .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.last - b.o.last);
+    .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.toilet - b.o.toilet);
   return { NF: st.NF, live: now.live, liveWeek: season.live?.week, done, rows, pct: (o, k) => raceText(o, k, done) };
 }
 
 function oddsCard(O) {
   const head = h('div', { marginTop: 10, paddingBottom: 6, fontFamily: F.mono, fontSize: 16, fontWeight: 600, letterSpacing: 2, color: C.muted },
-    h('div', { flex: 1, marginLeft: 46 }, 'MANAGER'), h('div', { width: 400 }, 'PLAYOFFS'), mono(80, '±', C.muted, 16), mono(100, 'BYE', C.muted, 16), mono(100, 'LAST', C.muted, 16));
+    h('div', { flex: 1, marginLeft: 46 }, 'MANAGER'), h('div', { width: 400 }, 'PLAYOFFS'), mono(80, '±', C.muted, 16), mono(100, 'BYE', C.muted, 16), mono(100, 'TOILET', C.muted, 16));
   const line = ({ m, r, o, ch }) => h('div', { alignItems: 'center', height: 41, borderTop: `1px solid ${C.line}` },
     crest(r, 30), h('div', { flex: 1, marginLeft: 16, fontFamily: F.sans, fontSize: 25, fontWeight: 600, color: C.ink }, m),
     h('div', { width: 400, alignItems: 'center', gap: 14 },
       h('div', { width: 300, height: 14, borderRadius: 7, background: C.surface2, overflow: 'hidden' }, h('div', { width: Math.max(2, Math.round(o.playoffs * 300)), height: 14, borderRadius: 7, background: C.accent })),
       h('div', { fontFamily: F.mono, fontSize: 22, fontWeight: 600, color: C.ink }, O.pct(o, 'playoffs'))),
     mono(80, ch == null ? '' : ch > 0 ? '▲' + ch : ch < 0 ? '▼' + -ch : '–', ch > 0 ? C.pos : ch < 0 ? C.neg : C.muted, 20),
-    mono(100, O.pct(o, 'bye'), C.ink), mono(100, O.pct(o, 'last')));
+    mono(100, O.pct(o, 'bye'), C.ink), mono(100, O.pct(o, 'toilet')));
   return frame(`SEASON · THROUGH WEEK ${O.NF}${O.live ? ' + WEEK ' + O.liveWeek + ' PROJECTIONS' : ''}`, 'Playoff odds', null, panel(h('div', { flexDirection: 'column' }, head, ...O.rows.map(line)), 6));
 }
 
@@ -672,7 +672,7 @@ async function sectionRoute(url, request, name) {
   } else if (kind == 'odds') {
     title = `Playoff odds · through week ${data.NF} · 9FEAMG`;
     desc = data.rows.slice(0, 3).map(x => `${x.m} ${data.pct(x.o, 'playoffs')}`).join(' · ') + ' to make the playoffs. On the bubble: ' + data.rows.slice(5, 7).map(x => `${x.m} ${data.pct(x.o, 'playoffs')}`).join(', ') + '.';
-    ver = data.rows.map(x => [x.m, data.pct(x.o, 'playoffs'), data.pct(x.o, 'bye'), data.pct(x.o, 'last'), x.ch]);
+    ver = data.rows.map(x => [x.m, data.pct(x.o, 'playoffs'), data.pct(x.o, 'bye'), data.pct(x.o, 'toilet'), x.ch]);
   } else if (kind == 'bracket') {
     const v = (g, i) => `${g.a.n} ${g.a.m} v ${g.b.n} ${g.b.m}`;
     title = (data.champion ? `Champion: ${data.champion}` : data.games ? `Playoffs · Week ${data.wk}` : `Playoff picture · through week ${data.NF}`) + ' · 9FEAMG';

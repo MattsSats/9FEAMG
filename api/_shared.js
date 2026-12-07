@@ -259,6 +259,13 @@ export function weeklySpread(season, W0) {
 // often that record makes the playoffs ([{ w, l, share, in }], most wins first), and `root`, the other
 // games of the next week with its playoff odds under each result ([{ a, b, inA, inB }], biggest gap first).
 // Returns null when a week left to play has no schedule.
+// What the playoff odds’ ± compares against (Matt, Dec 6, 2026): once the live week has points on the
+// board, the odds after the last final week with the live week simulated, so ± is this week’s movement alone;
+// before that (and after a final), the odds a week earlier, so ± is last week’s result. null in Week 1.
+export function oddsBase(season, NF) {
+  const L = season.live, started = !!L && L.week == NF + 1 && (Object.keys(L.playerPoints || {}).length > 0 || Object.values(L.scores || {}).some(s => s[0] > 0));
+  return started ? { through: NF, live: false, thisWeek: true } : NF > 1 ? { through: NF - 1, live: false, thisWeek: false } : null;
+}
 export function playoffOdds(season, { through, live = true, sims = 20000, shrink = 5, roster = true, spread = true, rosters = null, now = Date.now(), edge = 1 } = {}) {
   const MGR = season.managers.map(x => x.m), SC = season.scores, PAIRS = season.schedule || {};
   const NF = Math.max(0, ...MGR.map(m => (SC[m] || []).length)), W0 = Math.min(through ?? NF, NF), R = season.regularSeasonWeeks || 14;
@@ -298,7 +305,7 @@ export function playoffOdds(season, { through, live = true, sims = 20000, shrink
   let seed = 9 + W0 * 7919 + (LV ? Math.round(MGR.reduce((t, m) => t + LV[m][0] * 100 + (SIDES?.[m]?.proj ?? LV[m][1]), 0)) : 0);
   const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const draw = (mu, s) => s ? mu + s * Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()) : mu;
-  const out = Object.fromEntries(MGR.map(m => [m, { playoffs: 0, bye: 0, top: 0, last: 0, wins: 0 }]));
+  const out = Object.fromEntries(MGR.map(m => [m, { playoffs: 0, bye: 0, top: 0, last: 0, toilet: 0, wins: 0 }]));
   // The swing (Matt, Oct 31, 2026): playoff odds in the runs where a team wins its next game (the first
   // week simulated, W0 + 1) and in the runs where it loses.
   const S1 = W0 < R ? W0 + 1 : null, sw = Object.fromEntries(MGR.map(m => [m, { w: 0, wIn: 0, l: 0, lIn: 0 }]));
@@ -312,6 +319,15 @@ export function playoffOdds(season, { through, live = true, sims = 20000, shrink
       if (w == S1 && sa != sb) { first[a] = sa > sb; first[b] = sb > sa; }
     }
     const order = MGR.map(m => ({ m, w: W[m], pf: F[m] })).sort(byStandings);
+    // The Toilet Bowl King (Matt, Dec 6, 2026): seeds 7–10 play Week 16 (7 v 10, 8 v 9), the losers meet in
+    // Week 17, and that game's loser finishes 10th. Each game at the teams' regular-season level, a tie to
+    // the higher seed. Without exactly four teams below the line, 10th in the standings stands in.
+    const tb = order.slice(P).map(r => r.m);
+    if (tb.length == 4) {
+      const lose = (hi, lo) => draw(avg[hi], sd) + lvl[hi] >= draw(avg[lo], sd) + lvl[lo] ? lo : hi;
+      const l1 = lose(tb[0], tb[3]), l2 = lose(tb[1], tb[2]), [hi, lo] = tb.indexOf(l1) < tb.indexOf(l2) ? [l1, l2] : [l2, l1];
+      out[lose(hi, lo)].toilet++;
+    } else out[order[N - 1].m].toilet++;
     order.forEach((r, k) => { const o = out[r.m], s = sw[r.m]; o.wins += W[r.m];
       const rc = recs[r.m][W[r.m]] ||= [0, 0]; rc[0]++; if (k < P) rc[1]++;
       G1.forEach(([a], g) => { if (first[a] == null) return; const t = rootT[r.m][g], j = first[a] ? 0 : 2; t[j]++; if (k < P) t[j + 1]++; }); if (k < P) o.playoffs++; if (k < byes) o.bye++; if (k == 0) o.top++; if (k == N - 1) o.last++;
@@ -325,6 +341,8 @@ export function playoffOdds(season, { through, live = true, sims = 20000, shrink
   // P − 1 others can still reach its win total even if it loses out (a tie on wins counts as a loss,
   // since it comes down to points), and out when P others already have more wins than it can reach.
   // The same for a bye (byes) and for last place. null = still open (playoffsSure, byeSure, lastSure).
+  // A team sure of the playoffs can't be the Toilet Bowl King (toiletSure false); nothing else settles it
+  // before the bracket is played.
   const games = m => { let g = 0; for (let w = W0 + 1; w <= R; w++) if (PAIRS[w].some(p => p.includes(m))) g++; return g; };
   const G = Object.fromEntries(MGR.map(m => [m, games(m)]));
   for (const m of MGR) {
@@ -334,10 +352,11 @@ export function playoffOdds(season, { through, live = true, sims = 20000, shrink
     o.playoffsSure = canReach < P ? true : ahead >= P ? false : null;
     o.byeSure = canReach < byes ? true : ahead >= byes ? false : null;
     o.lastSure = ahead == N - 1 ? true : others.some(y => wins[y] + G[y] < lo) ? false : null;
+    o.toiletSure = o.playoffsSure === true ? false : null;
   }
   return { through: W0, weeksLeft: R - W0, live: !!LV, sims, playoffTeams: P, byes, swingWeek: S1, teams: out };
 }
-// A playoff-odds cell as the site shows it (k: 'playoffs', 'bye' or 'last'): "In" or "Out" once the
+// A playoff-odds cell as the site shows it (k: 'playoffs', 'bye', 'last' or 'toilet'): "In" or "Out" once the
 // wins settle it, else the simulated share (oddsPct).
 export const raceText = (o, k, done) => o?.[k + 'Sure'] == null ? oddsPct(o[k], done) : o[k + 'Sure'] ? 'In' : 'Out';
 // A share as the site shows it. Simulated ends aren't certain, so they read ">99%" and "<1%"; once

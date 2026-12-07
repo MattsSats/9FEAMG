@@ -1670,11 +1670,11 @@ button{font-family:inherit;color:inherit}
     <span class="sec-btns no-shot"><button class="share-btn" sc-camel-on-click="{{ menuOdds }}" aria-label="Share the playoff odds">Share</button></span>
     <div class="sec-cap">{{ oddsSub }}</div>
   </div>
-  <div style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 36px;gap:8px;padding:14px 0 8px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)">
-    <span>MANAGER</span><span>PLAYOFFS</span><span style="text-align:right">±</span><span style="text-align:right">BYE</span><span style="text-align:right">LAST</span>
+  <div style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 46px;gap:8px;padding:14px 0 8px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)">
+    <span>MANAGER</span><span>PLAYOFFS</span><span style="text-align:right">±</span><span style="text-align:right">BYE</span><span style="text-align:right" title="Toilet Bowl King: loses the Week 17 Toilet Bowl and finishes 10th">TOILET</span>
   </div>
   <sc-for list="{{ oddsRows }}" as="o" hint-placeholder-count="10">
-    <div sc-camel-on-click="{{ o.open }}" class="hov shot-tight" tabindex="0" role="button" aria-expanded="{{ o.expanded }}" style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 36px;gap:8px;align-items:center;padding:9px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer">
+    <div sc-camel-on-click="{{ o.open }}" class="hov shot-tight" tabindex="0" role="button" aria-expanded="{{ o.expanded }}" style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 46px;gap:8px;align-items:center;padding:9px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer">
       <div style="display:flex;align-items:center;gap:10px;min-width:0">
         <div class="crest" style="width:26px;height:26px;background:{{ o.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:11px;flex:none"><span class="ini" data-i="{{ o.init }}">{{ o.init }}</span></div>
         <div style="min-width:0"><div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.m }}</div><div style="font-family:'JetBrains Mono';font-size:11px;color:var(--muted);margin-top:1px">{{ o.wl }}</div></div>
@@ -1685,7 +1685,7 @@ button{font-family:inherit;color:inherit}
       </div>
       <span style="text-align:right;font-family:'JetBrains Mono';font-size:12px;font-weight:600;color:{{ o.moveColor }}">{{ o.move }}</span>
       <span style="text-align:right;font-family:'JetBrains Mono';font-size:12px">{{ o.bye }}</span>
-      <span style="text-align:right;font-family:'JetBrains Mono';font-size:12px;color:var(--muted)">{{ o.last }}</span>
+      <span style="text-align:right;font-family:'JetBrains Mono';font-size:12px;color:var(--muted)">{{ o.toilet }}</span>
     </div>
     <!-- What's behind the number (Matt, Nov 17, 2026): opens when the row is tapped. -->
     <sc-if value="{{ o.isOpen }}" hint-placeholder-val="{{ false }}">
@@ -1700,7 +1700,7 @@ button{font-family:inherit;color:inherit}
     <span style="margin-right:10px">Tap a team for its scenario and what’s behind its number.</span>
     <button type="button" sc-camel-on-click="{{ poHowTap }}" aria-expanded="{{ poHow }}" aria-controls="po-how" class="hov" style="min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer">{{ poHowLabel }}</button>
     <sc-if value="{{ poHow }}" hint-placeholder-val="{{ false }}"><div id="po-how" role="region" aria-label="How the playoff odds work" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.45;color:var(--ink);text-wrap:pretty">
-      <p style="margin:0 0 8px">We play out the rest of the regular season 20,000 times and count how often each team finishes in the top 6 (playoffs), the top 2 (bye) and 10th (last).</p>
+      <p style="margin:0 0 8px">We play out the rest of the regular season 20,000 times and count how often each team finishes in the top 6 (playoffs) and the top 2 (bye). <b>Toilet</b> plays the Toilet Bowl side out too: seeds 7–10 in Week 16, the losers in Week 17, and how often a team loses that last game and finishes 10th as the Toilet Bowl King.</p>
       <p style="margin:0 0 8px"><b>How good is each team?</b> A mix of its scoring average so far and what its roster projects now with its best healthy lineup, so a trade or an injury moves the odds the same day. The roster counts a little more each week.</p>
       <p style="margin:0 0 8px"><b>Luck.</b> Every simulated week swings as much as real weeks in this league do, and in each simulated season every team also runs a bit better or worse than it has looked.</p>
       <p style="margin:0 0 8px"><b>This week</b> starts from Yahoo’s and ESPN’s projections, like the matchup win odds, counting each team’s best lineup from the players who can still play, so a lineup nobody has set yet doesn’t count against a team.</p>
