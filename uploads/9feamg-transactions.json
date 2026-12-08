@@ -1,5 +1,41 @@
 [
   {
+    "when": "Dec 7, 6:17 pm",
+    "yahooTeam": "C Lambs Biggest Hater",
+    "manager": "Colin",
+    "action": "add",
+    "player": "Raiders",
+    "nfl": "LV",
+    "pos": "DEF",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo facts Mon Dec 7, 11:44 PM CT"
+  },
+  {
+    "when": "Dec 7, 9:36 am",
+    "yahooTeam": "11 Shots In",
+    "manager": "Tony",
+    "action": "add",
+    "player": "Emanuel Wilson",
+    "nfl": "Sea",
+    "pos": "RB",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo facts Mon Dec 7, 11:44 PM CT"
+  },
+  {
+    "when": "Dec 7, 9:36 am",
+    "yahooTeam": "11 Shots In",
+    "manager": "Tony",
+    "action": "drop",
+    "player": "Tank Dell",
+    "nfl": "Hou",
+    "pos": "WR",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo facts Mon Dec 7, 11:44 PM CT"
+  },
+  {
     "when": "Dec 6, 10:44 am",
     "yahooTeam": "Toilet Bowl King",
     "manager": "DLin",

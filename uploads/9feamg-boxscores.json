@@ -15918,6 +15918,1318 @@
           ]
         ]
       }
+    },
+    "13": {
+      "Matt": {
+        "total": 132.5,
+        "starters": [
+          [
+            "QB",
+            "Jayden Daniels",
+            "Was",
+            "QB",
+            0.4,
+            19.95
+          ],
+          [
+            "RB",
+            "Chuba Hubbard",
+            "Car",
+            "RB",
+            11.2,
+            14.74
+          ],
+          [
+            "RB",
+            "Christian McCaffrey",
+            "SF",
+            "RB",
+            22.3,
+            18.64
+          ],
+          [
+            "WR",
+            "Justin Jefferson",
+            "Min",
+            "WR",
+            34.4,
+            15.51
+          ],
+          [
+            "WR",
+            "Christian Watson",
+            "GB",
+            "WR",
+            18.3,
+            14.39
+          ],
+          [
+            "TE",
+            "Trey McBride",
+            "Ari",
+            "TE",
+            11.9,
+            12.63
+          ],
+          [
+            "W/R/T",
+            "DeVonta Smith",
+            "Phi",
+            "WR",
+            14,
+            14.1
+          ],
+          [
+            "K",
+            "Jake Bates",
+            "Det",
+            "K",
+            8,
+            8.93
+          ],
+          [
+            "DEF",
+            "Eagles",
+            "Phi",
+            "DEF",
+            12,
+            7.48
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Quinshon Judkins",
+            "Cle",
+            "RB",
+            9.4,
+            9.83
+          ],
+          [
+            "BN",
+            "Garrett Wilson",
+            "NYJ",
+            "WR",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Khalil Shakir",
+            "Buf",
+            "WR",
+            17.5,
+            9.2
+          ],
+          [
+            "BN",
+            "Jordan Love",
+            "GB",
+            "QB",
+            24.76,
+            19.95
+          ],
+          [
+            "BN",
+            "Josh Downs",
+            "KC",
+            "WR",
+            12.6,
+            6.81
+          ],
+          [
+            "BN",
+            "Makai Lemon",
+            "Phi",
+            "WR",
+            3.6,
+            6.62
+          ]
+        ]
+      },
+      "DLin": {
+        "total": 73.32,
+        "starters": [
+          [
+            "QB",
+            "Jared Goff",
+            "Det",
+            "QB",
+            15.32,
+            19.89
+          ],
+          [
+            "RB",
+            "Rico Dowdle",
+            "Pit",
+            "RB",
+            -0.2,
+            7.98
+          ],
+          [
+            "RB",
+            "Devin Singletary",
+            "NYG",
+            "RB",
+            10.2,
+            10.7
+          ],
+          [
+            "WR",
+            "George Pickens",
+            "Dal",
+            "WR",
+            3.8,
+            11.9
+          ],
+          [
+            "WR",
+            "Stefon Diggs",
+            "Was",
+            "WR",
+            4.5,
+            11.21
+          ],
+          [
+            "TE",
+            "Harold Fannin Jr.",
+            "Cle",
+            "TE",
+            8.6,
+            7.7
+          ],
+          [
+            "W/R/T",
+            "RJ Harvey",
+            "Den",
+            "RB",
+            15.1,
+            7.06
+          ],
+          [
+            "K",
+            "Eddy Pineiro",
+            "SF",
+            "K",
+            9,
+            8.45
+          ],
+          [
+            "DEF",
+            "Chiefs",
+            "KC",
+            "DEF",
+            7,
+            5.49
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Tee Higgins",
+            "Cin",
+            "WR",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Cam Skattebo",
+            "NYG",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Jonathan Taylor",
+            "Ind",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Dallas Goedert",
+            "Phi",
+            "TE",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Kenny Gainwell",
+            "TB",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "IR",
+            "Michael Wilson",
+            "Ari",
+            "WR",
+            0,
+            0
+          ],
+          [
+            "IR",
+            "Tyler Loop",
+            "Bal",
+            "K",
+            0,
+            0
+          ]
+        ]
+      },
+      "Tristan": {
+        "total": 91.9,
+        "starters": [
+          [
+            "QB",
+            "Patrick Mahomes",
+            "KC",
+            "QB",
+            15.2,
+            17.87
+          ],
+          [
+            "RB",
+            "Bijan Robinson",
+            "Atl",
+            "RB",
+            12.2,
+            19.6
+          ],
+          [
+            "RB",
+            "Josh Jacobs",
+            "GB",
+            "RB",
+            9.2,
+            13.49
+          ],
+          [
+            "WR",
+            "Rome Odunze",
+            "Chi",
+            "WR",
+            27.4,
+            10.02
+          ],
+          [
+            "WR",
+            "Mike Evans",
+            "SF",
+            "WR",
+            7.4,
+            12.62
+          ],
+          [
+            "TE",
+            "Sam LaPorta",
+            "Det",
+            "TE",
+            3.8,
+            9.6
+          ],
+          [
+            "W/R/T",
+            "Chris Rodriguez Jr.",
+            "Jax",
+            "RB",
+            2.7,
+            10.05
+          ],
+          [
+            "K",
+            "Evan McPherson",
+            "Cin",
+            "K",
+            4,
+            8.3
+          ],
+          [
+            "DEF",
+            "Buccaneers",
+            "TB",
+            "DEF",
+            10,
+            7.79
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Carnell Tate",
+            "Ten",
+            "WR",
+            27.7,
+            11.47
+          ],
+          [
+            "BN",
+            "Emmett Johnson",
+            "KC",
+            "RB",
+            4.5,
+            7.26
+          ],
+          [
+            "BN",
+            "Derrick Henry",
+            "Bal",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Caleb Douglas",
+            "Mia",
+            "WR",
+            9,
+            8.29
+          ],
+          [
+            "BN",
+            "Chig Okonkwo",
+            "Was",
+            "TE",
+            2.2,
+            8.04
+          ],
+          [
+            "BN",
+            "Josh Cameron",
+            "Jax",
+            "WR",
+            2.5,
+            8.41
+          ],
+          [
+            "IR",
+            "Bhayshul Tuten",
+            "Jax",
+            "RB",
+            0,
+            0
+          ]
+        ]
+      },
+      "Colin": {
+        "total": 103.94,
+        "starters": [
+          [
+            "QB",
+            "Joe Burrow",
+            "Cin",
+            "QB",
+            11.24,
+            18.89
+          ],
+          [
+            "RB",
+            "Zach Charbonnet",
+            "Sea",
+            "RB",
+            25.5,
+            16.31
+          ],
+          [
+            "RB",
+            "Kyren Williams",
+            "LAR",
+            "RB",
+            2,
+            11.72
+          ],
+          [
+            "WR",
+            "Ja'Marr Chase",
+            "Cin",
+            "WR",
+            23.2,
+            15.63
+          ],
+          [
+            "WR",
+            "Rashee Rice",
+            "KC",
+            "WR",
+            7.2,
+            9.91
+          ],
+          [
+            "TE",
+            "Kyle Pitts Sr.",
+            "Atl",
+            "TE",
+            5.9,
+            7.73
+          ],
+          [
+            "W/R/T",
+            "Travis Etienne Jr.",
+            "NO",
+            "RB",
+            12.9,
+            10.15
+          ],
+          [
+            "K",
+            "Drew Stevens",
+            "Was",
+            "K",
+            10,
+            8.29
+          ],
+          [
+            "DEF",
+            "Bills",
+            "Buf",
+            "DEF",
+            6,
+            7.75
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Brock Bowers",
+            "LV",
+            "TE",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Jordyn Tyson",
+            "NO",
+            "WR",
+            4.8,
+            8.54
+          ],
+          [
+            "BN",
+            "Kyle Monangai",
+            "Chi",
+            "RB",
+            7.3,
+            6.81
+          ],
+          [
+            "BN",
+            "Jordan Mason",
+            "Min",
+            "RB",
+            11.5,
+            9.73
+          ],
+          [
+            "BN",
+            "Spencer Shrader",
+            "Ind",
+            "K",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Raiders",
+            "LV",
+            "DEF",
+            0,
+            0
+          ],
+          [
+            "IR",
+            "Davante Adams",
+            "LAR",
+            "WR",
+            0,
+            0
+          ]
+        ]
+      },
+      "Jerger": {
+        "total": 81.52,
+        "starters": [
+          [
+            "QB",
+            "Dak Prescott",
+            "Dal",
+            "QB",
+            9.82,
+            16.86
+          ],
+          [
+            "RB",
+            "James Cook III",
+            "Buf",
+            "RB",
+            13.3,
+            16.16
+          ],
+          [
+            "RB",
+            "Blake Corum",
+            "LAR",
+            "RB",
+            12,
+            13.78
+          ],
+          [
+            "WR",
+            "Chris Olave",
+            "NO",
+            "WR",
+            1.4,
+            12.45
+          ],
+          [
+            "WR",
+            "Malik Nabers",
+            "NYG",
+            "WR",
+            3.7,
+            12.57
+          ],
+          [
+            "TE",
+            "Travis Kelce",
+            "KC",
+            "TE",
+            4.9,
+            9.55
+          ],
+          [
+            "W/R/T",
+            "CeeDee Lamb",
+            "Dal",
+            "WR",
+            18.4,
+            15.46
+          ],
+          [
+            "K",
+            "Wil Lutz",
+            "Den",
+            "K",
+            14,
+            8.9
+          ],
+          [
+            "DEF",
+            "Vikings",
+            "Min",
+            "DEF",
+            4,
+            8.26
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "David Montgomery",
+            "Hou",
+            "RB",
+            5.9,
+            9.25
+          ],
+          [
+            "BN",
+            "Tucker Kraft",
+            "GB",
+            "TE",
+            2.7,
+            8.97
+          ],
+          [
+            "BN",
+            "Braelon Allen",
+            "NYJ",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Kirk Cousins",
+            "Min",
+            "QB",
+            22.68,
+            17.13
+          ],
+          [
+            "BN",
+            "Jalen Coker",
+            "Car",
+            "WR",
+            1.5,
+            10.5
+          ],
+          [
+            "BN",
+            "Giants",
+            "NYG",
+            "DEF",
+            4,
+            4.4
+          ]
+        ]
+      },
+      "Kurt": {
+        "total": 106.62,
+        "starters": [
+          [
+            "QB",
+            "Brock Purdy",
+            "SF",
+            "QB",
+            29.32,
+            19.76
+          ],
+          [
+            "RB",
+            "Jaylen Warren",
+            "Pit",
+            "RB",
+            10.2,
+            12.69
+          ],
+          [
+            "RB",
+            "Kenneth Walker III",
+            "KC",
+            "RB",
+            17.5,
+            15.19
+          ],
+          [
+            "WR",
+            "Jameson Williams",
+            "Det",
+            "WR",
+            2.9,
+            11.06
+          ],
+          [
+            "WR",
+            "Emeka Egbuka",
+            "TB",
+            "WR",
+            8.2,
+            9.07
+          ],
+          [
+            "TE",
+            "AJ Barner",
+            "Sea",
+            "TE",
+            16.1,
+            6.32
+          ],
+          [
+            "W/R/T",
+            "Jacory Croskey-Merritt",
+            "Was",
+            "RB",
+            11.4,
+            10.52
+          ],
+          [
+            "K",
+            "Cam Little",
+            "Jax",
+            "K",
+            3,
+            7.8
+          ],
+          [
+            "DEF",
+            "Broncos",
+            "Den",
+            "DEF",
+            8,
+            10.28
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Saquon Barkley",
+            "Phi",
+            "RB",
+            23.3,
+            10.4
+          ],
+          [
+            "BN",
+            "Deshaun Watson",
+            "Cle",
+            "QB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Aaron Jones Sr.",
+            "Min",
+            "RB",
+            15.8,
+            9.68
+          ],
+          [
+            "BN",
+            "Zay Flowers",
+            "Bal",
+            "WR",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Colston Loveland",
+            "Chi",
+            "TE",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Deebo Samuel Sr.",
+            "SF",
+            "WR",
+            0,
+            0
+          ]
+        ]
+      },
+      "Tony": {
+        "total": 138.18,
+        "starters": [
+          [
+            "QB",
+            "Josh Allen",
+            "Buf",
+            "QB",
+            22.68,
+            21.3
+          ],
+          [
+            "RB",
+            "Bucky Irving",
+            "TB",
+            "RB",
+            19.3,
+            19.45
+          ],
+          [
+            "RB",
+            "Tyler Allgeier",
+            "Ari",
+            "RB",
+            21.3,
+            12.94
+          ],
+          [
+            "WR",
+            "Jaxon Smith-Njigba",
+            "Sea",
+            "WR",
+            4.2,
+            22.41
+          ],
+          [
+            "WR",
+            "Matthew Golden",
+            "GB",
+            "WR",
+            22.6,
+            14.59
+          ],
+          [
+            "TE",
+            "George Kittle",
+            "SF",
+            "TE",
+            13.3,
+            11.24
+          ],
+          [
+            "W/R/T",
+            "Jonah Coleman",
+            "Den",
+            "RB",
+            15.8,
+            15.61
+          ],
+          [
+            "K",
+            "Will Reichard",
+            "Min",
+            "K",
+            14,
+            9.19
+          ],
+          [
+            "DEF",
+            "49ers",
+            "SF",
+            "DEF",
+            5,
+            7.47
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Ollie Gordon II",
+            "Mia",
+            "RB",
+            4.6,
+            11.1
+          ],
+          [
+            "BN",
+            "Jakobi Meyers",
+            "Jax",
+            "WR",
+            12.8,
+            10.41
+          ],
+          [
+            "BN",
+            "Omarion Hampton",
+            "LAC",
+            "RB",
+            4.9,
+            12.16
+          ],
+          [
+            "BN",
+            "Tyler Warren",
+            "Ind",
+            "TE",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Emanuel Wilson",
+            "Sea",
+            "RB",
+            10.7,
+            5.75
+          ],
+          [
+            "BN",
+            "Jaguars",
+            "Jax",
+            "DEF",
+            1,
+            5.15
+          ]
+        ]
+      },
+      "Andy": {
+        "total": 71.88,
+        "starters": [
+          [
+            "QB",
+            "Sam Darnold",
+            "Sea",
+            "QB",
+            6.28,
+            18.76
+          ],
+          [
+            "RB",
+            "Jahmyr Gibbs",
+            "Det",
+            "RB",
+            21,
+            24.68
+          ],
+          [
+            "RB",
+            "D'Andre Swift",
+            "Chi",
+            "RB",
+            3.5,
+            12.16
+          ],
+          [
+            "WR",
+            "DJ Moore",
+            "Buf",
+            "WR",
+            5.5,
+            11.49
+          ],
+          [
+            "WR",
+            "Malachi Fields",
+            "NYG",
+            "WR",
+            3.4,
+            7.69
+          ],
+          [
+            "TE",
+            "Isaiah Likely",
+            "NYG",
+            "TE",
+            15.2,
+            10.21
+          ],
+          [
+            "W/R/T",
+            "Luther Burden III",
+            "Chi",
+            "WR",
+            6,
+            11.93
+          ],
+          [
+            "K",
+            "Tyler Bass",
+            "Buf",
+            "K",
+            7,
+            8.76
+          ],
+          [
+            "DEF",
+            "Bengals",
+            "Cin",
+            "DEF",
+            4,
+            8.44
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "KC Concepcion Jr.",
+            "Cle",
+            "WR",
+            15.9,
+            7.72
+          ],
+          [
+            "BN",
+            "Trevor Lawrence",
+            "Jax",
+            "QB",
+            13.56,
+            16.77
+          ],
+          [
+            "BN",
+            "Jaylen Waddle",
+            "Den",
+            "WR",
+            8.1,
+            9.44
+          ],
+          [
+            "BN",
+            "Xavier Hutchinson",
+            "Hou",
+            "WR",
+            10.3,
+            5.17
+          ],
+          [
+            "BN",
+            "Chase McLaughlin",
+            "TB",
+            "K",
+            10,
+            8.72
+          ],
+          [
+            "BN",
+            "Texans",
+            "Hou",
+            "DEF",
+            6,
+            7.29
+          ],
+          [
+            "IR",
+            "Parker Washington",
+            "Jax",
+            "WR",
+            0,
+            0
+          ]
+        ]
+      },
+      "Mr. G": {
+        "total": 101.5,
+        "starters": [
+          [
+            "QB",
+            "Cam Ward",
+            "Ten",
+            "QB",
+            26.1,
+            15.83
+          ],
+          [
+            "RB",
+            "Javonte Williams",
+            "Dal",
+            "RB",
+            6.1,
+            12.97
+          ],
+          [
+            "RB",
+            "Rhamondre Stevenson",
+            "NE",
+            "RB",
+            13.6,
+            13.28
+          ],
+          [
+            "WR",
+            "Amon-Ra St. Brown",
+            "Det",
+            "WR",
+            9.1,
+            17.07
+          ],
+          [
+            "WR",
+            "Nico Collins",
+            "Hou",
+            "WR",
+            3,
+            11.82
+          ],
+          [
+            "TE",
+            "T.J. Hockenson",
+            "Min",
+            "TE",
+            8.8,
+            9.83
+          ],
+          [
+            "W/R/T",
+            "Drake London",
+            "Atl",
+            "WR",
+            18.8,
+            14.42
+          ],
+          [
+            "K",
+            "Ka'imi Fairbairn",
+            "Hou",
+            "K",
+            4,
+            8.08
+          ],
+          [
+            "DEF",
+            "Seahawks",
+            "Sea",
+            "DEF",
+            12,
+            6.2
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Chase Brown",
+            "Cin",
+            "RB",
+            8.3,
+            11.22
+          ],
+          [
+            "BN",
+            "DK Metcalf",
+            "Pit",
+            "WR",
+            7.9,
+            7.78
+          ],
+          [
+            "BN",
+            "Dalton Kincaid",
+            "Buf",
+            "TE",
+            12.1,
+            7.83
+          ],
+          [
+            "BN",
+            "Woody Marks",
+            "Hou",
+            "RB",
+            6.9,
+            6.51
+          ],
+          [
+            "BN",
+            "Jets",
+            "NYJ",
+            "DEF",
+            0,
+            0
+          ],
+          [
+            "IR",
+            "Drake Maye",
+            "NE",
+            "QB",
+            0,
+            0
+          ],
+          [
+            "IR",
+            "Jeremiyah Love",
+            "Ari",
+            "RB",
+            0,
+            0
+          ]
+        ]
+      },
+      "Pablo": {
+        "total": 84.62,
+        "starters": [
+          [
+            "QB",
+            "C.J. Stroud",
+            "Hou",
+            "QB",
+            12.82,
+            16.56
+          ],
+          [
+            "RB",
+            "Tony Pollard",
+            "Ten",
+            "RB",
+            11.2,
+            15.09
+          ],
+          [
+            "RB",
+            "Samaje Perine",
+            "Cin",
+            "RB",
+            5.7,
+            8.3
+          ],
+          [
+            "WR",
+            "Tetairoa McMillan",
+            "Car",
+            "WR",
+            19.9,
+            11.79
+          ],
+          [
+            "WR",
+            "Ladd McConkey",
+            "LAC",
+            "WR",
+            14.2,
+            9.12
+          ],
+          [
+            "TE",
+            "Dalton Schultz",
+            "Hou",
+            "TE",
+            1,
+            5.89
+          ],
+          [
+            "W/R/T",
+            "Konata Mumpfield",
+            "LAR",
+            "WR",
+            4.8,
+            8.7
+          ],
+          [
+            "K",
+            "Cairo Santos",
+            "Chi",
+            "K",
+            10,
+            7.77
+          ],
+          [
+            "DEF",
+            "Rams",
+            "LAR",
+            "DEF",
+            5,
+            5.3
+          ]
+        ],
+        "bench": [
+          [
+            "BN",
+            "Breece Hall",
+            "NYJ",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Ashton Jeanty",
+            "LV",
+            "RB",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Caleb Williams",
+            "Chi",
+            "QB",
+            21.16,
+            17.97
+          ],
+          [
+            "BN",
+            "Michael Mayer",
+            "LV",
+            "TE",
+            0,
+            0
+          ],
+          [
+            "BN",
+            "Brandon Aubrey",
+            "Dal",
+            "K",
+            4,
+            7.96
+          ],
+          [
+            "BN",
+            "Bears",
+            "Chi",
+            "DEF",
+            14,
+            6.35
+          ]
+        ]
+      }
     }
   }
 }
