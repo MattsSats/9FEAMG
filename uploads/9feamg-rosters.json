@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-07T23:47:00-06:00",
+  "asOf": "2026-12-08T13:41:51.078Z",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 14,
   "baseline": "yahoo-live",
@@ -117,6 +117,15 @@
           "espn": 7.14
         },
         {
+          "name": "Parker Washington",
+          "pos": "WR",
+          "slot": "IR",
+          "nfl": "Jax",
+          "proj": 10.92,
+          "inj": "Q",
+          "espn": 12.25
+        },
+        {
           "name": "Chase McLaughlin",
           "pos": "K",
           "slot": "bench",
@@ -129,15 +138,6 @@
           "slot": "bench",
           "nfl": "Cin",
           "proj": 5.17
-        },
-        {
-          "name": "Parker Washington",
-          "pos": "WR",
-          "slot": "IR",
-          "nfl": "Jax",
-          "proj": 10.92,
-          "inj": "O",
-          "espn": 12.25
         }
       ]
     },
@@ -272,7 +272,7 @@
           "slot": "IR",
           "nfl": "Jax",
           "proj": 10.7,
-          "inj": "O",
+          "inj": "Q",
           "espn": 12.28
         }
       ]
@@ -330,7 +330,7 @@
           "slot": "starter",
           "nfl": "LV",
           "proj": 16.07,
-          "inj": "O",
+          "inj": "Q",
           "espn": 13.07
         },
         {
@@ -389,6 +389,15 @@
           "espn": 9.67
         },
         {
+          "name": "Davante Adams",
+          "pos": "WR",
+          "slot": "IR",
+          "nfl": "LAR",
+          "proj": 5.72,
+          "inj": "IR",
+          "espn": 0
+        },
+        {
           "name": "Drew Stevens",
           "pos": "K",
           "slot": "bench",
@@ -401,15 +410,6 @@
           "slot": "bench",
           "nfl": "Buf",
           "proj": 6.02
-        },
-        {
-          "name": "Davante Adams",
-          "pos": "WR",
-          "slot": "IR",
-          "nfl": "LAR",
-          "proj": 5.72,
-          "inj": "IR",
-          "espn": 0
         }
       ]
     },
@@ -497,7 +497,7 @@
           "slot": "bench",
           "nfl": "Cin",
           "proj": 12.47,
-          "inj": "O",
+          "inj": "Q",
           "espn": 10.72
         },
         {
@@ -506,7 +506,7 @@
           "slot": "bench",
           "nfl": "NYG",
           "proj": 8.3,
-          "inj": "O",
+          "inj": "Q",
           "espn": 7.9
         },
         {
@@ -523,7 +523,7 @@
           "slot": "bench",
           "nfl": "Phi",
           "proj": 3.17,
-          "inj": "O",
+          "inj": "Q",
           "espn": 5.99
         },
         {
@@ -705,12 +705,12 @@
           "espn": 18.77
         },
         {
-          "name": "Tyler Allgeier",
+          "name": "Jonah Coleman",
           "pos": "RB",
           "slot": "starter",
-          "nfl": "Ari",
-          "proj": 0,
-          "espn": 0
+          "nfl": "Den",
+          "proj": 12.46,
+          "espn": 15.53
         },
         {
           "name": "Jaxon Smith-Njigba",
@@ -737,12 +737,12 @@
           "espn": 11.13
         },
         {
-          "name": "Jonah Coleman",
+          "name": "Omarion Hampton",
           "pos": "WRT",
           "slot": "starter",
-          "nfl": "Den",
-          "proj": 12.46,
-          "espn": 15.53
+          "nfl": "LAC",
+          "proj": 11.66,
+          "espn": 15.13
         },
         {
           "name": "Will Reichard",
@@ -757,6 +757,14 @@
           "slot": "starter",
           "nfl": "SF",
           "proj": 6.22
+        },
+        {
+          "name": "Tyler Allgeier",
+          "pos": "RB",
+          "slot": "bench",
+          "nfl": "Ari",
+          "proj": 0,
+          "espn": 0
         },
         {
           "name": "Ollie Gordon II",
@@ -774,14 +782,6 @@
           "nfl": "Jax",
           "proj": 8.18,
           "espn": 7.75
-        },
-        {
-          "name": "Omarion Hampton",
-          "pos": "RB",
-          "slot": "bench",
-          "nfl": "LAC",
-          "proj": 11.66,
-          "espn": 15.13
         },
         {
           "name": "Tyler Warren",
@@ -918,13 +918,6 @@
           "espn": 7.37
         },
         {
-          "name": "Jets",
-          "pos": "DEF",
-          "slot": "bench",
-          "nfl": "NYJ",
-          "proj": 5.12
-        },
-        {
           "name": "Drake Maye",
           "pos": "QB",
           "slot": "IR",
@@ -941,6 +934,13 @@
           "proj": 0,
           "inj": "IR",
           "espn": 0
+        },
+        {
+          "name": "Jets",
+          "pos": "DEF",
+          "slot": "bench",
+          "nfl": "NYJ",
+          "proj": 5.12
         }
       ]
     },
@@ -1323,7 +1323,7 @@
           "slot": "bench",
           "nfl": "SF",
           "proj": 7.69,
-          "inj": "O",
+          "inj": "Q",
           "espn": 10.39
         }
       ]
@@ -2102,7 +2102,7 @@
   ],
   "espn": {
     "week": 14,
-    "asOf": "2026-12-08T05:49:19.133Z",
+    "asOf": "2026-12-08T13:42:12.684Z",
     "source": "ESPN fantasy projections, half-PPR (average of ESPN standard and PPR)"
   }
 }
