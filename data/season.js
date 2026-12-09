@@ -375,7 +375,7 @@ window.SEASON = {
       ['Colin', 'Colin clinched a playoff spot by beating Tristan by 12.04, with Chase back up to 23.20 a week after scoring 2.00. The roller coaster picked a good week to climb.', '2026-12-08T08:40-06:00'],
       ['Jerger', 'Jerger followed three straight personal bests with a season low, 81.52, and Kurt won the rematch by 25.10. The Booth took Jerger at 64% and would like that one back.', '2026-12-08T08:40-06:00'],
       ['Andy', 'Tony beat Andy 138.18–71.88, the week’s top score against its lowest, and Andy clinched the other first-round bye anyway. Byes are earned over a season, not a Sunday.', '2026-12-08T08:40-06:00'],
-      ['Pablo', 'Pablo benched both Bears, Caleb Williams at 21.16 and the defense at 14.00, and lost to Mr. G by 16.88. Starting both wins it. The Bears were right there the whole time.', '2026-12-08T08:40-06:00']
+      ['Pablo', 'Pablo lost to Mr. G by 16.88 with Caleb Williams (21.16) and the Bears defense (14.00) on the bench. Starting both wins it; the Bears were right there the whole time.', '2026-12-08T08:40-06:00']
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
@@ -933,14 +933,14 @@ window.SEASON = {
     },
     13: {
       Tony: 'Tony is back on top after two weeks away, on the week’s top score, 138.18. 11–2 with the league’s best all-play mark, 77–40. The math finally agrees with the standings.',
-      Matt: 'Matt jumped three spots, the week’s biggest climb, to 2nd. A 73–44 all-play record and a 5–8 record, the league’s worst luck. The sleeper is up; the record is still in bed.',
+      Matt: 'Matt jumped three spots, the week’s biggest climb, to 2nd. 73–44 in all-play and 5–8 for real, the league’s worst luck. The sleeper is up; the record is still in bed.',
       Jerger: 'Jerger slid two spots on a season-low 81.52, one week after a season-high 155.14. A playoff spot is already locked, which takes some of the sting out.',
       Tristan: 'Tristan holds 4th, the same spot as last week, with a playoff spot locked since Week 12. Odunze’s 27.40 led the lineup.',
-      Andy: 'Andy fell three spots, the week’s biggest drop, after 71.88 beat nobody. Still 2nd in the standings with a first-round bye locked up. The bye was earned on the other twelve Sundays.',
+      Andy: 'Andy fell three spots, the week’s biggest drop, after 71.88 beat nobody. The bye was already locked, so this one only cost a ranking.',
       'Mr. G': 'Mr. G holds 6th on a second straight win. Opponents still score the most against Mr. G, 116.32 a week; the last two didn’t get the memo.',
       Kurt: 'Kurt holds 7th after the week’s third-best score, 106.62. Purdy, a 13th-round pick, scored 29.32 of it.',
       Colin: 'Colin climbed a spot and clinched a playoff spot with 103.94, fourth-best of the week. 5th in the standings, 8th here, and the standings are the ones that count.',
-      Pablo: 'Pablo slid a spot to 9th after 84.62. Still 6th in the standings, the last playoff spot, which is the ranking Pablo checks first.',
+      Pablo: 'Pablo slid a spot to 9th after 84.62. Still holding the last playoff spot, and a Week 14 win clinches it.',
       DLin: 'DLin holds 10th, and the playoff race is over for DLin. The Toilet Bowl King’s title defense, though, is very much alive.'
     }
   },
