@@ -379,7 +379,7 @@ window.SEASON = {
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
-  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02' },
+  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02', 14: '2026-12-10' },
   // The Booth's picks, made with the previews: [pick, win % when picked], one per matchup in schedule
   // order. The win % is check.js's "Win odds" line before kickoff. The site grades them once the week is
   // final and keeps the season record.
@@ -391,7 +391,8 @@ window.SEASON = {
     10: [['Matt', 85], ['Kurt', 55], ['Andy', 57], ['Tony', 54], ['Mr. G', 59]],
     11: [['Andy', 53], ['Jerger', 66], ['Mr. G', 53], ['Kurt', 56], ['Colin', 56]],
     12: [['Matt', 59], ['Jerger', 57], ['Tony', 75], ['Mr. G', 59], ['Andy', 57]],
-    13: [['Matt', 89], ['Colin', 58], ['Jerger', 64], ['Tony', 72], ['Mr. G', 69]]
+    13: [['Matt', 89], ['Colin', 58], ['Jerger', 64], ['Tony', 72], ['Mr. G', 69]],
+    14: [['Matt', 61], ['Tony', 64], ['Mr. G', 53], ['Colin', 67], ['Andy', 57]]
   },
   // Jerger's weekly preview picks ("the experts"): one name per matchup in schedule order, graded
   // like the Booth's (Matt, Oct 20, 2026; Jerger agreed). Only the pick goes here; the write-up stays private.
@@ -425,6 +426,15 @@ window.SEASON = {
     ]
   },
   boothPreview: {
+    // Week 14: written by Claude at Matt's request (Thu Dec 10, before MIN @ NE) from the fact sheet (Yahoo read
+    // Thu 3:01 PM, ESPN 3:03 PM, check.js win and playoff odds), one grader. Every pair met in Week 5.
+    14: [
+      ['Kurt', 'Matt and Kurt meet with the loser out of the playoff race. Kurt has set the best lineups in the league all season, and this is the week it has to show.', '2026-12-10T18:15-06:00'],
+      ['Tony', 'Tony has the bye locked, plus the league’s kindest schedule: opponents average 94.14 a week. Tristan averages 111.31. The schedule picked a bad week to get honest.', '2026-12-10T18:15-06:00'],
+      ['Jerger', 'Mr. G has won two straight, one of them with the season’s best score, 177.82. Jerger’s 81.52 last week was Jerger’s lowest of the season, and Jerger won the first meeting by only 2.56. Payback has a window.', '2026-12-10T18:15-06:00'],
+      ['Colin', 'Colin led the league with 53 adds through Week 13 and still swings 28.88 points either way. DLin’s season high, 155.42, tops Colin’s 153.68. Both teams have a 150 in them.', '2026-12-10T18:15-06:00'],
+      ['Andy', 'Pablo clinches a playoff spot with a win. A loss gives that spot to whoever wins Matt vs. Kurt, so Andy, with the bye already locked, decides three seasons at once.', '2026-12-10T18:15-06:00'],
+    ],
     // Week 13: written by Claude at Matt's request (Wed Dec 2) from the fact sheet (Yahoo/ESPN and check.js
     // win and playoff odds as of Wed 7:41 PM), two graders a round. Every pair met in Week 4.
     13: [
