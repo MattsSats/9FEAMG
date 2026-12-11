@@ -103,26 +103,29 @@ window.SEASON = {
   // The week in progress. Set to null between weeks.
   live: {
     week: 14,
-    status: 'Kicks off Thursday · MIN @ NE, 7:15 PM',
+    status: 'Live · Thursday final (MIN 10, NE 9) · Sunday next',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-10T15:01:00-06:00',
+    asOf: '2026-12-10T23:21:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Thu Dec 10, 3:01 PM CT.
+    // Yahoo API (/api/league) as of Thu Dec 10, 11:21 PM CT.
     scores: {
-      Matt: [0.00, 120.60], Kurt: [0.00, 108.79],
-      Tristan: [0.00, 110.11], Tony: [0.00, 117.11],
-      Jerger: [0.00, 105.57], 'Mr. G': [0.00, 110.37],
-      Colin: [0.00, 108.21], DLin: [0.00, 95.03],
-      Andy: [0.00, 111.55], Pablo: [0.00, 108.15]
+      Matt: [11.80, 116.57], Kurt: [0.00, 112.37],
+      Tristan: [0.00, 115.40], Tony: [6.00, 117.58],
+      Jerger: [17.54, 98.48], 'Mr. G': [12.80, 98.12],
+      Colin: [0.00, 108.21], DLin: [0.00, 96.09],
+      Andy: [0.00, 111.55], Pablo: [0.00, 109.22]
     },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
-    playerPoints: {},
+    playerPoints: {
+      'Justin Jefferson': 11.80, 'Will Reichard': 6.00, 'Rhamondre Stevenson': 5.50, 'T.J. Hockenson': 7.30,
+      'Aaron Jones Sr.': 8.20, 'Jordan Mason': 10.50, 'Kirk Cousins': 6.54, 'Vikings': 11.00
+    },
     inProgress: [],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Week 14 projections as of Thu 3:01 PM CT. Each player is tagged Final, Live or proj.'
+    sheetNote: 'Yahoo as of Thu 11:21 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
@@ -1018,6 +1021,18 @@ window.SEASON = {
       Pablo: 'Pablo has scored 1,228.72 of a possible 1,473.32, the worst lineup setting in the league. The 244.60 left out is more than two weeks of Pablo’s 102.39 average. Somewhere on that bench is a better record.',
       Colin: 'Colin has made 49 adds through Week 12, 4 more than anyone in the league and more than four a week. The waiver wire has Colin’s number saved.',
       'Mr. G': 'Stevenson scored 40.00 on a 12.45 projection for Mr. G in Week 12, the biggest boom of the season. Chase Brown is 40.42 under projection for the year, the biggest season bust. Mr. G’s backfield covers both ends of the chart.'
+    },
+    13: {
+      Tony: 'Allen and JSN have scored 523.06 for Tony, the most by any team’s top two players. That’s how a team gets to 11–2.',
+      Andy: 'Andy’s quarterbacks have scored 203.30, the fewest in the league, and Andy has a first-round bye anyway. Gibbs has 325.40, more than any other team’s top scorer. The quarterback is optional.',
+      Jerger: 'Colin’s team is called C Lambs Biggest Hater. CeeDee has started all 13 weeks for Jerger and leads the team with 243.50; the hate hasn’t reached Jerger.',
+      Tristan: 'Bijan leads Tristan’s team with 217.70, and kicker Evan McPherson is second at 108.00. Tristan’s defenses lead the league with 139.00. The kicker and the defense are carrying more than their share.',
+      Colin: 'Colin owns the season’s two lowest scores, 56.10 and 61.58, and clinched a playoff spot with a week to spare. The playoffs don’t ask about Weeks 6 or 11.',
+      Matt: 'Matt’s bench has scored 703.24 this season, 131.42 more than any other bench in the league. If benches made the playoffs, Matt’s would have clinched.',
+      Kurt: 'Purdy has averaged 23.97 a start for Kurt, more than Josh Allen’s 22.66 for Tony. Start for start, Kurt has the better quarterback.',
+      'Mr. G': 'Mr. G averages 107.85 a week, more than Colin and Pablo, who sit 5th and 6th. Mr. G sits 9th, 1.11 wins short of what those scores should have earned.',
+      DLin: 'DLin’s defenses have scored 56.00 all season, the fewest in the league. Jonathan Taylor has outscored them more than three to one by himself.',
+      Pablo: 'Pablo’s leading scorer, Pollard with 163.30, ranks last among the ten teams’ top scorers. Pablo is still holding 6th, by committee.'
     }
   }
 };

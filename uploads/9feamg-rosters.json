@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-10T21:01:08.566Z",
+  "asOf": "2026-12-11T05:21:49.210Z",
   "source": "Signed-in Yahoo Fantasy league 935526 team roster pages (full reconcile)",
   "week": 14,
   "baseline": "yahoo-live",
@@ -28,7 +28,7 @@
           "nfl": "Det",
           "proj": 24.55,
           "inj": "Q",
-          "espn": 27.69
+          "espn": 24.46
         },
         {
           "name": "D'Andre Swift",
@@ -55,7 +55,7 @@
           "nfl": "Jax",
           "proj": 11.04,
           "inj": "Q",
-          "espn": 12.24
+          "espn": 12.37
         },
         {
           "name": "Isaiah Likely",
@@ -109,7 +109,7 @@
           "slot": "bench",
           "nfl": "Hou",
           "proj": 6.35,
-          "espn": 7.17
+          "espn": 7.74
         },
         {
           "name": "Sione Vaki",
@@ -117,7 +117,7 @@
           "slot": "bench",
           "nfl": "Det",
           "proj": 4.33,
-          "espn": 2.35
+          "espn": 5.6
         },
         {
           "name": "Chase McLaughlin",
@@ -189,7 +189,7 @@
           "slot": "starter",
           "nfl": "Det",
           "proj": 10.07,
-          "espn": 9.28
+          "espn": 9.31
         },
         {
           "name": "Derrick Henry",
@@ -228,7 +228,7 @@
           "slot": "bench",
           "nfl": "Jax",
           "proj": 5.11,
-          "espn": 4.03
+          "espn": 7.58
         },
         {
           "name": "Emmett Johnson",
@@ -244,7 +244,7 @@
           "slot": "bench",
           "nfl": "Mia",
           "proj": 9.35,
-          "espn": 8.67
+          "espn": 8.5
         },
         {
           "name": "Chig Okonkwo",
@@ -261,7 +261,7 @@
           "nfl": "Jax",
           "proj": 9.48,
           "inj": "Q",
-          "espn": 12.28
+          "espn": 0
         },
         {
           "name": "Packers",
@@ -285,7 +285,6 @@
           "slot": "starter",
           "nfl": "Cin",
           "proj": 19.77,
-          "inj": "Q",
           "espn": 18.57
         },
         {
@@ -294,7 +293,7 @@
           "slot": "starter",
           "nfl": "Sea",
           "proj": 14.55,
-          "espn": 16.58
+          "espn": 16.57
         },
         {
           "name": "Kyle Monangai",
@@ -423,7 +422,7 @@
           "slot": "starter",
           "nfl": "Det",
           "proj": 21.54,
-          "espn": 20.68
+          "espn": 20.72
         },
         {
           "name": "Jonathan Taylor",
@@ -456,7 +455,6 @@
           "slot": "starter",
           "nfl": "Cin",
           "proj": 12.43,
-          "inj": "Q",
           "espn": 10.72
         },
         {
@@ -549,7 +547,7 @@
           "nfl": "Bal",
           "proj": 0,
           "inj": "IR",
-          "espn": 0
+          "espn": 8.11
         }
       ]
     },
@@ -606,7 +604,7 @@
           "slot": "starter",
           "nfl": "LV",
           "proj": 5.57,
-          "espn": 4.82
+          "espn": 4.83
         },
         {
           "name": "Breece Hall",
@@ -636,7 +634,7 @@
           "slot": "bench",
           "nfl": "Hou",
           "proj": 5.48,
-          "espn": 4.16
+          "espn": 4.19
         },
         {
           "name": "Konata Mumpfield",
@@ -660,7 +658,7 @@
           "slot": "bench",
           "nfl": "Hou",
           "proj": 18.83,
-          "espn": 18.91
+          "espn": 18.89
         },
         {
           "name": "Brandon Aubrey",
@@ -772,7 +770,7 @@
           "nfl": "Mia",
           "proj": 9.64,
           "inj": "Q",
-          "espn": 12.31
+          "espn": 0
         },
         {
           "name": "Jakobi Meyers",
@@ -780,7 +778,8 @@
           "slot": "bench",
           "nfl": "Jax",
           "proj": 9.01,
-          "espn": 7.75
+          "inj": "Q",
+          "espn": 7.83
         },
         {
           "name": "Tyler Warren",
@@ -845,7 +844,7 @@
           "slot": "starter",
           "nfl": "Det",
           "proj": 18.06,
-          "espn": 16.76
+          "espn": 16.82
         },
         {
           "name": "Nico Collins",
@@ -853,7 +852,7 @@
           "slot": "starter",
           "nfl": "Hou",
           "proj": 12.1,
-          "espn": 11.61
+          "espn": 11.69
         },
         {
           "name": "T.J. Hockenson",
@@ -861,7 +860,7 @@
           "slot": "starter",
           "nfl": "Min",
           "proj": 9.06,
-          "espn": 9.09
+          "espn": 9.08
         },
         {
           "name": "Drake London",
@@ -916,7 +915,7 @@
           "slot": "bench",
           "nfl": "Hou",
           "proj": 11.52,
-          "espn": 9.37
+          "espn": 9.28
         },
         {
           "name": "Drake Maye",
@@ -982,7 +981,7 @@
           "slot": "starter",
           "nfl": "Min",
           "proj": 15.83,
-          "espn": 16.35
+          "espn": 16.32
         },
         {
           "name": "Christian Watson",
@@ -1039,7 +1038,6 @@
           "slot": "bench",
           "nfl": "Was",
           "proj": 18.85,
-          "inj": "Q",
           "espn": 17.77
         },
         {
@@ -1251,7 +1249,7 @@
           "slot": "starter",
           "nfl": "Det",
           "proj": 11.84,
-          "espn": 11.78
+          "espn": 11.83
         },
         {
           "name": "Zay Flowers",
@@ -1313,7 +1311,7 @@
           "slot": "bench",
           "nfl": "Min",
           "proj": 9.05,
-          "espn": 9.68
+          "espn": 9.67
         },
         {
           "name": "Deebo Samuel Sr.",
@@ -2117,7 +2115,7 @@
   ],
   "espn": {
     "week": 14,
-    "asOf": "2026-12-10T21:03:34.862Z",
+    "asOf": "2026-12-11T05:22:14.734Z",
     "source": "ESPN fantasy projections, half-PPR (average of ESPN standard and PPR)"
   }
 }
