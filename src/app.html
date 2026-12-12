@@ -747,9 +747,9 @@ button{font-family:inherit;color:inherit}
   .aw-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .aw-grid>.aw-card:last-child:nth-child(odd){grid-column:auto!important}
 
-  /* Gameday cards: the odds and pick chips stay on one line, so every card is the same height. */
-  .mu-chips{flex-wrap:nowrap!important;min-width:0}
-  .mu-chips .mu-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  /* Gameday cards: each chip stays whole and wraps as a unit; cutting them off hid the numbers (Dec 12, 2026). */
+  .mu-chips{min-width:0}
+  .mu-chips .mu-t{white-space:nowrap}
   .team-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 /* Tablets (600 to 899px; Matt, Nov 18, 2026): still one page with the bottom bar, but it uses the width instead of a
@@ -760,8 +760,8 @@ button{font-family:inherit;color:inherit}
   .tiles,.team-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .mu-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
   .mu-list .lu-w{display:none}
-  .mu-list .mu-chips{flex-wrap:nowrap!important;min-width:0}
-  .mu-list .mu-chips .mu-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  .mu-list .mu-chips{min-width:0}
+  .mu-list .mu-chips .mu-t{white-space:nowrap}
   #parlays,#parlays-more{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   :is(#parlays,#parlays-more)>:is(.ledger,.col-head,.busted-bar){grid-column:1/-1}
   :is(#parlays,#parlays-more)>*{min-width:0}
@@ -1098,9 +1098,9 @@ button{font-family:inherit;color:inherit}
     <sc-if value="{{ hasOddsHelp }}" hint-placeholder-val="{{ false }}"><div class="no-shot" style="padding:6px 2px 0;font-size:12.5px;color:var(--muted)">
       <button type="button" sc-camel-on-click="{{ oddsHow }}" aria-expanded="{{ oddsHelp }}" aria-controls="odds-help" class="hov" style="min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer">{{ oddsHelpLabel }}</button>
       <sc-if value="{{ oddsHelp }}" hint-placeholder-val="{{ false }}"><div id="odds-help" role="region" aria-label="How the odds work" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.45;color:var(--ink);text-wrap:pretty">
-        <p style="margin:0 0 8px"><b>Odds</b> are each side’s chance to win right now, with both teams’ best lineups. <b>As set now</b> appears beside it when the lineups as they stand today give a different number, such as a starter on bye who hasn’t been swapped out yet.</p>
-        <p style="margin:0 0 8px"> They start from Yahoo’s and ESPN’s projections averaged, then adjust: a D at 35%, and each side counts as the best lineup it can still field from its starters and bench, since most lineups aren’t set until game day. Once a player’s game kicks off he’s locked where he is. How much weekly scores swing in this league sets how sure the odds are, and they firm up as games finish. A 10-point projected edge before kickoff is about 60%.</p>
-        <p style="margin:0"><b>Preview pick</b> is who the Booth picked in its preview, before the week’s first kickoff; the odds it was made at are on the Booth’s line. It doesn’t change after that, so it can differ from the live odds. After the week it shows ✓ or ✗, and the season record is under the Booth.</p>
+        <p style="margin:0 0 8px"><b>Odds</b> are each side’s chance to win right now, with both teams’ best lineups. <b>As set now</b> appears beside it when the lineups as they stand today give a different favorite or a number at least 5 points away, such as a starter on bye who hasn’t been swapped out yet.</p>
+        <p style="margin:0 0 8px"> They start from Yahoo’s and ESPN’s projections averaged, then adjust: a starter tagged Doubtful counts at 35% of his projection, and each side counts as the best lineup it can still field from its starters and bench, since most lineups aren’t set until game day. Once a player’s game kicks off he’s locked where he is. How much weekly scores swing in this league sets how sure the odds are, and they firm up as games finish. A 10-point projected edge before kickoff is about 60%.</p>
+        <p style="margin:0"><b>Booth pick</b> is who the Booth picked in its preview, before the week’s first kickoff; the odds it was made at are on the Booth’s line. It doesn’t change after that, so it can differ from the live odds. After the week it shows ✓ or ✗, and the season record is under the Booth.</p>
       </div></sc-if>
     </div></sc-if>
   </div>
@@ -2471,6 +2471,9 @@ button{font-family:inherit;color:inherit}
       </div>
     </sc-for>
   </sc-for>
+  <sc-if value="{{ wireMore }}" hint-placeholder-val="{{ false }}">
+    <button class="hov" sc-camel-on-click="{{ wireToggle }}" style="width:100%;min-height:44px;margin-top:4px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--accentInk);font-family:'JetBrains Mono';font-size:11px;font-weight:600;cursor:pointer">{{ wireMoreLabel }}</button>
+  </sc-if>
 </div>
 </div>
 

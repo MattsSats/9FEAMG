@@ -411,7 +411,10 @@ export function liveSides(season, rosters = null, now = Date.now(), { best = tru
     const t = T.find(t => t.name == m); if (!t) return 0;
     const tag = p => String(p.inj || '').toUpperCase(), val = p => (proj(p) || 0) * (INJ_PLAY[tag(p)] ?? 1), w = pos => { const v = waiver(m, pos); return isFinite(v) ? v : 0; };
     const open = { ...SLOTS };
-    for (const p of t.players) if (p.slot == 'starter' && started(p)) { if (open[p.pos] > 0) open[p.pos]--; else if (FLEXP.includes(p.pos) && open.WRT > 0) open.WRT--; }
+    // A starter with no projection on file (new to the roster since the last pull) is already in Yahoo's team
+    // projection, so his slot stays his: filling it from the bench counted the slot twice (Dec 12, 2026).
+    const held = p => p.proj == null && !onByeOf(season, p.nfl, wk) && !['O', 'IR'].includes(tag(p));
+    for (const p of t.players) if (p.slot == 'starter' && (started(p) || held(p))) { if (open[p.pos] > 0) open[p.pos]--; else if (FLEXP.includes(p.pos) && open.WRT > 0) open.WRT--; }
     const pool = t.players.filter(p => (p.slot == 'starter' || p.slot == 'bench') && p.proj > 0 && !started(p) && !onByeOf(season, p.nfl, wk) && !['O', 'IR'].includes(tag(p)))
       .map(p => ({ pos: p.pos, v: val(p) })).sort((a, b) => b.v - a.v);
     const take = k => { const n = pool.findIndex(p => fits(p.pos, k)); return n < 0 ? w(k) : pool.splice(n, 1)[0].v; };
@@ -724,7 +727,9 @@ export function seasonAwards(season, box, { tx } = {}) {
   const nx = (m, value, w) => (m ? { m, value, w: w ?? null } : null);
   if (games.length) {
     const b = rank(games, g => g.gap), c = rank(games, g => -g.gap), hi = rank(teams, t => t.s), lo = rank(teams, t => -t.s);
-    const lost = rank(games, g => g.sl), lucky = rank(games, g => -g.sw);
+    // Luck is all-play here like everywhere else: the loss that beat the most teams (then the higher score), the win
+    // that beat the fewest (then the lower score). Dec 12, 2026: it was the highest losing score, which the line contradicted.
+    const lost = rank(games, g => g.beatL * 1000 + g.sl), lucky = rank(games, g => -(g.beatW * 1000 + g.sw));
     // The winner's crest and credit on blowouts and close games (Matt, Nov 15, 2026).
     add('Games', 'Biggest blowout', 'good', 'margin', b[0].W, n(b[0].gap), `${b[0].W} beat ${b[0].L} ${score(b[0].sw, b[0].sl)} in Week ${b[0].w}, the biggest margin of the season.`, b[1] && nx(b[1].W, n(b[1].gap), b[1].w));
     add('Games', 'Closest game', 'good', 'margin', c[0].W, n(c[0].gap), `${c[0].W} held off ${c[0].L} ${score(c[0].sw, c[0].sl)} in Week ${c[0].w}, the closest finish of the season.`, c[1] && nx(c[1].W, n(c[1].gap), c[1].w));
@@ -1001,7 +1006,7 @@ export function wireOf(season, tx, ptsOf, mode, now = Date.now()) {
   }).join('; ');
   const addsVsRecord = (m, lead) => {
     const low = pickLow(m), x = ST.find(r => r.m == m), y = ST.find(r => r.m == low);
-    const end = x.w - x.l > y.w - y.l ? 'Turns out the waiver wire works.' : x.w - x.l < y.w - y.l ? 'Busy is not the same as good.'
+    const end = x.w - x.l > y.w - y.l ? 'Turns out the waiver wire works.' : x.w - x.l < y.w - y.l ? (x.w > x.l ? (seasonMode ? 'Both are winning; one of them does more paperwork.' : 'Both are winning; only one is still shopping.') : 'Busy is not the same as good.')
       : adds[m] > adds[low] ? `Same record, ${adds[m] - adds[low]} more ${s('trip', adds[m] - adds[low])} to the waiver wire.` : 'Same record either way.';
     return `${lead} ${low} has made ${adds[low]}${seasonMode ? '' : ' all season'} and is ${recOf(low)}. ${end}`;
   };

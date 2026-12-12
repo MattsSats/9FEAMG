@@ -832,7 +832,7 @@ class Component extends DCLogic {
     // Win odds for the live week, and the Booth's pick (graded once the week is final).
     const pa = live ? winOf(this.state.rosters)[a + '|' + b] : undefined, fav = pa == null ? null : pa >= 0.5 ? a : b, fp = pa == null ? 0 : Math.max(pa, 1 - pa);
     const ps = live ? winSetOf(this.state.rosters)[a + '|' + b] : undefined, favS = ps == null ? null : ps >= 0.5 ? a : b, fpS = ps == null ? 0 : Math.max(ps, 1 - ps);
-    const setChip = live && fav && favS && (favS != fav || oddsPct(fpS) != oddsPct(fp)) ? `As set now: ${favS} ${oddsPct(fpS)}` : '';
+    const setChip = live && fav && favS && (favS != fav || Math.abs(Math.round(fpS * 100) - Math.round(fp * 100)) >= 5) ? `As set now: ${favS} ${oddsPct(fpS)}` : '';
     const pk = pickOf(wk, pair), done = doneWk(wk), winner = done ? (won(a, wk) ? a : won(b, wk) ? b : null) : null;
     // A playoff game's round ("Semifinal", "Toilet Bowl"), shown on its card.
     const rd = wk > RW ? roundOf(wk, a) : null;
@@ -1023,6 +1023,9 @@ class Component extends DCLogic {
       const bg = PICKS.graded.find(g => g.wk == pickWk && g.i == i), xg = XPICKS.graded.find(g => g.wk == pickWk && g.i == i);
       return { won, init: INIT[won], color: col(won), vs: 'over ' + lost, beat: `${f2(Math.max(sa, sb))}–${f2(Math.min(sa, sb))}`, booth: pickMark(bg), experts: pickMark(xg) };
     });
+    // Same order as the cards and Booth lines above it (Dec 12, 2026), when it is the week on screen.
+    if (hasWeek && pickWk == wk && hero) { const key = (x, y) => [x, y].sort().join('|'), ordK = [hero, ...matchups].map(x => key(x.a.m, x.b.m)), sched = (D.schedule[pickWk] || []).map(p => key(p[0], p[1]));
+      const at = new Map(pickRows.map((r, i) => [r, ordK.indexOf(sched[i])])); pickRows.sort((x, y) => at.get(x) - at.get(y)); }
     // Jerger, with Jerger picked in Pick team: tap a winner in each live-week matchup until the first kickoff.
     const kickLabel = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }).replace(',', '');
     const lastLog = a => { const e = (PAPI.log || []).filter(x => x.a == a).slice(-1)[0]; return e ? `Last change ${kickLabel(e.at)}${a == 'pick' ? `: ${e.v ?? 'cleared a pick'}` : ''}` : ''; };
@@ -1426,7 +1429,7 @@ class Component extends DCLogic {
         scn.length && { k: 'Scenario', t: scn.join(' ') },
         (win || swing) && { k: 'Week ' + sw, t: [win, swing].filter(Boolean).join(' · ') },
         ...simsOf(m),
-        { k: 'Points for', t: `${pfOf(m).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${rankOf(m, pfOf)} · breaks ties on wins` },
+        { k: 'Points for', t: `${f1(pfOf(m))} · ${rankOf(m, pfOf)} · breaks ties on wins` },
         RPN?.[m] > 0 && { k: 'Roster now', t: `Projects ${f1(RPN[m])} a week · ${rankOf(m, y => RPN[y])}` },
         left.length && { k: 'Left to play', t: left.join(', ') },
       ].filter(Boolean);
@@ -1578,7 +1581,7 @@ class Component extends DCLogic {
       m: tm, init: INIT[tm], color: col(tm), teamName: rt?.team ?? '', roast: roastOf(D, tm, NF), hasRoast: boothOn && !!roastOf(D, tm, NF),
       line: `${s.w}–${s.l} · ${ord(place)} place` + (NF ? ` · ${res[res.length - 1]}${k} streak` : ''),
       lineupTitle: `${tm}’s Week ${lineupWeek} lineup`, proj: !LW ? '' : !LIVE_STARTED ? 'Proj ' + f2(PROJ[tm]) : (n => n == null ? 'Proj ' + f2(PROJ[tm]) : f2(n) == f2(PROJ[tm]) ? 'Now ' + f2(n) + ' · all games done' : 'Now ' + f2(n) + ' · proj ' + f2(PROJ[tm]))(LIVE.scores[tm]?.[0]),
-      stats: [{ label: 'PF', value: f1(s.pf), sub: ord(pfRank) + ' in league' }, { label: 'PA', value: f1(s.pa), sub: paRankLabel(paRank, ST.length, ord) }, { label: 'Luck', value: sgn(s.luck), sub: 'W − xW', color: s.luck > 0 ? 'var(--pos)' : s.luck < 0 ? 'var(--neg)' : 'var(--ink)' }, { label: 'xW', value: s.xw.toFixed(2), sub: 'vs ' + s.w + ' real wins' }, { label: 'Max PF', value: maxOk ? f1(s.max) : '—', sub: maxOk ? ord(maxRank) + ' best possible' : 'Best possible lineup' }, { label: 'Bench', value: maxOk ? f1(bn) : '—', sub: 'Points left sitting' }, { label: 'FAAB left', value: txOk ? '$' + (budget - spent[tm]) : '—', sub: 'of $' + budget }, { label: 'Adds', value: txOk ? String(adds[tm]) : '—', sub: 'This season' }].map(x => ({ color: 'var(--ink)', isLuck: x.label == 'Luck', isBench: x.label == 'Bench', ...x })),
+      stats: [{ label: 'PF', value: f1(s.pf), sub: ord(pfRank) + ' in league' }, { label: 'PA', value: f1(s.pa), sub: paRankLabel(paRank, ST.length, ord) }, { label: 'Luck', value: sgn(s.luck), sub: 'W − xW', color: s.luck > 0 ? 'var(--pos)' : s.luck < 0 ? 'var(--neg)' : 'var(--ink)' }, { label: 'xW', value: s.xw.toFixed(2), sub: 'vs ' + s.w + ' real wins' }, { label: 'Max PF', value: maxOk ? f1(s.max) : '—', sub: maxOk ? ord(maxRank) + ' in league' : 'Best possible lineup' }, { label: 'Bench', value: maxOk ? f1(bn) : '—', sub: 'Points left sitting' }, { label: 'FAAB left', value: txOk ? '$' + (budget - spent[tm]) : '—', sub: 'of $' + budget }, { label: 'Adds', value: txOk ? String(adds[tm]) : '—', sub: 'This season' }].map(x => ({ color: 'var(--ink)', isLuck: x.label == 'Luck', isBench: x.label == 'Bench', ...x })),
       log, rest, hasRest: rest.length > 0, restSub, race, raceSwing, hasRace: !!race, hasRaceSwing: !!raceSwing, starters: this.starters(tm, lineupWeek), alerts: this.lineupAlerts(tm, lineupWeek).map(t => ({ t })), hasAlerts: this.lineupAlerts(tm, lineupWeek).length > 0,
       bench: pl.filter(p => p.slot != 'starter').sort((a, b) => (a.slot == 'IR') - (b.slot == 'IR')).map(p => { const lp = LIVEPTS[p.name]; const v = lp ?? p.proj ?? p.projected ?? p.projections?.[lineupWeek] ?? PPROJ[p.name] ?? (lineupWeek == LW ? p.espn : null); return { slot: p.slot == 'IR' ? 'IR' : p.pos, name: p.name, meta: (p.nfl || '').toUpperCase() + (lp == null && p.slot != 'IR' && lineupWeek == LW ? this.preGame(p, lineupWeek) : '') + (lp == null && v != null && p.slot != 'IR' && !(lineupWeek == LW && (nflGame(p.nfl, lineupWeek) || onBye(p.nfl, lineupWeek))) ? ' · proj' : lp != null ? (PLAYING.has(p.name) ? ' · Live' : ' · Final') : ''), pts: p.slot == 'IR' ? '' : (v != null ? f2(+v) : '—') }; }),
       // Bench and IR counted apart ("BENCH · 6 · IR 1"): the IR slot isn't a bench spot.
@@ -1667,6 +1670,11 @@ class Component extends DCLogic {
     const wireRoast = !S.loaded ? 'Loading the wire…' : !txOk ? 'Couldn’t load transactions. Try refreshing in a minute.' : W.line;
     const faab = [...MGR].sort((a, b) => spent[a] - spent[b]).map(m => ({ m, left: '$' + (budget - spent[m]), w: ((budget - spent[m]) / budget * 100) + '%', color: col(m) }));
     const noMoves = txOk && !days.length;
+    // Season lists the latest moves first and the rest behind a button (Dec 12, 2026: the whole season was 40,000px on a phone).
+    const WIRE_N = 30, moveN = days.reduce((n, d) => n + d.moves.length, 0), wireMore = seasonMode && moveN > WIRE_N;
+    let wireDays = days;
+    if (wireMore && !S.wireAll) { wireDays = []; let n = 0; for (const d of days) { if (n >= WIRE_N) break; wireDays.push(d); n += d.moves.length; } }
+    const wireMoreLabel = S.wireAll ? 'Show fewer ▴' : 'Show all ' + moveN + ' moves ▾';
 
     // Lineup sheet
     // Lineup sheet (Matt, Nov 15, 2026 redesign, style A): points now and on-pace in the header, a bar
@@ -1809,7 +1817,7 @@ class Component extends DCLogic {
       heat, heatHead, heatColsM, heatColsD, heatMinM, heatMinD,
       team, teamPicker,
       draftInfo: D.draftInfo, draftToolUrl: D.draftToolUrl || '', hasDraftTool: !!D.draftToolUrl, draftOk: !draftMsg, draftMsg, draftFirsts, draftModes, draftChips, draftPicks, draftTitle, draftSub, isBoard, notBoard: !isBoard, boardHead, boardRows,
-      wireSub: 'Adds, drops, trades and FAAB · through ' + shortDate(now), wireModes, activityLabel, wireSeason: txOk, showWirePts: seasonMode && ACQ.length > 0, wireMgrs, showWireMgrs: txOk, pickups, hasPickups: seasonMode && pickups.length > 0, pickupsSub: 'Points as a starter · through Week ' + boxWeeks, wireDays: days, noMoves, activity, wireRoast, wireBanner: boothOn || !txOk, faab, faabBudget: 'Waiver bid money left · $' + budget + ' to start', txOk,
+      wireSub: 'Adds, drops, trades and FAAB · through ' + shortDate(now), wireModes, activityLabel, wireSeason: txOk, showWirePts: seasonMode && ACQ.length > 0, wireMgrs, showWireMgrs: txOk, pickups, hasPickups: seasonMode && pickups.length > 0, pickupsSub: 'Points as a starter · through Week ' + boxWeeks, wireDays, wireMore, wireMoreLabel, wireToggle: () => this.setState({ wireAll: !S.wireAll }), noMoves, activity, wireRoast, wireBanner: boothOn || !txOk, faab, faabBudget: 'Waiver bid money left · $' + budget + ' to start', txOk,
       sheetOpen: !!S.sheet, sheet, closeSheet: () => this.setState({ sheet: null }),
       // Share buttons
       // The matchup link goes through /s/w5-andy-vs-pablo so chats show a picture of it (api/section.js).
