@@ -1463,8 +1463,8 @@ class Component extends DCLogic {
     const TONE = { good: 'aw-good', rough: 'aw-rough', neutral: 'aw-neutral' };
     const trophyCase = !seasonAw ? [] : STAND.map(m => { const mine = seasonAw.awards.filter(a => a.m == m);
       return { m, init: INIT[m], color: col(m), good: mine.filter(a => a.tone == 'good').length, n: mine.length,
-        count: mine.length ? mine.length + (mine.length == 1 ? ' award' : ' awards') : 'No awards yet', none: !mine.length,
-        short: mine.length ? mine.length + (mine.length == 1 ? ' award' : ' awards') : 'none yet', countColor: mine.some(a => a.tone == 'good') ? 'var(--accentInk)' : 'var(--muted)',
+        count: mine.length ? awardCount(mine) : 'No awards yet', none: !mine.length,
+        short: mine.length ? awardCount(mine, true) : 'none yet', countColor: mine.some(a => a.tone == 'good') ? 'var(--accentInk)' : 'var(--muted)',
         pills: mine.map(a => ({ t: a.title, cls: TONE[a.tone] || 'aw-neutral' })) }; })
       .sort((a, b) => b.good - a.good || b.n - a.n || STAND.indexOf(a.m) - STAND.indexOf(b.m));
     const allS = Object.values(SC).flat(), lo = Math.min(...allS), hi = Math.max(...allS);
@@ -1587,7 +1587,7 @@ class Component extends DCLogic {
       // Bench and IR counted apart ("BENCH · 6 · IR 1"): the IR slot isn't a bench spot.
       benchCount: pl.filter(p => p.slot != 'starter' && p.slot != 'IR').length + (pl.some(p => p.slot == 'IR') ? ' · IR ' + pl.filter(p => p.slot == 'IR').length : ''), lineupMsg, hasLineup: !lineupMsg, src,
       chart, hasChart: chart.length > 0, chartMany: chart.length > 10, chartSub, awards: teamAwards, hasAwardsOn: !!seasonAw, hasTeamAwards: teamAwards.length > 0, noTeamAwards: !!seasonAw && !teamAwards.length,
-      awardsSub: !seasonAw ? '' : teamAwards.length ? teamAwards.length + (teamAwards.length == 1 ? ' award' : ' awards') + ' · through Week ' + seasonAw.through : 'Through Week ' + seasonAw.through,
+      awardsSub: !seasonAw ? '' : teamAwards.length ? awardCount(teamAwards) + ' · through Week ' + seasonAw.through : 'Through Week ' + seasonAw.through,
       goAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); },
       h2h, hasH2h: NF > 0, h2hSub: 'Real games and all-play · through Week ' + NF
     };

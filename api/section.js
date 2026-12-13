@@ -9,7 +9,7 @@ import { loadSeason, escapeHtml, hash, anchorFor, describe, BOTS, goTo } from '.
 import { readJson, readData, dataOrigin } from './_yahoo.js';
 import { seasonStats, loadBox, powerRanks } from './_stats.js';
 import { loadTx, wireOf } from './_wire.js';
-import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad } from './_shared.js';
+import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardCount, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad } from './_shared.js';
 import { C, F, h, fonts, mgrColor, ImageResponse } from './_ogkit.js';
 
 const CHARTS = { luck: 'Luck', xw: 'Expected wins', src: 'Where the points come from', bench: 'Points left on bench', pfpa: 'Points for vs against', ledger: 'Parlay ledger' };
@@ -505,7 +505,7 @@ function awardsOf(season, box, sec, tx, st) {
     : awardHeadline(A.awards);
   // The trophy case, as on the page: most good awards first, then most awards, then the standings.
   const order = st ? [...st.rows].sort((x, y) => y.w - x.w || y.pf - x.pf).map(r => r.m) : season.managers.map(x => x.m);
-  const trophy = group ? null : order.map(m => { const mine = A.awards.filter(a => a.m == m); return { mg: look[m], m, n: mine.length, good: mine.filter(a => a.tone == 'good').length }; })
+  const trophy = group ? null : order.map(m => { const mine = A.awards.filter(a => a.m == m); return { mg: look[m], m, n: mine.length, good: mine.filter(a => a.tone == 'good').length, label: awardCount(mine, true) }; })
     .sort((x, y) => y.good - x.good || y.n - x.n || order.indexOf(x.m) - order.indexOf(y.m));
   return { through: A.through, section, trophy, awards: cards.map(a => ({ ...a, mg: look[a.m], nextMg: a.next && look[a.next.m] })) };
 }
@@ -526,7 +526,7 @@ function awardsCard(A) {
       h('div', {}, ((v, p) => v + (a.next.w ? ' · Week ' + a.next.w : p ? ' · ' + p.replace(/s+(jr|sr|ii|iii|iv|v).?$/i, '').split(' ').slice(-1)[0] : ''))(...String(a.next.value).split(' · ')))) : null);
   const tile = t => h('div', { flexDirection: 'column', alignItems: 'center', width: 107 },
     crest(t.mg, 40),
-    h('div', { fontFamily: F.mono, fontSize: 13, fontWeight: 600, marginTop: 4, color: t.good ? C.accentInk : C.muted }, t.n ? t.n + (t.n == 1 ? ' award' : ' awards') : 'none yet'));
+    h('div', { fontFamily: F.mono, fontSize: 13, fontWeight: 600, marginTop: 4, color: t.good ? C.accentInk : C.muted }, t.n ? t.label : 'none yet'));
   const strip = A.trophy ? h('div', { flexDirection: 'column', marginTop: 14 },
     h('div', { fontFamily: F.display, fontSize: 24, fontWeight: 900, color: C.ink }, 'TROPHY CASE'),
     h('div', { marginTop: 8 }, ...A.trophy.map(tile))) : null;

@@ -704,6 +704,13 @@ export function pointSources(season, box, draft, tx) {
 // The six headline awards, in this order, for the awards link preview and the page's share image (Matt, Nov 16, 2026).
 export const AWARD_HEADLINE = ['Highest score', 'Biggest blowout', 'Closest game', 'Luckiest team', 'Unluckiest team', 'Most points left on the bench'];
 export const awardHeadline = awards => [...AWARD_HEADLINE.map(t => awards.find(a => a.title == t)).filter(Boolean), ...awards].filter((a, i, l) => l.indexOf(a) == i).slice(0, 6);
+// A team's award count by kind (Dec 13, 2026): "3 trophies · 1 ouch", so four rough ones don't read like four trophies.
+// short: the leading kind alone, for the share image's narrow tiles.
+export const awardCount = (list, short) => {
+  const g = list.filter(a => a.tone == 'good').length, r = list.filter(a => a.tone == 'rough').length, o = list.length - g - r;
+  const parts = [g && g + (g == 1 ? ' trophy' : ' trophies'), r && r + ' ouch', o && o + ' other'].filter(Boolean);
+  return short ? parts[0] || '' : parts.join(' · ');
+};
 export function seasonAwards(season, box, { tx } = {}) {
   const st = seasonStats(season, box), NF = Math.min(st.NF, season.regularSeasonWeeks || 14), SC = season.scores, PAIRS = season.schedule || {};
   if (!NF) return null;
@@ -762,8 +769,8 @@ export function seasonAwards(season, box, { tx } = {}) {
   if (eff.length) {
     const say = e => `${e.m} scored ${n(e.s)} of a possible ${n(e.opt)} points.`, pc = e => (e.pct * 100).toFixed(1) + '%';
     const hi = rank(eff, e => e.pct), lo = rank(eff, e => -e.pct);
-    add('Lineups and moves', 'Best lineup setter', 'good', 'of possible points', hi[0].m, pc(hi[0]), say(hi[0]), hi[1] && nx(hi[1].m, pc(hi[1])));
-    add('Lineups and moves', 'Worst lineup setter', 'rough', 'of possible points', lo[0].m, pc(lo[0]), say(lo[0]), lo[1] && nx(lo[1].m, pc(lo[1])));
+    add('Lineups and moves', 'Highest lineup efficiency', 'good', 'of possible points', hi[0].m, pc(hi[0]), say(hi[0]), hi[1] && nx(hi[1].m, pc(hi[1])));
+    add('Lineups and moves', 'Lowest lineup efficiency', 'rough', 'of possible points', lo[0].m, pc(lo[0]), say(lo[0]), lo[1] && nx(lo[1].m, pc(lo[1])));
   }
   // Pickups (needs the transactions): started points from players added off waivers or free agency
   // (kickers and defenses left out, as streams), and adds made, both through the last final week.
