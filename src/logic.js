@@ -1435,7 +1435,7 @@ class Component extends DCLogic {
       ].filter(Boolean);
     };
     const oddsRows = !OD?.now ? [] : MGR.map(m => ({ m, o: OD.now.teams[m], p: OD.prev?.teams[m], s: ST.find(x => x.m == m) }))
-      .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.toilet - b.o.toilet).map(({ m, o, p, s }) => {
+      .sort((a, b) => b.o.playoffs - a.o.playoffs || b.o.bye - a.o.bye || a.o.toilet - b.o.toilet || ST.indexOf(a.s) - ST.indexOf(b.s)).map(({ m, o, p, s }) => {
         const ch = p ? Math.round(o.playoffs * 100) - Math.round(p.playoffs * 100) : 0;
         return { m, init: INIT[m], color: col(m), wl: s.w + '–' + s.l, pct: raceText(o, 'playoffs', oddsDone), bar: (o.playoffs * 100).toFixed(1) + '%',
           bye: raceText(o, 'bye', oddsDone), toilet: raceText(o, 'toilet', oddsDone), move: !p ? '' : ch > 0 ? '▲' + ch : ch < 0 ? '▼' + -ch : '–',
