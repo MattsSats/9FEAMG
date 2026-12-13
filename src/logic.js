@@ -241,7 +241,7 @@ class Component extends DCLogic {
       else if (el?.dataset?.reqGame != null) this.state.req.game = el.value; // read on send; no re-render while typing
     };
     document.addEventListener('input', onReq); document.addEventListener('change', onReq);
-    setTimeout(() => { this.syncRiskSlider(); this.syncChips(); }, 0);
+    setTimeout(() => { this.syncRiskSlider(); this.syncChips(); this.syncTeamStrip(); }, 0);
     // Week chips start at W1; once the season is long, scroll just enough to show the open week.
     setTimeout(() => { const el = document.querySelector('[data-weekchips] [data-on="1"]'); if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 0);
     this.restoreAfterRefresh();
@@ -635,7 +635,15 @@ class Component extends DCLogic {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     this.toast('Image saved.');
   }
-  componentDidUpdate() { this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); }
+  componentDidUpdate() { this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); this.syncTeamStrip(); }
+  // Teams tab: the crest strip scrolls sideways on phones; bring the shown team's crest into view
+  // when the strip appears or the team changes (Dec 13, 2026). Only the strip moves, never the page.
+  syncTeamStrip() {
+    const el = typeof document != 'undefined' && document.querySelector('[data-teamstrip]'); if (!el) { this.stripTeam = null; return; }
+    const on = el.querySelector('[data-on="1"]'), key = on?.textContent; if (!on || this.stripTeam == key) return; this.stripTeam = key;
+    const place = () => { const er = el.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < er.left + 8 || r.right > er.right - 8) el.scrollLeft += r.left - er.left - (er.width - r.width) / 2; };
+    place(); document.fonts?.ready.then(place);
+  }
   // The week chips scroll sideways when they don't fit (a laptop with 12+ weeks): the edge with more
   // chips past it fades, the row starts at the newest weeks, and the picked week scrolls into view (Matt, Nov 17, 2026).
   syncChips() {
@@ -822,7 +830,7 @@ class Component extends DCLogic {
       return { m, init: INIT[m], color: col(m), rec: poInfo || rec(m, NF) + ' · ' + place, info: poInfo || rec(m, NF) + ' · ' + place, left, score: f2(p), raw: p, now: f2(c), status: 'Now ' + f2(c), scoreColor: p < op ? 'var(--muted)' : 'var(--ink)', nowColor: c < (LIVE.scores[o] || [0])[0] ? 'var(--muted)' : 'var(--ink)' };
     }
     const s = scoreOf(m, wk), os = scoreOf(o, wk), win = won(m, wk);
-    return { m, init: INIT[m], color: col(m), rec: poInfo || rec(m, wk), info: poInfo || rec(m, wk), score: f2(s), raw: s, now: '', status: win ? 'Won' : 'Lost', scoreColor: win ? 'var(--ink)' : 'var(--muted)', nowColor: 'var(--muted)' };
+    return { m, init: INIT[m], color: col(m), rec: poInfo || rec(m, wk), info: poInfo || rec(m, wk), score: f2(s), raw: s, now: '', left: '', status: win ? 'Won' : 'Lost', scoreColor: win ? 'var(--ink)' : 'var(--muted)', nowColor: 'var(--muted)' };
   }
   match(pair, wk) {
     const [a, b] = pair, A = this.side(a, b, wk), B = this.side(b, a, wk), gap = Math.abs(A.raw - B.raw), live = wk == LW;
@@ -1476,8 +1484,8 @@ class Component extends DCLogic {
     const weeksAll = [...Array(total).keys()].map(i => i + 1), fut = w => w > lastShown;
     const heatHead = weeksAll.map(w => ({ t: 'W' + w, cls: fut(w) ? 'heat-fut' : '', fg: w == LW ? 'var(--accentInk)' : 'inherit' }))
       .concat(restLabel ? [{ t: restLabel, cls: 'heat-rest', fg: 'inherit' }] : []);
-    const heatColsM = `64px repeat(${lastShown},minmax(40px,1fr))` + (restLabel ? ' 40px' : ''), heatColsD = `64px repeat(${total},minmax(44px,1fr))`;
-    const heatMinM = (64 + lastShown * 44 + (restLabel ? 44 : 0)) + 'px', heatMinD = (64 + total * 48) + 'px';
+    const heatColsM = `64px repeat(${lastShown},minmax(46px,1fr))` + (restLabel ? ' 46px' : ''), heatColsD = `64px repeat(${total},minmax(44px,1fr))`;
+    const heatMinM = (64 + lastShown * 50 + (restLabel ? 50 : 0)) + 'px', heatMinD = (64 + total * 48) + 'px';
     // A highlighted team (tap a row here or in the charts below) greys out the other rows, like the charts.
     const heat = STAND.map(m => ({ m, op: S.hl && S.hl != m ? .3 : 1, pick: () => this.setState({ hl: S.hl == m ? null : m }), cells: weeksAll.map(w => {
       if (w <= NF) { const v = SC[m][w - 1], t = (v - lo) / (hi - lo || 1), k = Math.min(5, Math.floor(t * 5) + 1);
@@ -1491,7 +1499,7 @@ class Component extends DCLogic {
     const maxOk = ST.every(s => s.max != null);
     const bench = maxOk ? ST.map(s => ({ m: s.m, b: s.max - s.pf })).sort((a, b) => b.b - a.b)[0] : null;
     const seasonTiles = NF ? [
-      { label: 'Top week', value: f1(topW.v), sub: topW.m + ' · W' + topW.w, dot: col(topW.m), color: 'var(--ink)' },
+      { label: 'Top week', value: f2(topW.v), sub: topW.m + ' · W' + topW.w, dot: col(topW.m), color: 'var(--ink)' },
       { label: 'Luckiest', value: sgn(lucky.luck), sub: `${lucky.m} · ${lucky.w}–${lucky.l} on ${lucky.xw.toFixed(2)} xW`, dot: col(lucky.m), color: 'var(--pos)' },
       { label: 'Unluckiest', value: sgn(unlucky.luck), sub: `${unlucky.m} · ${unlucky.w}–${unlucky.l}`, dot: col(unlucky.m), color: 'var(--neg)' },
       bench ? { label: 'Left on bench', value: f1(bench.b), sub: bench.m + ' · ' + NF + (NF == 1 ? ' week' : ' weeks'), dot: col(bench.m), color: 'var(--accentInk)' }
@@ -1522,7 +1530,7 @@ class Component extends DCLogic {
       const o = opp(tm, w);
       if (w == LW) { const a = LIVE.scores[tm] || [0, 0], b = LIVE.scores[o] || [0, 0]; return { w, opp: o, color: col(o), sub: !LIVE_STARTED ? 'Preview · projected' : a[0] == a[1] && b[0] == b[1] ? 'Live · both done, waiting on the final' : 'Live · proj ' + f2(a[1]) + '–' + f2(b[1]), score: !LIVE_STARTED ? f2(a[1]) + '–' + f2(b[1]) : f2(a[0]) + '–' + f2(b[0]), r: '·', rbg: 'var(--surface2)', rfg: 'var(--muted)', open: () => this.setState({ sheet: { a: tm, b: o, wk: w } }) }; }
       const ap = w <= RW ? allPlay(tm, w) : null, win = won(tm, w);
-      return { w, opp: o, color: col(o), sub: ap ? ord(ap.rank) + ' of ' + MGR.length + ' · all-play ' + ap.w + '–' + ap.l : roundOf(w, tm)?.label || 'Playoffs', score: f2(scoreOf(tm, w)) + '–' + f2(scoreOf(o, w)), r: win ? 'W' : 'L', rbg: win ? 'var(--accent)' : 'var(--surface2)', rfg: win ? 'var(--onAccent)' : 'var(--muted)', open: () => this.setState({ sheet: { a: tm, b: o, wk: w } }) };
+      return { w, opp: o, color: col(o), sub: ap ? ord(ap.rank) + ' of ' + MGR.length + ' · all\u2011play\u00a0' + ap.w + '–' + ap.l : roundOf(w, tm)?.label || 'Playoffs', score: f2(scoreOf(tm, w)) + '–' + f2(scoreOf(o, w)), r: win ? 'W' : 'L', rbg: win ? 'var(--accent)' : 'var(--surface2)', rfg: win ? 'var(--onAccent)' : 'var(--muted)', open: () => this.setState({ sheet: { a: tm, b: o, wk: w } }) };
     });
     // Rest of the regular season (Matt, Oct 31, 2026): each week still to come with the opponent's record,
     // place and average score so far, and how the last meeting went. How hard the run-in is: the
@@ -1591,7 +1599,7 @@ class Component extends DCLogic {
       goAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); },
       h2h, hasH2h: NF > 0, h2hSub: 'Real games and all-play · through Week ' + NF
     };
-    const teamPicker = STAND.map(m => ({ m, init: INIT[m], color: col(m), ring: m == tm ? '2px solid var(--accent)' : '2px solid transparent', ringFill: m == tm ? 'var(--accent)' : 'transparent', op: m == tm ? 1 : .75, fg: m == tm ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ team: m }) }));
+    const teamPicker = STAND.map(m => ({ m, init: INIT[m], color: col(m), ring: m == tm ? '2px solid var(--accent)' : '2px solid transparent', ringFill: m == tm ? 'var(--accent)' : 'transparent', on: m == tm ? '1' : '0', sel: m == tm, op: m == tm ? 1 : .75, fg: m == tm ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ team: m }) }));
 
     // Draft
     const dr = S.draft, picks = [];

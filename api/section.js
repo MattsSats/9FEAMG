@@ -297,7 +297,7 @@ async function matchupRoute(url, request, m) {
   const score = s => M.live ? (M.early ? `${s.m} ${s.score.toFixed(2)} projected` : `${s.m} ${s.now.toFixed(2)} now, ${s.score.toFixed(2)} projected`) : `${s.m} ${s.score.toFixed(2)}`;
   const desc = `${score(M.a)}; ${score(M.b)}. ${M.chip}.` + (M.pick ? ` ${M.pick}.` : '') +[M.a, M.b].filter(s => s.alert).map(s => ` ⚠ ${s.m}: ${s.alert}.`).join('') + (M.booth ? ` ${M.boothLabel}: ${M.booth}` : '');
   const img = new URL(`/api/section?name=${name}&img=1&v=${hash(JSON.stringify([M.early, M.a.now, M.a.score, M.b.now, M.b.score, M.asOf, M.a.alert, M.b.alert, M.chip, M.pick, M.boothLabel, M.booth]))}`, url.origin).href;
-  return new Response(`<!doctype html><html><head><meta charset="utf-8">
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">
 <meta property="og:type" content="website">
@@ -710,7 +710,7 @@ async function sectionRoute(url, request, name) {
     ver = data.games.map(g => [g.a.score, g.a.now, g.b.score, g.b.now]).concat([data.asOf, data.early]);
   }
   const e = escapeHtml, img = new URL(`/api/section?name=${name}&img=1&v=${hash(JSON.stringify(ver))}`, url.origin).href;
-  return new Response(`<!doctype html><html><head><meta charset="utf-8">
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">
 <meta property="og:type" content="website">
@@ -753,7 +753,7 @@ export default {
     const title = `${CHARTS[name]} · through week ${name == 'ledger' ? LW : st.NF} · 9FEAMG`, desc = summary(name, st, L), e = escapeHtml;
     const v = hash(JSON.stringify(name == 'ledger' ? L : [st.rows.map(r => [r.pf, r.pa, r.luck, r.max, r.xw, r.w]), st.src]));
     const img = new URL(`/api/section?name=${name}&img=1&v=${v}`, url.origin).href;
-    return new Response(`<!doctype html><html><head><meta charset="utf-8">
+    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">
 <meta property="og:type" content="website">

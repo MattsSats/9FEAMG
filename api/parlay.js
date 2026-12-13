@@ -26,7 +26,7 @@ export default {
     const img = new URL(`/api/og?slug=${slug}&v=${hash(d.version)}`, url.origin).href;
     const e = escapeHtml;
 
-    const html = `<!doctype html><html><head><meta charset="utf-8">
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">
 <meta property="og:type" content="website">
