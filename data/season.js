@@ -64,7 +64,8 @@ window.SEASON = {
     9: ['Rhamondre Stevenson'],
     10: ['A.J. Brown', 'Drake Maye'],
     12: ['Christian Watson'],
-    13: ['Rico Dowdle']
+    13: ['Rico Dowdle'],
+    14: ['Sione Vaki']
   },
 
   // Roster strength (scripts/roster-strength.mjs): each team's best healthy lineup, projected, at the
@@ -82,83 +83,84 @@ window.SEASON = {
     10: { Tony: 128.93, Tristan: 116.84, Andy: 123.25, Matt: 123.77, Kurt: 108.66, Jerger: 114.16, 'Mr. G': 113.09, Colin: 118.05, DLin: 105.83, Pablo: 99.15 },
     11: { Tony: 125.5, Tristan: 124.76, Andy: 120.21, Matt: 122.22, Kurt: 102.56, Jerger: 121.04, 'Mr. G': 120.88, Colin: 111.37, DLin: 113.27, Pablo: 107.1 },
     12: { Tony: 123.16, Tristan: 113.89, Andy: 115.01, Matt: 120.55, Kurt: 82.27, Jerger: 115.36, 'Mr. G': 114.51, Colin: 109.3, DLin: 106.19, Pablo: 104.32 },
-    13: { Tony: 134.2, Tristan: 113.88, Andy: 115.87, Matt: 126.37, Kurt: 107.42, Jerger: 114.26, 'Mr. G': 110.89, Colin: 111, DLin: 97.91, Pablo: 100.03 },
-    14: { Tony: 123.07, Tristan: 114.31, Andy: 85.69, Matt: 124.15, Kurt: 111.41, Jerger: 109.78, 'Mr. G': 113.16, Colin: 115.44, DLin: 104.26, Pablo: 108.57 }
+    13: { Tony: 134.2, Tristan: 114.96, Andy: 115.87, Matt: 126.37, Kurt: 107.65, Jerger: 114.26, 'Mr. G': 109.5, Colin: 113.59, DLin: 99.66, Pablo: 100.07 },
+    14: { Tony: 122.83, Tristan: 114.07, Andy: 85.94, Matt: 124.14, Kurt: 111.33, Jerger: 109.61, 'Mr. G': 113.2, Colin: 115.68, DLin: 104.12, Pablo: 108.2 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
   scores: {
-    Tony: [123.06, 154.52, 95.42, 90.82, 142.40, 117.40, 122.70, 149.66, 127.86, 101.64, 109.26, 108.44, 138.18],
-    Tristan: [144.36, 104.10, 121.64, 125.88, 113.28, 86.92, 91.30, 90.90, 81.88, 134.12, 113.66, 147.06, 91.90],
-    Andy: [139.34, 75.96, 127.98, 96.38, 148.44, 119.72, 98.58, 71.20, 98.28, 153.38, 124.14, 121.62, 71.88],
-    Matt: [107.86, 105.64, 114.48, 92.08, 136.68, 106.14, 102.26, 121.38, 119.66, 145.66, 103.76, 128.90, 132.50],
-    Kurt: [100.60, 89.36, 135.88, 112.22, 116.54, 112.76, 100.42, 89.00, 112.28, 128.96, 108.50, 88.40, 106.62],
-    Jerger: [124.06, 92.60, 102.14, 113.66, 112.32, 119.54, 109.02, 115.96, 104.10, 134.62, 148.80, 155.14, 81.52],
-    'Mr. G': [135.22, 84.42, 75.06, 93.84, 109.76, 90.90, 96.14, 104.16, 118.76, 126.52, 87.90, 177.82, 101.50],
-    Colin: [65.66, 100.08, 124.14, 129.92, 133.20, 61.58, 94.08, 153.68, 125.24, 112.36, 56.10, 88.34, 103.94],
-    DLin: [99.82, 100.56, 82.52, 114.68, 92.62, 72.12, 108.22, 105.54, 79.40, 155.42, 83.76, 100.22, 73.32],
-    Pablo: [112.66, 70.92, 86.38, 133.78, 113.04, 66.50, 110.52, 120.58, 111.64, 106.00, 99.26, 97.44, 84.62]
+    Tony: [123.06, 154.52, 95.42, 90.82, 142.40, 117.40, 122.70, 149.66, 127.86, 101.64, 109.26, 108.44, 138.18, 153.24],
+    Tristan: [144.36, 104.10, 121.64, 125.88, 113.28, 86.92, 91.30, 90.90, 81.88, 134.12, 113.66, 147.06, 91.90, 108.82],
+    Andy: [139.34, 75.96, 127.98, 96.38, 148.44, 119.72, 98.58, 71.20, 98.28, 153.38, 124.14, 121.62, 71.88, 99.48],
+    Matt: [107.86, 105.64, 114.48, 92.08, 136.68, 106.14, 102.26, 121.38, 119.66, 145.66, 103.76, 128.90, 132.50, 119.38],
+    Kurt: [100.60, 89.36, 135.88, 112.22, 116.54, 112.76, 100.42, 89.00, 112.28, 128.96, 108.50, 88.40, 106.62, 98.78],
+    Jerger: [124.06, 92.60, 102.14, 113.66, 112.32, 119.54, 109.02, 115.96, 104.10, 134.62, 148.80, 155.14, 81.52, 135.14],
+    'Mr. G': [135.22, 84.42, 75.06, 93.84, 109.76, 90.90, 96.14, 104.16, 118.76, 126.52, 87.90, 177.82, 101.50, 138.94],
+    Colin: [65.66, 100.08, 124.14, 129.92, 133.20, 61.58, 94.08, 153.68, 125.24, 112.36, 56.10, 88.34, 103.94, 98.18],
+    DLin: [99.82, 100.56, 82.52, 114.68, 92.62, 72.12, 108.22, 105.54, 79.40, 155.42, 83.76, 100.22, 73.32, 107.04],
+    Pablo: [112.66, 70.92, 86.38, 133.78, 113.04, 66.50, 110.52, 120.58, 111.64, 106.00, 99.26, 97.44, 84.62, 108.58]
   },
 
   // The week in progress. Set to null between weeks.
   live: {
     week: 14,
-    status: 'Live · Sunday final · Monday PIT @ JAX, 7:15 PM',
+    status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-13T23:05:00-06:00',
+    asOf: '2026-12-14T23:43:00-06:00',
     // [current points, projected final]
-    // Yahoo as of Sun Dec 13, 11:05 PM CT (Week 14 matchup pages).
+    // Yahoo as of Mon Dec 14, 11:43 PM CT (Week 14 matchup pages).
     scores: {
-      Matt: [119.38, 119.38], Kurt: [81.88, 102.42],
-      Tristan: [108.82, 108.82], Tony: [144.24, 151.37],
+      Matt: [119.38, 119.38], Kurt: [98.78, 98.78],
+      Tristan: [108.82, 108.82], Tony: [153.24, 153.24],
       Jerger: [135.14, 135.14], 'Mr. G': [138.94, 138.94],
       Colin: [98.18, 98.18], DLin: [107.04, 107.04],
       Andy: [99.48, 99.48], Pablo: [108.58, 108.58]
     },
-    yahooWin: { Tony: 99, Tristan: 1, Matt: 94, Kurt: 6 },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
     playerPoints: {
       'Josh Allen': 36.14, 'Bucky Irving': 7.80, 'Jonah Coleman': 10.40, 'Jaxon Smith-Njigba': 38.60,
       'Matthew Golden': 23.40, 'George Kittle': 9.50, 'Omarion Hampton': 12.40, 'Will Reichard': 6.00,
-      'Tyler Warren': 4.90, 'Emanuel Wilson': 7.20, '49ers': 12.00, 'Ollie Gordon II': 0.00,
-      'Patrick Mahomes': 15.92, 'Bijan Robinson': 12.90, 'Josh Jacobs': 16.60, 'Carnell Tate': 20.20,
-      'Mike Evans': 2.30, 'Sam LaPorta': 4.30, 'Derrick Henry': 8.60, 'Evan McPherson': 16.00,
-      'Buccaneers': 12.00, 'Rome Odunze': 8.30, 'Emmett Johnson': 0.40, 'Packers': 0.00,
-      'Bryce Young': 28.18, 'Sione Vaki': 5.40, 'Audric Estime': 0.80, 'KC Concepcion Jr.': 12.40,
-      'DJ Moore': 16.50, 'Isaiah Likely': 16.10, 'Luther Burden III': 13.10, 'Tyler Bass': 4.00,
-      'Panthers': 3.00, "D'Andre Swift": 0.00, 'Jahmyr Gibbs': 0.00, 'Bengals': 15.00,
-      'Bills': -4.00, 'Jordan Love': 29.28, 'Chuba Hubbard': 38.50, 'Christian McCaffrey': 12.10,
-      'Justin Jefferson': 11.80, 'Christian Watson': 13.80, 'Mark Andrews': 0.90, 'DeVonta Smith': 0.00,
-      'Jake Bates': 9.00, 'Eagles': 4.00, 'Jayden Daniels': 14.66, 'Quinshon Judkins': 0.00,
-      'Garrett Wilson': 7.10, 'Khalil Shakir': 16.80, 'Josh Downs': 2.70, 'Brock Purdy': 19.48,
+      'Jaguars': 9.00, 'Jakobi Meyers': 19.30, 'Tyler Warren': 4.90, 'Emanuel Wilson': 7.20,
+      '49ers': 12.00, 'Ollie Gordon II': 0.00, 'Patrick Mahomes': 15.92, 'Bijan Robinson': 12.90,
+      'Josh Jacobs': 16.60, 'Carnell Tate': 20.20, 'Mike Evans': 2.30, 'Sam LaPorta': 4.30,
+      'Derrick Henry': 8.60, 'Evan McPherson': 16.00, 'Buccaneers': 12.00, 'Rome Odunze': 8.30,
+      'Emmett Johnson': 0.40, 'Bhayshul Tuten': 13.90, 'Brenton Strange': 0.00, 'Packers': 0.00,
+      'Steelers': 4.00, 'Bryce Young': 28.18, 'Sione Vaki': 5.40, 'Audric Estime': 0.80,
+      'KC Concepcion Jr.': 12.40, 'DJ Moore': 16.50, 'Isaiah Likely': 16.10, 'Luther Burden III': 13.10,
+      'Tyler Bass': 4.00, 'Panthers': 3.00, "D'Andre Swift": 0.00, 'Jahmyr Gibbs': 0.00,
+      'Parker Washington': 0.00, 'Trevor Lawrence': 8.20, 'Bengals': 15.00, 'Bills': -4.00,
+      'Jordan Love': 29.28, 'Chuba Hubbard': 38.50, 'Christian McCaffrey': 12.10, 'Justin Jefferson': 11.80,
+      'Christian Watson': 13.80, 'Mark Andrews': 0.90, 'DeVonta Smith': 0.00, 'Jake Bates': 9.00,
+      'Eagles': 4.00, 'Jayden Daniels': 14.66, 'Quinshon Judkins': 0.00, 'Garrett Wilson': 7.10,
+      'Khalil Shakir': 16.80, 'Josh Downs': 2.70, 'Brock Purdy': 19.48, 'Jaylen Warren': 7.90,
       'Kenneth Walker III': 9.00, 'Jameson Williams': 28.50, 'Zay Flowers': 16.80, 'AJ Barner': 1.50,
-      'Saquon Barkley': 5.60, 'Broncos': 1.00, 'Emeka Egbuka': 6.40, 'Jacory Croskey-Merritt': 13.90,
-      'Aaron Jones Sr.': 8.20, 'Deebo Samuel Sr.': 11.20, 'Justice Hill': 11.40, 'Colston Loveland': 0.00,
-      'Kirk Cousins': 6.54, 'Blake Corum': 11.60, 'Dylan Sampson': 13.10, 'Chris Olave': 24.10,
-      'Malik Nabers': 10.10, 'Travis Kelce': 19.50, 'James Cook III': 25.20, 'Matt Gay': 14.00,
-      'Vikings': 11.00, 'Jalen Coker': 13.00, 'Tucker Kraft': 6.70, 'Braelon Allen': 7.80,
+      'Saquon Barkley': 5.60, 'Cam Little': 9.00, 'Broncos': 1.00, 'Emeka Egbuka': 6.40,
+      'Jacory Croskey-Merritt': 13.90, 'Aaron Jones Sr.': 8.20, 'Deebo Samuel Sr.': 11.20, 'Justice Hill': 11.40,
+      'Colston Loveland': 0.00, 'Kirk Cousins': 6.54, 'Blake Corum': 11.60, 'Dylan Sampson': 13.10,
+      'Chris Olave': 24.10, 'Malik Nabers': 10.10, 'Travis Kelce': 19.50, 'James Cook III': 25.20,
+      'Matt Gay': 14.00, 'Vikings': 11.00, 'Jalen Coker': 13.00, 'Braelon Allen': 7.80,
       'Giants': -2.00, 'David Montgomery': 0.00, 'Cam Ward': 21.54, 'Rhamondre Stevenson': 5.50,
       'Chase Brown': 19.00, 'Amon-Ra St. Brown': 20.20, 'Nico Collins': 11.80, 'T.J. Hockenson': 7.30,
-      'Drake London': 22.60, "Ka'imi Fairbairn": 15.00, 'Seahawks': 16.00, 'Dalton Kincaid': 5.80,
-      'Woody Marks': 7.00, 'Jets': 5.00, 'Drake Maye': 0.00, 'Joe Burrow': 14.68,
-      'Zach Charbonnet': 15.90, 'Kyle Monangai': 15.70, "Ja'Marr Chase": 11.50, 'Rashee Rice': 4.00,
-      'Brock Bowers': 7.00, 'Travis Etienne Jr.': 13.40, 'Spencer Shrader': 9.00, 'Browns': 7.00,
-      'Kyren Williams': 3.50, 'Kyle Pitts Sr.': 4.80, 'Jordyn Tyson': 10.10, 'Jordan Mason': 10.50,
-      'Drew Stevens': 10.00, 'Raiders': 1.00, 'Davante Adams': 0.00, 'Jared Goff': 25.84,
-      'Jonathan Taylor': 21.50, 'Cam Skattebo': 5.70, 'Stefon Diggs': 6.80, 'Tee Higgins': 6.10,
-      'Harold Fannin Jr.': 13.50, 'RJ Harvey': 11.60, 'Eddy Pineiro': 12.00, 'Chiefs': 4.00,
-      'Devin Singletary': 1.30, 'Dallas Goedert': 0.00, 'Kenny Gainwell': 0.00, 'Tyler Loop': 0.00,
-      'Caleb Williams': 17.88, 'Tony Pollard': 22.30, 'Ashton Jeanty': 10.50, 'Tetairoa McMillan': 15.60,
-      'Ladd McConkey': 15.00, 'Michael Mayer': 4.20, 'Breece Hall': 7.10, 'Cairo Santos': 14.00,
-      'Bears': 2.00, 'Dalton Schultz': 4.60, 'Konata Mumpfield': 7.20, 'Samaje Perine': 2.60,
-      'C.J. Stroud': 14.26, 'Rams': 1.00
+      'Drake London': 22.60, "Ka'imi Fairbairn": 15.00, 'Seahawks': 16.00, 'DK Metcalf': 10.60,
+      'Dalton Kincaid': 5.80, 'Woody Marks': 7.00, 'Jets': 5.00, 'Drake Maye': 0.00,
+      'Joe Burrow': 14.68, 'Zach Charbonnet': 15.90, 'Kyle Monangai': 15.70, "Ja'Marr Chase": 11.50,
+      'Rashee Rice': 4.00, 'Brock Bowers': 7.00, 'Travis Etienne Jr.': 13.40, 'Spencer Shrader': 9.00,
+      'Browns': 7.00, 'Kyren Williams': 3.50, 'Kyle Pitts Sr.': 4.80, 'Jordyn Tyson': 10.10,
+      'Jordan Mason': 10.50, 'Drew Stevens': 10.00, 'Raiders': 1.00, 'Davante Adams': 0.00,
+      'Jared Goff': 25.84, 'Jonathan Taylor': 21.50, 'Cam Skattebo': 5.70, 'Stefon Diggs': 6.80,
+      'Tee Higgins': 6.10, 'Harold Fannin Jr.': 13.50, 'RJ Harvey': 11.60, 'Eddy Pineiro': 12.00,
+      'Chiefs': 4.00, 'Devin Singletary': 1.30, 'Rico Dowdle': 3.00, 'Dallas Goedert': 0.00,
+      'Kenny Gainwell': 0.00, 'Tyler Loop': 0.00, 'Caleb Williams': 17.88, 'Tony Pollard': 22.30,
+      'Ashton Jeanty': 10.50, 'Tetairoa McMillan': 15.60, 'Ladd McConkey': 15.00, 'Michael Mayer': 4.20,
+      'Breece Hall': 7.10, 'Cairo Santos': 14.00, 'Bears': 2.00, 'Dalton Schultz': 4.60,
+      'Konata Mumpfield': 7.20, 'Samaje Perine': 2.60, 'C.J. Stroud': 14.26, 'Rams': 1.00
     },
     inProgress: [],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Sun 11:05 PM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Mon 11:43 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
