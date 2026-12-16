@@ -414,6 +414,13 @@ window.SEASON = {
       ['Jerger', 'Jerger followed three straight personal bests with a season low, 81.52, and Kurt won the rematch by 25.10. The Booth took Jerger at 64% and would like that one back.', '2026-12-08T08:40-06:00'],
       ['Andy', 'Tony beat Andy 138.18–71.88, the week’s top score against its lowest, and Andy clinched the other first-round bye anyway. Byes are earned over a season, not a Sunday.', '2026-12-08T08:40-06:00'],
       ['Pablo', 'Pablo lost to Mr. G by 16.88 with Caleb Williams (21.16) and the Bears defense (14.00) on the bench. Starting both wins it; the Bears were right there the whole time.', '2026-12-08T08:40-06:00']
+    ],
+    14: [
+      ['Matt', 'Matt beat Kurt by 20.60, with Hubbard’s 38.50 covering for DeVonta. DeVonta scored 37.50 on Matt’s bench in Week 12 and 0.00 in Matt’s lineup this week. Matt has found the one spot DeVonta won’t score from.', '2026-12-15T08:50-06:00'],
+      ['Tony', 'Tony beat Tristan by 44.42 with the week’s top score, 153.24, as Josh Allen and JSN put up 74.74 between them. The bye was locked two weeks ago, so this was a victory lap, at full speed.', '2026-12-15T08:50-06:00'],
+      ['Mr. G', 'Mr. G evened the season series with Jerger, 138.94–135.14, for a third straight win. Jerger’s 135.14 beat seven of the other nine teams, the unluckiest loss of the season. Payback had a window, and Mr. G found it.', '2026-12-15T08:50-06:00'],
+      ['DLin', 'DLin beat Colin by 8.86 behind Goff’s 25.84, and the Booth’s pick of Colin at 67% went down with it. Colin clinched in Week 13, so this was a 98.18-point scrimmage. DLin played it like a final.', '2026-12-15T08:50-06:00'],
+      ['Andy', 'Pablo clinched the last playoff spot by beating Andy by 9.10, with the Bengals defense scoring 15.00 on Andy’s bench while the Panthers started for 3.00. That swap wins it. Pablo can send the thank-you note to Carolina.', '2026-12-15T08:50-06:00']
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
@@ -991,6 +998,18 @@ window.SEASON = {
       Colin: 'Colin climbed a spot and clinched a playoff spot with 103.94, fourth-best of the week. 5th in the standings, 8th here, and the standings are the ones that count.',
       Pablo: 'Pablo slid a spot to 9th after 84.62. Still holding the last playoff spot, and a Week 14 win clinches it.',
       DLin: 'DLin holds 10th, and the playoff race is over for DLin. The Toilet Bowl King’s title defense, though, is very much alive.'
+    },
+    14: {
+      Tony: 'Tony finishes the regular season on top at 12–2, with the league’s most points, 1734.60, and its kindest schedule. The points say Tony would have been fine without the schedule.',
+      Matt: 'Matt holds 2nd here on a 79–47 all-play record, second-best in the league, and went 6–8 with it. The league’s worst luck, 2.78 wins below expected, did the rest. There is no 2nd best, except here.',
+      Jerger: 'Jerger finishes 7–7 with the league’s second-most points, 1648.62, and the second-most scored against, 1622.28. The champ is in the playoffs, and the playoffs don’t check the record.',
+      Tristan: 'Tristan holds 4th and heads into the playoffs at 7–7, with 48 adds this season, second only to Colin. Squirtle Squad kept evolving all the way to December.',
+      'Mr. G': 'Mr. G climbed a spot to 5th with the league’s most points against, 1647.28, and finishes 5–9 ahead of three playoff teams here. Opponents saved their best for Mr. G all season; the last three weeks, Mr. G returned the favor.',
+      Andy: 'Andy slid a spot on a second straight loss, with Gibbs, Swift and Washington all Out. The first-round bye couldn’t come at a better time. Gibbing time resumes in Week 16, with Gibbs, ideally.',
+      Kurt: 'Kurt holds 7th after Jameson Williams scored 28.50, more than double the projection. Kurt finishes with the league’s best lineup setting, 91.4% of possible points; the lineups were never the problem.',
+      Pablo: 'Pablo climbed a spot on Pollard’s 22.30 and made the playoffs with the league’s lowest lineup setting, 84.4% of possible points. The best lineup Pablo never started is still out there.',
+      Colin: 'Colin slid a spot and heads into the playoffs with 54 adds, 6 more than anyone. Colin rebuilt the roster all season; the playoffs are where the rebuild finally gets graded.',
+      DLin: 'DLin holds 10th but closes the regular season with 107.04, DLin’s best score since the 155.42 season high in Week 10. The regular season ends on a win, which is how DLin would like it remembered.'
     }
   },
 
