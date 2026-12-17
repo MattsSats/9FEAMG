@@ -106,15 +106,15 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-14T23:43:00-06:00',
+    asOf: '2026-12-17T15:01:00-06:00',
     // [current points, projected final]
-    // Yahoo as of Mon Dec 14, 11:43 PM CT (Week 14 matchup pages).
+    // Yahoo API (/api/league) as of Thu Dec 17, 3:01 PM CT.
     scores: {
-      Matt: [119.38, 119.38], Kurt: [98.78, 98.78],
-      Tristan: [108.82, 108.82], Tony: [153.24, 153.24],
-      Jerger: [135.14, 135.14], 'Mr. G': [138.94, 138.94],
-      Colin: [98.18, 98.18], DLin: [107.04, 107.04],
-      Andy: [99.48, 99.48], Pablo: [108.58, 108.58]
+      Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
+      Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
+      Jerger: [135.14, 108.38], 'Mr. G': [138.94, 109.44],
+      Colin: [98.18, 116.38], DLin: [107.04, 99.79],
+      Andy: [99.48, 97.94], Pablo: [108.58, 110.30]
     },
     // Points so far for every player whose game has started (starters and bench).
     // Players listed in inProgress are still playing; the rest are final.
@@ -160,7 +160,7 @@ window.SEASON = {
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Mon 11:43 PM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Thu 3:01 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
@@ -282,6 +282,15 @@ window.SEASON = {
         'Sun 3:25 PM · NYG @ SEA', 'Sun 7:20 PM · BUF @ GB', 'Mon 7:15 PM · PIT @ JAX'
       ],
       byes: ['ARI', 'DAL']
+    },
+    15: {
+      games: [
+        'Thu 7:15 PM · SF @ LAC', 'Sat 4:00 PM · SEA @ PHI', 'Sat 7:20 PM · CHI @ BUF', 'Sun 12:00 PM · MIA @ GB',
+        'Sun 12:00 PM · IND @ TEN', 'Sun 12:00 PM · CLE @ NYG', 'Sun 12:00 PM · BAL @ PIT', 'Sun 12:00 PM · NO @ TB',
+        'Sun 12:00 PM · ATL @ WAS', 'Sun 12:00 PM · CIN @ CAR', 'Sun 12:00 PM · JAX @ HOU', 'Sun 3:05 PM · NYJ @ ARI',
+        'Sun 3:25 PM · DEN @ LV', 'Sun 3:25 PM · DAL @ LAR', 'Sun 7:20 PM · DET @ MIN', 'Mon 7:15 PM · NE @ KC'
+      ],
+      byes: []
     }
   },
 
