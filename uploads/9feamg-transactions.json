@@ -1,5 +1,29 @@
 [
   {
+    "when": "Dec 17, 5:31 pm",
+    "yahooTeam": "#1 Y! Fan",
+    "manager": "Jerger",
+    "action": "add",
+    "player": "Tommy Tremble",
+    "nfl": "Car",
+    "pos": "TE",
+    "faab": null,
+    "via": "Free Agency",
+    "notes": "Yahoo API Fri, Dec 18, 5:10 AM CT"
+  },
+  {
+    "when": "Dec 17, 5:31 pm",
+    "yahooTeam": "#1 Y! Fan",
+    "manager": "Jerger",
+    "action": "drop",
+    "player": "Dylan Sampson",
+    "nfl": "Cle",
+    "pos": "RB",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo API Fri, Dec 18, 5:10 AM CT"
+  },
+  {
     "when": "Dec 17, 1:49 am",
     "yahooTeam": "C LAMBS BIGGEST HATER",
     "manager": "Colin",
