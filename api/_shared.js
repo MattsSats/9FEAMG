@@ -1028,17 +1028,21 @@ export function wireOf(season, tx, ptsOf, mode, now = Date.now()) {
 
 // ---- League history (Matt, Dec 19, 2026): the History tab's all-time record book ----
 // hist is data/history.json (the finished seasons, from Yahoo: scripts/history-build.mjs); the season in
-// progress comes from season (scores, schedule, playoffs) and box, so the records move as it goes. Regular-season
-// games count for records, standings and luck; the championship bracket (a seeded team's games until it loses)
-// for playoff records; every game, consolation ones included, for the single-game records. Luck is wins minus
-// all-play wins as on the Season tab. Managers no longer in the league (Joseph, Vince, Sam) keep their seasons.
+// progress comes from season (scores, schedule, playoffs) and box, so the records move as it goes. Definitions
+// follow fantasyhoff's record book: regular-season games for standings, luck, schedule and season records;
+// the championship bracket (a seeded team's games until it loses) for playoff records; every game, consolation
+// ones included, for single-game records. Each record keeps its leaderboard (rows), best first, ties sharing a rank.
 export function historyBook(hist, season, box) {
   const S = [...(hist?.seasons || [])].map(s => ({
-    y: s.season, n: s.teams.length, done: true, regFinal: true, po: s.playoffTeams, teams: s.teams.map(t => ({ m: t[0], team: t[1], place: t[2], seed: t[3] })),
+    y: s.season, n: s.teams.length, done: true, regFinal: true, po: s.playoffTeams,
+    teams: s.teams.map(t => ({ m: t[0], place: t[2], seed: t[3], w: t[4], l: t[5], t: t[6], pf: t[7], pa: t[8] })),
     games: s.games.map(g => ({ w: g[0], k: g[1], a: g[2], as: g[3], b: g[4], bs: g[5], r: g[6] })),
     lineups: s.lineups.map(l => ({ w: l[0], m: l[1], pts: l[2], opt: l[3] })),
     stars: s.stars.map(x => ({ w: x[0], m: x[1], name: x[2], pos: x[3], pts: x[4] })),
-    franchise: s.franchise.map(x => ({ name: x[0], pos: x[1], m: x[2], pts: x[3] }))
+    franchise: s.franchise.map(x => ({ name: x[0], pos: x[1], m: x[2], pts: x[3] })),
+    pos: (s.pos || []).map(x => ({ m: x[0], pos: x[1], pts: x[2], n: x[3] })),
+    tx: (s.tx || []).map(t => ({ k: t[0], m: t[1], m2: t[2], faab: t[3], name: t[4] })),
+    draft: (s.draft || []).map(d => ({ round: d[0], pick: d[1], m: d[2], name: d[3], pos: d[4] }))
   }));
   const Y = season?.year;
   if (season && Y && !S.some(s => s.y == Y)) {
@@ -1051,100 +1055,244 @@ export function historyBook(hist, season, box) {
     }
     const PB = NF >= R ? playoffBracket(season) : null;
     for (const [w, gs] of Object.entries(PB?.weeks || {})) for (const g of gs) if (g.winner)
-      games.push({ w: +w, k: ['Quarterfinal', 'Semifinal', 'Championship'].includes(g.label) ? 'p' : 'c', a: g.a, as: g.sa, b: g.b, bs: g.sb, r: g.winner == g.a ? 1 : 2 });
-    const lineups = [], stars = [], fr = {};
+      games.push({ w: +w, k: ['Quarterfinal', 'Semifinal', 'Championship'].includes(g.label) ? 'p' : 'c', label: g.label, a: g.a, as: g.sa, b: g.b, bs: g.sb, r: g.winner == g.a ? 1 : 2 });
+    const lineups = [], stars = [], fr = {}, pos = {};
     for (const g of games) for (const m of [g.a, g.b]) {
       const bx = box?.weeks?.[g.w]?.[m]; if (!bx) continue;
       lineups.push({ w: g.w, m, pts: m == g.a ? g.as : g.bs, opt: optimalLineup([...bx.starters, ...bx.bench]) });
-      for (const r of bx.starters) { if (r[4] >= 30) stars.push({ w: g.w, m, name: r[1], pos: r[3], pts: r[4] }); const k = r[1] + '|' + r[3] + '|' + m; fr[k] = (fr[k] || 0) + r[4]; }
+      for (const r of bx.starters) {
+        if (r[4] >= 30) stars.push({ w: g.w, m, name: r[1], pos: r[3], pts: r[4] });
+        const k = r[1] + '|' + r[3] + '|' + m; fr[k] = (fr[k] || 0) + (r[4] || 0);
+        if (g.k == 'r') { const q = (pos[m + '|' + r[3]] ||= { m, pos: r[3], pts: 0, n: 0 }); q.pts += r[4] || 0; q.n++; }
+      }
     }
-    const final = PB?.champion ? PB.places : null;
-    S.push({ y: Y, n: season.managers.length, done: !!final, regFinal: NF >= R, po: season.playoffTeams || 6, teams: season.managers.map(x => ({ m: x.m, place: final?.[x.m] ?? null, seed: PB?.seeds?.[x.m] ?? null })),
-      games, lineups, stars, franchise: Object.entries(fr).map(([k, pts]) => { const [name, pos, m] = k.split('|'); return { name, pos, m, pts }; }) });
+    const final = PB?.champion ? PB.places : null, live = hist?.live?.season == Y ? hist.live : null;
+    const st = seasonStats(season, box).rows;
+    S.push({ y: Y, n: season.managers.length, done: !!final, regFinal: NF >= R, po: season.playoffTeams || 6, livePulled: live?.pulledAt,
+      teams: season.managers.map(x => { const r = st.find(z => z.m == x.m); return { m: x.m, place: final?.[x.m] ?? null, seed: PB?.seeds?.[x.m] ?? null, w: r?.w ?? 0, l: r?.l ?? 0, t: 0, pf: r?.pf ?? 0, pa: r?.pa ?? 0 }; }),
+      games, lineups, stars, franchise: Object.entries(fr).map(([k, pts]) => { const [name, pos, m] = k.split('|'); return { name, pos, m, pts }; }),
+      pos: Object.values(pos),
+      tx: (live?.tx || []).map(t => ({ k: t[0], m: t[1], m2: t[2], faab: t[3], name: t[4] })),
+      draft: (live?.draft || []).map(d => ({ round: d[0], pick: d[1], m: d[2], name: d[3], pos: d[4] })) });
   }
   if (!S.length) return null;
-  const f2 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2), sgn = x => (x > 0 ? '+' : '') + f2(x), fw = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+  S.sort((a, b) => a.y - b.y);
+  const LAST = S.at(-1).y;
+  const f2 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2), f1 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+  const sgn = x => (x > 0 ? '+' : '') + f2(x), int = x => Math.round(x).toLocaleString('en-US'), pct = x => (x * 100).toFixed(1) + '%';
+  const fw = x => Number.isInteger(x) ? String(x) : x.toFixed(1), s_ = (n, w) => `${n} ${w}${n == 1 ? '' : 's'}`;
   const rec = (w, l, t) => `${w}–${l}${t ? '–' + t : ''}`;
-  // One row per team per game.
+  const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const by = (a, k) => a.reduce((o, x) => ((o[k(x)] ||= []).push(x), o), {});
+  const current = new Set((season?.managers || []).map(x => x.m));
+  // One row per team per game; regular-season rows also know how the week went league-wide.
   const rows = S.flatMap(s => s.games.flatMap(g => [[g.a, g.as, g.b, g.bs, 1], [g.b, g.bs, g.a, g.as, 2]].map(([m, pf, opp, pa, side]) =>
     ({ y: s.y, w: g.w, k: g.k, m, pf, opp, pa, win: g.r == 0 ? 0.5 : g.r == side ? 1 : 0 }))));
   const reg = rows.filter(r => r.k == 'r');
-  for (const r of reg) { const wk = reg.filter(o => o.y == r.y && o.w == r.w && o.m != r.m); r.beat = wk.filter(o => o.pf < r.pf).length; r.of = wk.length; r.high = r.beat == r.of ? 1 : 0; }
-  const by = (a, k) => a.reduce((o, x) => ((o[k(x)] ||= []).push(x), o), {});
-  const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
-  const current = new Set((season?.managers || []).map(x => x.m));
+  const lgAvg = Object.fromEntries(S.map(s => { const a = reg.filter(r => r.y == s.y); return [s.y, a.length ? sum(a, r => r.pf) / a.length : 0]; }));
+  for (const r of reg) {
+    const wk = reg.filter(o => o.y == r.y && o.w == r.w && o.m != r.m);
+    r.beat = wk.filter(o => o.pf < r.pf).length; r.of = wk.length; r.high = r.beat == r.of ? 1 : 0;
+    r.top = r.beat >= (r.of + 1) / 2 ? 1 : 0; r.top3 = r.beat >= r.of - 2 ? 1 : 0; r.sched = r.pa / lgAvg[r.y] * 100;
+  }
+  const wk = r => `${r.y} Week ${r.w}`;
+  const MIN = 20; // games, for the rate records
+  // put(group, title, unit, items {m, v, ...}, {asc, fmt, line, sub, who}): the page shows the leader with its line
+  // and the leaderboard; ties share a rank and the line says how many share first.
+  const groups = [];
+  const put = (group, title, unit, items, { asc = false, fmt = f2, line, sub = () => '', who = x => x.m, show } = {}) => {
+    const a = items.filter(x => x.v != null && isFinite(x.v)).sort((x, y) => asc ? x.v - y.v : y.v - x.v);
+    if (!a.length) return;
+    const same = (x, y) => Math.abs(x - y) < 1e-9, top = a[0], tied = a.filter(x => same(x.v, top.v));
+    const val = show || (x => fmt(x.v));
+    const rows = a.slice(0, 15).map(x => ({ m: x.m, who: who(x), rank: 1 + a.filter(y => !same(y.v, x.v) && (asc ? y.v < x.v : y.v > x.v)).length, value: val(x), sub: sub(x), active: !!x.active }));
+    let g = groups.find(x => x.group == group); if (!g) groups.push(g = { group, records: [] });
+    g.records.push({ title, unit, m: top.m, who: tied.length > 1 && tied.length <= 3 ? tied.map(who).join(', ') : who(top), value: val(top), line: tied.length > 1 ? `${tied.length} share it. ${line(top)}` : line(top), rows });
+  };
+  // ---- Careers (regular season) ----
+  const yrs = by(S.flatMap(s => s.teams.map(t => ({ m: t.m, y: s.y }))), x => x.m);
+  const span = m => { const ys = yrs[m].map(x => x.y).sort(); return ys[0] == ys.at(-1) ? String(ys[0]) : `${ys[0]}–${String(ys.at(-1)).slice(2)}`; };
   const regDone = s => s.regFinal;
-  // All-time standings.
-  const titles = {}, finals = {}, apps = {}, lasts = {};
+  const titles = {}, finals = {}, apps = {}, lasts = {}, seeds1 = {}, ptsT = {}, apT = {};
   for (const s of S) {
     for (const t of s.teams) {
       if (s.done && t.place == 1) titles[t.m] = (titles[t.m] || 0) + 1;
       if (s.done && t.place <= 2) finals[t.m] = (finals[t.m] || 0) + 1;
       if (regDone(s) && t.seed && t.seed <= s.po) apps[t.m] = (apps[t.m] || 0) + 1;
+      if (regDone(s) && t.seed == 1) seeds1[t.m] = (seeds1[t.m] || 0) + 1;
       if (s.done && t.place == s.n) lasts[t.m] = (lasts[t.m] || 0) + 1;
+    }
+    if (regDone(s)) {
+      const sr = Object.entries(by(reg.filter(r => r.y == s.y), r => r.m));
+      const pf = [...sr].sort((a, b) => sum(b[1], r => r.pf) - sum(a[1], r => r.pf))[0];
+      const ap = [...sr].sort((a, b) => sum(b[1], r => r.beat) - sum(a[1], r => r.beat))[0];
+      if (pf) ptsT[pf[0]] = (ptsT[pf[0]] || 0) + 1;
+      if (ap) apT[ap[0]] = (apT[ap[0]] || 0) + 1;
     }
   }
   const po = by(rows.filter(r => r.k == 'p'), r => r.m);
-  const years = by(S.flatMap(s => s.teams.map(t => ({ m: t.m, y: s.y }))), x => x.m);
-  const standings = Object.entries(by(reg, r => r.m)).map(([m, g]) => {
-    const w = sum(g, r => r.win == 1), l = sum(g, r => r.win == 0), t = sum(g, r => r.win == 0.5), ys = years[m].map(x => x.y).sort();
-    const pw = sum(po[m] || [], r => r.win == 1), pl = sum(po[m] || [], r => r.win == 0);
-    return { m, current: current.has(m), seasons: ys.length, span: ys[0] == ys.at(-1) ? String(ys[0]) : `${ys[0]}–${String(ys.at(-1)).slice(2)}`,
-      w, l, t, games: g.length, pct: (w + t / 2) / g.length, pf: sum(g, r => r.pf), xw: sum(g, r => r.beat / r.of),
-      poW: pw, poL: pl, titles: titles[m] || 0, finals: finals[m] || 0, apps: apps[m] || 0, lasts: lasts[m] || 0, record: rec(w, l, t), poRecord: rec(pw, pl) };
-  }).sort((a, b) => b.titles - a.titles || b.pct - a.pct);
-  // Champions, newest first.
-  const champions = [...S].reverse().map(s => {
-    const by1 = p => s.teams.find(t => t.place == p)?.m || null;
-    const g = s.done ? s.games.filter(x => x.k == 'p').sort((a, b) => b.w - a.w)[0] : null;
-    const champ = by1(1), cs = g ? (g.a == champ ? [g.as, g.bs] : [g.bs, g.as]) : null;
-    return { y: s.y, done: s.done, champ, runner: by1(2), last: by1(s.n), n: s.n, score: cs ? `${f2(cs[0])}–${f2(cs[1])}` : '', top: s.teams.find(t => t.seed == 1)?.m || null };
+  const C = Object.entries(by(reg, r => r.m)).map(([m, g]) => {
+    const w = sum(g, r => r.win == 1), l = sum(g, r => r.win == 0), t = sum(g, r => r.win == 0.5), p = po[m] || [];
+    const apw = sum(g, r => r.beat), apl = sum(g, r => r.of - r.beat), mw = sum(g, r => r.top);
+    return { m, current: current.has(m), seasons: yrs[m].length, span: span(m), w, l, t, games: g.length, pct: (w + t / 2) / g.length, pf: sum(g, r => r.pf),
+      xw: sum(g, r => r.beat / r.of), apw, apl, mw, ml: g.length - mw, high: sum(g, r => r.high), top: sum(g, r => r.top) / g.length,
+      blow: g.filter(r => r.win == 1 && r.pf - r.pa >= 30).length, close: g.filter(r => r.win == 1 && r.pf - r.pa < 5).length,
+      sched: sum(g, r => r.sched) / g.length, poW: sum(p, r => r.win == 1), poL: sum(p, r => r.win == 0), poPF: sum(p, r => r.pf), poG: p.length,
+      titles: titles[m] || 0, finals: finals[m] || 0, apps: apps[m] || 0, lasts: lasts[m] || 0, seeds1: seeds1[m] || 0, ptsT: ptsT[m] || 0, apT: apT[m] || 0,
+      record: rec(w, l, t) };
   });
-  // Records: each with its holder, the number, a unit, a sentence and the runner-up.
-  const groups = [], put = (group, title, unit, list, val, line, nextText) => {
-    if (!list.length) return;
-    let g = groups.find(x => x.group == group); if (!g) groups.push(g = { group, records: [] });
-    const [a, b] = list;
-    g.records.push({ title, unit, m: a.m, value: val(a), line: line(a), next: b ? { m: b.m, text: nextText(b) } : null });
-  };
-  const top = (a, f) => [...a].sort((x, y) => f(y) - f(x));
-  const wk = r => `${r.y} Week ${r.w}`;
-  const MIN = 20; // games, for the rate records (one short season doesn't make a career)
-  const sd = standings.filter(r => r.games >= MIN);
-  put('Careers', 'Most wins', 'regular season', top(standings, r => r.w), r => String(r.w), r => `${r.m} is ${r.record} in ${r.seasons} ${r.seasons == 1 ? 'season' : 'seasons'} (${r.span}).`, r => `${r.w} wins`);
-  put('Careers', 'Best win rate', 'of games won', top(sd, r => r.pct), r => (r.pct * 100).toFixed(1) + '%', r => `${r.m} is ${r.record} in the regular season.`, r => (r.pct * 100).toFixed(1) + '%');
-  put('Careers', 'Most points', 'regular season', top(standings, r => r.pf), r => Math.round(r.pf).toLocaleString('en-US'), r => `${r.m} has ${f2(r.pf / r.games)} a game over ${r.games} games.`, r => Math.round(r.pf).toLocaleString('en-US'));
-  put('Careers', 'Most playoff wins', 'championship bracket', top(standings, r => r.poW * 100 - r.poL), r => String(r.poW), r => `${r.m} is ${r.poRecord} in the playoffs, with ${r.titles} ${r.titles == 1 ? 'title' : 'titles'}.`, r => r.poRecord);
-  put('Careers', 'Luckiest career', 'wins above all-play', top(sd, r => r.w + r.t / 2 - r.xw), r => sgn(r.w + r.t / 2 - r.xw), r => `${r.m} has won ${fw(r.w + r.t / 2)} games, ${f2(r.xw)} if every week were played against everyone.`, r => sgn(r.w + r.t / 2 - r.xw));
-  put('Careers', 'Unluckiest career', 'wins below all-play', top(sd, r => -(r.w + r.t / 2 - r.xw)), r => sgn(r.w + r.t / 2 - r.xw), r => `${r.m} has won ${fw(r.w + r.t / 2)} games, ${f2(r.xw)} if every week were played against everyone.`, r => sgn(r.w + r.t / 2 - r.xw));
-  const ss = Object.values(by(reg.filter(r => regDone(S.find(s => s.y == r.y))), r => r.m + '|' + r.y)).map(g => {
-    const w = sum(g, r => r.win == 1), l = sum(g, r => r.win == 0), t = sum(g, r => r.win == 0.5);
-    return { m: g[0].m, y: g[0].y, games: g.length, w, l, t, pct: (w + t / 2) / g.length, pf: sum(g, r => r.pf), luck: w + t / 2 - sum(g, r => r.beat / r.of), record: rec(w, l, t) };
+  C.forEach(r => r.poRecord = rec(r.poW, r.poL));
+  const CM = C.filter(r => r.games >= MIN), yrsSub = r => `${s_(r.seasons, 'season')} · ${r.record}`;
+  const cLine = r => `${r.m} is ${r.record} in ${s_(r.seasons, 'season')} (${r.span}).`;
+  put('Careers', 'Most wins', 'regular season', C.map(r => ({ ...r, v: r.w })), { fmt: String, sub: yrsSub, line: cLine });
+  put('Careers', 'Most losses', 'regular season', C.map(r => ({ ...r, v: r.l })), { fmt: String, sub: yrsSub, line: cLine });
+  put('Careers', 'Best win rate', `of games won · ${MIN}+ games`, CM.map(r => ({ ...r, v: r.pct })), { fmt: pct, sub: yrsSub, line: r => `${r.m} is ${r.record} in the regular season.` });
+  put('Careers', 'Most points', 'regular season', C.map(r => ({ ...r, v: r.pf })), { fmt: int, sub: r => `${f2(r.pf / r.games)} a game`, line: r => `${r.m} has averaged ${f2(r.pf / r.games)} over ${r.games} games.` });
+  put('Careers', 'Points per game', `${MIN}+ games`, CM.map(r => ({ ...r, v: r.pf / r.games })), { sub: r => `${r.games} games`, line: r => `${r.m} has scored ${int(r.pf)} in ${r.games} regular-season games.` });
+  put('Careers', 'Best all-play record', 'every week against everyone', CM.map(r => ({ ...r, v: r.apw / (r.apw + r.apl) })), { fmt: pct, sub: r => rec(r.apw, r.apl), line: r => `${r.m} is ${rec(r.apw, r.apl)} counting every week against every other team.` });
+  put('Careers', 'Most all-play wins', 'every week against everyone', C.map(r => ({ ...r, v: r.apw })), { fmt: String, sub: r => rec(r.apw, r.apl), line: r => `${r.m} is ${rec(r.apw, r.apl)} counting every week against every other team.` });
+  put('Careers', 'Best record vs the median', 'a win for a top-half week', CM.map(r => ({ ...r, v: r.mw / r.games })), { fmt: pct, sub: r => rec(r.mw, r.ml), line: r => `${r.m} has finished in the top half of the league in ${r.mw} of ${r.games} weeks.` });
+  put('Careers', 'Most weekly high scores', "the week's top score", C.map(r => ({ ...r, v: r.high })), { fmt: String, sub: r => `of ${r.games} weeks`, line: r => `${r.m} has had the league's top score in ${r.high} of ${r.games} regular-season weeks.` });
+  put('Careers', 'Most blowout wins', 'won by 30 or more', C.map(r => ({ ...r, v: r.blow })), { fmt: String, sub: r => `of ${r.w} wins`, line: r => `${r.blow} of ${r.m}'s ${r.w} wins were by 30 or more.` });
+  put('Careers', 'Most narrow wins', 'won by less than 5', C.map(r => ({ ...r, v: r.close })), { fmt: String, sub: r => `of ${r.w} wins`, line: r => `${r.close} of ${r.m}'s ${r.w} wins were by less than 5.` });
+  put('Careers', 'Luckiest career', 'wins above all-play', CM.map(r => ({ ...r, v: r.w + r.t / 2 - r.xw })), { fmt: sgn, sub: r => `${r.record} · ${f2(r.xw)} all-play`, line: r => `${r.m} has won ${fw(r.w + r.t / 2)} games, ${f2(r.xw)} if every week were played against everyone.` });
+  put('Careers', 'Unluckiest career', 'wins below all-play', CM.map(r => ({ ...r, v: r.w + r.t / 2 - r.xw })), { asc: true, fmt: sgn, sub: r => `${r.record} · ${f2(r.xw)} all-play`, line: r => `${r.m} has won ${fw(r.w + r.t / 2)} games, ${f2(r.xw)} if every week were played against everyone.` });
+  put('Careers', 'Toughest career schedule', "opponents' points vs the league average", CM.map(r => ({ ...r, v: r.sched })), { fmt: x => f1(x) + '%', sub: r => `${r.games} games`, line: r => `${r.m}'s opponents have scored ${f1(r.sched)}% of the league's average that season.` });
+  put('Careers', 'Easiest career schedule', "opponents' points vs the league average", CM.map(r => ({ ...r, v: r.sched })), { asc: true, fmt: x => f1(x) + '%', sub: r => `${r.games} games`, line: r => `${r.m}'s opponents have scored ${f1(r.sched)}% of the league's average that season.` });
+  // ---- Playoffs and trophies ----
+  const T = (title, unit, key, line) => put('Trophies', title, unit, C.filter(r => r[key]).map(r => ({ ...r, v: r[key] })), { fmt: String, sub: r => s_(r.seasons, 'season'), line });
+  T('Championships', 'titles', 'titles', r => `${r.m} has won ${s_(r.titles, 'title')} in ${s_(r.seasons, 'season')}, ${r.poRecord} in the playoffs.`);
+  T('Title game appearances', 'finals', 'finals', r => `${r.m} has played in ${s_(r.finals, 'championship game')} and won ${r.titles}.`);
+  T('Playoff appearances', 'seasons in the playoffs', 'apps', r => `${r.m} has made the playoffs in ${r.apps} of ${s_(r.seasons, 'season')}.`);
+  T('Regular-season titles', 'finished 1st', 'seeds1', r => `${r.m} has been the 1 seed ${s_(r.seeds1, 'time')}.`);
+  T('Points titles', 'most points in a season', 'ptsT', r => `${r.m} has scored the most regular-season points ${s_(r.ptsT, 'time')}.`);
+  T('All-play titles', 'best all-play record in a season', 'apT', r => `${r.m} has had the best all-play record ${s_(r.apT, 'time')}.`);
+  T('Last-place finishes', 'finished last', 'lasts', r => `${r.m} has finished last ${s_(r.lasts, 'time')}.`);
+  put('Trophies', 'Most playoff wins', 'championship bracket', C.filter(r => r.poG).map(r => ({ ...r, v: r.poW - r.poL / 100 })), { show: r => String(r.poW), sub: r => r.poRecord, line: r => `${r.m} is ${r.poRecord} in the playoffs, with ${s_(r.titles, 'title')}.` });
+  put('Trophies', 'Most playoff losses', 'championship bracket', C.filter(r => r.poL).map(r => ({ ...r, v: r.poL })), { fmt: String, sub: r => r.poRecord, line: r => `${r.m} is ${r.poRecord} in the playoffs.` });
+  put('Trophies', 'Most playoff points', 'championship bracket', C.filter(r => r.poG).map(r => ({ ...r, v: r.poPF })), { sub: r => s_(r.poG, 'game'), line: r => `${r.m} has scored ${f2(r.poPF)} in ${s_(r.poG, 'playoff game')}, ${f2(r.poPF / r.poG)} a game.` });
+  // ---- Single seasons (regular season) ----
+  const SS = Object.values(by(reg.filter(r => regDone(S.find(s => s.y == r.y))), r => r.m + '|' + r.y)).map(g => {
+    const w = sum(g, r => r.win == 1), l = sum(g, r => r.win == 0), t = sum(g, r => r.win == 0.5), pf = sum(g, r => r.pf), pa = sum(g, r => r.pa);
+    const mean = pf / g.length, sd = Math.sqrt(sum(g, r => (r.pf - mean) ** 2) / g.length);
+    return { m: g[0].m, y: g[0].y, games: g.length, w, l, t, pct: (w + t / 2) / g.length, pf, pa, mean, sd, apw: sum(g, r => r.beat), apl: sum(g, r => r.of - r.beat),
+      mw: sum(g, r => r.top), high: sum(g, r => r.high), luck: w + t / 2 - sum(g, r => r.beat / r.of), sched: sum(g, r => r.sched) / g.length, record: rec(w, l, t) };
   });
-  put('Seasons', 'Most points', 'in a regular season', top(ss, r => r.pf), r => f2(r.pf), r => `${r.m} scored ${f2(r.pf)} in ${r.y} (${f2(r.pf / r.games)} a game) and went ${r.record}.`, r => `${f2(r.pf)} · ${r.y}`);
-  put('Seasons', 'Fewest points', 'in a regular season', top(ss, r => -r.pf / r.games), r => f2(r.pf), r => `${r.m} scored ${f2(r.pf)} in ${r.y} (${f2(r.pf / r.games)} a game) and went ${r.record}.`, r => `${f2(r.pf)} · ${r.y}`);
-  put('Seasons', 'Best record', 'regular season', top(ss, r => r.pct * 1e4 + r.pf / 1e3), r => r.record, r => `${r.m} went ${r.record} in ${r.y}, with ${f2(r.pf)} points.`, r => `${r.record} · ${r.y}`);
-  put('Seasons', 'Worst record', 'regular season', top(ss, r => -r.pct * 1e4 - r.pf / 1e3), r => r.record, r => `${r.m} went ${r.record} in ${r.y}, with ${f2(r.pf)} points.`, r => `${r.record} · ${r.y}`);
-  put('Seasons', 'Luckiest season', 'wins above all-play', top(ss, r => r.luck), r => sgn(r.luck), r => `${r.m} went ${r.record} in ${r.y}, ${sgn(r.luck)} wins against what the scores earned.`, r => `${sgn(r.luck)} · ${r.y}`);
-  put('Seasons', 'Unluckiest season', 'wins below all-play', top(ss, r => -r.luck), r => sgn(r.luck), r => `${r.m} went ${r.record} in ${r.y}, ${sgn(r.luck)} wins against what the scores earned.`, r => `${sgn(r.luck)} · ${r.y}`);
-  const won = rows.filter(r => r.win == 1);
-  put('Games', 'Highest score', 'points', top(rows, r => r.pf), r => f2(r.pf), r => `${r.m} scored ${f2(r.pf)} against ${r.opp} in ${wk(r)}.`, r => `${f2(r.pf)} · ${wk(r)}`);
-  put('Games', 'Lowest score', 'points', top(rows, r => -r.pf), r => f2(r.pf), r => `${r.m} scored ${f2(r.pf)} against ${r.opp} in ${wk(r)}.`, r => `${f2(r.pf)} · ${wk(r)}`);
-  put('Games', 'Biggest blowout', 'margin', top(won, r => r.pf - r.pa), r => f2(r.pf - r.pa), r => `${r.m} beat ${r.opp} ${f2(r.pf)}–${f2(r.pa)} in ${wk(r)}.`, r => `${f2(r.pf - r.pa)} · ${wk(r)}`);
-  put('Games', 'Closest game', 'margin', top(won, r => -(r.pf - r.pa)), r => f2(r.pf - r.pa), r => `${r.m} beat ${r.opp} ${f2(r.pf)}–${f2(r.pa)} in ${wk(r)}.`, r => `${f2(r.pf - r.pa)} · ${wk(r)}`);
-  put('Games', 'Highest combined score', 'both teams', top(won, r => r.pf + r.pa), r => f2(r.pf + r.pa), r => `${r.m} beat ${r.opp} ${f2(r.pf)}–${f2(r.pa)} in ${wk(r)}.`, r => `${f2(r.pf + r.pa)} · ${wk(r)}`);
-  put('Games', 'Highest score in a loss', 'points', top(rows.filter(r => r.win == 0), r => r.pf), r => f2(r.pf), r => `${r.m} lost to ${r.opp} ${f2(r.pf)}–${f2(r.pa)} in ${wk(r)}.`, r => `${f2(r.pf)} · ${wk(r)}`);
+  const ys = r => `${r.y} · ${r.record}`, sLine = r => `${r.m} went ${r.record} in ${r.y}, with ${f2(r.pf)} points.`;
+  put('Single season', 'Best record', 'in a regular season', SS.map(r => ({ ...r, v: r.pct * 1e4 + r.pf / 1e4 })), { show: r => r.record, sub: r => String(r.y), line: sLine });
+  put('Single season', 'Worst record', 'in a regular season', SS.map(r => ({ ...r, v: -r.pct * 1e4 - r.pf / 1e4 })), { show: r => r.record, sub: r => String(r.y), line: sLine });
+  put('Single season', 'Most points', 'in a regular season', SS.map(r => ({ ...r, v: r.pf })), { sub: ys, line: r => `${r.m} scored ${f2(r.pf)} in ${r.y} (${f2(r.mean)} a game) and went ${r.record}.` });
+  put('Single season', 'Fewest points', 'per game, in a regular season', SS.map(r => ({ ...r, v: r.mean })), { asc: true, sub: ys, line: r => `${r.m} averaged ${f2(r.mean)} in ${r.y} (${f2(r.pf)} in all) and went ${r.record}.` });
+  put('Single season', 'Best point differential', 'points for minus against', SS.map(r => ({ ...r, v: r.pf - r.pa })), { fmt: sgn, sub: ys, line: r => `${r.m} scored ${f2(r.pf)} and allowed ${f2(r.pa)} in ${r.y}.` });
+  put('Single season', 'Worst point differential', 'points for minus against', SS.map(r => ({ ...r, v: r.pf - r.pa })), { asc: true, fmt: sgn, sub: ys, line: r => `${r.m} scored ${f2(r.pf)} and allowed ${f2(r.pa)} in ${r.y}.` });
+  put('Single season', 'Best all-play season', 'every week against everyone', SS.map(r => ({ ...r, v: r.apw / (r.apw + r.apl) })), { fmt: pct, sub: r => `${r.y} · ${rec(r.apw, r.apl)}`, line: r => `${r.m} went ${rec(r.apw, r.apl)} against the whole league in ${r.y}, ${r.record} on the schedule.` });
+  put('Single season', 'Worst all-play season', 'every week against everyone', SS.map(r => ({ ...r, v: r.apw / (r.apw + r.apl) })), { asc: true, fmt: pct, sub: r => `${r.y} · ${rec(r.apw, r.apl)}`, line: r => `${r.m} went ${rec(r.apw, r.apl)} against the whole league in ${r.y}, ${r.record} on the schedule.` });
+  put('Single season', 'Best season vs the median', 'top-half weeks', SS.map(r => ({ ...r, v: r.mw / r.games })), { fmt: pct, sub: r => `${r.y} · ${rec(r.mw, r.games - r.mw)}`, line: r => `${r.m} finished in the top half in ${r.mw} of ${r.games} weeks in ${r.y}.` });
+  put('Single season', 'Most weekly high scores', 'in a season', SS.map(r => ({ ...r, v: r.high })), { fmt: String, sub: ys, line: r => `${r.m} had the league's top score ${s_(r.high, 'time')} in ${r.y}.` });
+  put('Single season', 'Luckiest season', 'wins above all-play', SS.map(r => ({ ...r, v: r.luck })), { fmt: sgn, sub: ys, line: r => `${r.m} went ${r.record} in ${r.y}, ${sgn(r.luck)} wins against what the scores earned.` });
+  put('Single season', 'Unluckiest season', 'wins below all-play', SS.map(r => ({ ...r, v: r.luck })), { asc: true, fmt: sgn, sub: ys, line: r => `${r.m} went ${r.record} in ${r.y}, ${sgn(r.luck)} wins against what the scores earned.` });
+  put('Single season', 'Toughest schedule', "opponents' points vs the league average", SS.map(r => ({ ...r, v: r.sched })), { fmt: x => f1(x) + '%', sub: ys, line: r => `${r.m}'s ${r.y} opponents scored ${f1(r.sched)}% of the league average, ${f2(r.pa)} in all.` });
+  put('Single season', 'Easiest schedule', "opponents' points vs the league average", SS.map(r => ({ ...r, v: r.sched })), { asc: true, fmt: x => f1(x) + '%', sub: ys, line: r => `${r.m}'s ${r.y} opponents scored ${f1(r.sched)}% of the league average, ${f2(r.pa)} in all.` });
+  put('Single season', 'Most consistent season', 'standard deviation of weekly scores', SS.map(r => ({ ...r, v: r.sd })), { asc: true, sub: ys, line: r => `${r.m} averaged ${f2(r.mean)} in ${r.y} and usually landed within ${f2(r.sd)} of it.` });
+  put('Single season', 'Wildest season', 'standard deviation of weekly scores', SS.map(r => ({ ...r, v: r.sd })), { sub: ys, line: r => `${r.m} averaged ${f2(r.mean)} in ${r.y} but usually landed ${f2(r.sd)} away from it.` });
+  // ---- Games (every game) ----
+  const won = rows.filter(r => r.win == 1), gsub = r => `${wk(r)}${r.k == 'r' ? '' : r.k == 'p' ? ' · playoffs' : ' · consolation'}`;
+  const vs = (r, v = 'beat') => `${r.m} ${v} ${r.opp} ${f2(r.pf)}–${f2(r.pa)} in ${wk(r)}${r.k == 'p' ? ' (playoffs)' : r.k == 'c' ? ' (consolation)' : ''}.`;
+  const gv = r => `${gsub(r)} · vs ${r.opp}`;
+  put('Games', 'Highest score', 'points', rows.map(r => ({ ...r, v: r.pf })), { sub: gv, line: r => vs(r, r.win == 1 ? 'beat' : 'lost to') });
+  put('Games', 'Lowest score', 'points', rows.map(r => ({ ...r, v: r.pf })), { asc: true, sub: gv, line: r => vs(r, r.win == 1 ? 'beat' : 'lost to') });
+  put('Games', 'Biggest blowout', 'margin', won.map(r => ({ ...r, v: r.pf - r.pa })), { sub: gv, line: r => vs(r) });
+  put('Games', 'Closest game', 'margin', won.map(r => ({ ...r, v: r.pf - r.pa })), { asc: true, sub: gv, line: r => vs(r) });
+  put('Games', 'Highest combined score', 'both teams', won.map(r => ({ ...r, v: r.pf + r.pa })), { sub: gv, line: r => vs(r) });
+  put('Games', 'Lowest combined score', 'both teams', won.map(r => ({ ...r, v: r.pf + r.pa })), { asc: true, sub: gv, line: r => vs(r) });
+  put('Games', 'Highest score in a loss', 'points', rows.filter(r => r.win == 0).map(r => ({ ...r, v: r.pf })), { sub: gv, line: r => vs(r, 'lost to') });
+  put('Games', 'Lowest score in a win', 'points', won.map(r => ({ ...r, v: r.pf })), { asc: true, sub: gv, line: r => vs(r) });
+  // ---- Players and lineups ----
   const stars = S.flatMap(s => s.stars.map(x => ({ ...x, y: s.y })));
-  put('Players & lineups', 'Best player game', 'points as a starter', top(stars, x => x.pts), x => f2(x.pts), x => `${x.name} (${x.pos}) scored ${f2(x.pts)} for ${x.m} in ${wk(x)}.`, x => `${x.name} ${f2(x.pts)}`);
-  const fr = Object.values(by(S.flatMap(s => s.franchise), x => x.name + '|' + x.m)).map(a => ({ ...a[0], pts: sum(a, x => x.pts) }));
-  put('Players & lineups', 'Franchise player', 'points as a starter for one team', top(fr, x => x.pts), x => f2(x.pts), x => `${x.name} (${x.pos}) has scored ${f2(x.pts)} as ${x.m}'s starter, the most any player has for one team.`, x => `${x.name} ${f2(x.pts)}`);
+  put('Players', 'Best player game', 'points as a starter', stars.map(x => ({ ...x, v: x.pts })), { who: x => x.name, sub: x => `${x.pos} · ${x.m} · ${wk(x)}`, line: x => `${x.name} (${x.pos}) scored ${f2(x.pts)} for ${x.m} in ${wk(x)}.` });
+  const frAll = S.flatMap(s => s.franchise);
+  const fr = Object.values(by(frAll, x => x.name + '|' + x.m)).map(a => ({ ...a[0], v: sum(a, x => x.pts) }));
+  put('Players', 'Franchise player', 'starter points for one team', fr, { who: x => x.name, sub: x => `${x.pos} · ${x.m}`, line: x => `${x.name} (${x.pos}) has scored ${f2(x.v)} as ${x.m}'s starter, the most any player has for one team.` });
+  const pp = Object.values(by(frAll, x => x.name + '|' + x.pos)).map(a => { const t = Object.entries(by(a, x => x.m)).sort((p, q) => sum(q[1], x => x.pts) - sum(p[1], x => x.pts)); return { ...a[0], m: t[0][0], teams: t.length, v: sum(a, x => x.pts) }; });
+  put('Players', 'Most career player points', 'as a starter, any team', pp, { who: x => x.name, sub: x => `${x.pos} · ${s_(x.teams, 'team')}`, line: x => `${x.name} (${x.pos}) has scored ${f2(x.v)} in this league's lineups for ${s_(x.teams, 'team')}, most of it for ${x.m}.` });
+  // Position crown: a manager's points per start at a position against the league's, 100 = the league average (regular season).
+  const allPos = S.flatMap(s => s.pos.map(x => ({ ...x, y: s.y })));
+  const lgPos = Object.fromEntries(Object.entries(by(allPos, x => x.pos)).map(([p, a]) => [p, sum(a, x => x.pts) / sum(a, x => x.n)]));
+  const pc = Object.values(by(allPos, x => x.m + '|' + x.pos)).map(a => ({ m: a[0].m, pos: a[0].pos, n: sum(a, x => x.n), yrs: new Set(a.map(x => x.y)).size, v: sum(a, x => x.pts) / sum(a, x => x.n) / lgPos[a[0].pos] * 100 })).filter(x => x.n >= 20);
+  put('Players', 'Position crown', 'points per start vs the league (100)', pc, { fmt: f1, sub: x => `${x.pos} · ${s_(x.yrs, 'season')}`, line: x => `${x.m}'s ${x.pos} starters have scored ${f1(Math.abs(x.v - 100))}% ${x.v >= 100 ? 'more' : 'less'} than the league's average ${x.pos}, over ${x.n} starts.` });
   const lu = S.flatMap(s => s.lineups.map(l => ({ ...l, y: s.y })));
-  put('Players & lineups', 'Most points left on the bench', 'best lineup minus the one played', top(lu, l => l.opt - l.pts), l => f2(l.opt - l.pts), l => `${l.m} scored ${f2(l.pts)} in ${wk(l)}; the best lineup on that roster had ${f2(l.opt)}.`, l => `${f2(l.opt - l.pts)} · ${wk(l)}`);
-  const streak = (m, ok) => { let best = null, cur = 0, from = null; for (const r of reg.filter(r => r.m == m).sort((a, b) => a.y - b.y || a.w - b.w)) { if (ok(r)) { if (!cur) from = r; cur++; if (!best || cur > best.n) best = { n: cur, from, to: r }; } else cur = 0; } return best; };
-  const sk = ok => standings.map(r => ({ m: r.m, ...(streak(r.m, ok) || { n: 0 }) })).filter(x => x.n);
-  const span = x => x.from.y == x.to.y ? `${x.from.y} Weeks ${x.from.w}–${x.to.w}` : `${x.from.y} Week ${x.from.w} to ${x.to.y} Week ${x.to.w}`;
-  put('Streaks', 'Longest win streak', 'regular-season games', top(sk(r => r.win == 1), x => x.n), x => String(x.n), x => `${x.m} won ${x.n} straight, ${span(x)}.`, x => `${x.n} straight`);
-  put('Streaks', 'Longest losing streak', 'regular-season games', top(sk(r => r.win == 0), x => x.n), x => String(x.n), x => `${x.m} lost ${x.n} straight, ${span(x)}.`, x => `${x.n} straight`);
-  put('Streaks', 'Most weekly high scores', 'the week\'s top score', top(standings.map(r => ({ ...r, hi: sum(reg.filter(x => x.m == r.m), x => x.high) })), r => r.hi), r => String(r.hi), r => `${r.m} has had the league's top score in ${r.hi} of ${r.games} regular-season weeks.`, r => `${r.hi} weeks`);
-  return { from: S[0].y, to: S.at(-1).y, standings, champions, groups };
+  put('Players', 'Most points left on the bench', 'best lineup minus the one played', lu.map(l => ({ ...l, v: l.opt - l.pts })), { sub: wk, line: l => `${l.m} scored ${f2(l.pts)} in ${wk(l)}; the best lineup on that roster had ${f2(l.opt)}.` });
+  put('Players', 'Highest optimal lineup', 'the best lineup a roster had', lu.map(l => ({ ...l, v: l.opt })), { sub: l => `${wk(l)} · played ${f2(l.pts)}`, line: l => `${l.m}'s roster could have scored ${f2(l.opt)} in ${wk(l)}; the lineup played scored ${f2(l.pts)}.` });
+  put('Players', 'Perfect lineups', 'weeks that matched the best lineup', Object.entries(by(lu, l => l.m)).map(([m, a]) => ({ m, n: a.length, v: a.filter(l => l.opt - l.pts < 0.005).length })), { fmt: String, sub: x => `of ${x.n} weeks`, line: x => `${x.m} has started the best possible lineup in ${x.v} of ${x.n} weeks.` });
+  // ---- Streaks: weekly ones run across seasons (regular season); season ones count seasons in a row ----
+  const lastWk = Object.fromEntries(Object.entries(by(reg, r => r.m)).map(([m, a]) => [m, a.reduce((x, y) => (y.y > x.y || (y.y == x.y && y.w > x.w) ? y : x))]));
+  const runs = (m, ok) => {
+    let best = null, cur = 0, from = null;
+    for (const r of reg.filter(r => r.m == m).sort((a, b) => a.y - b.y || a.w - b.w)) { if (ok(r)) { if (!cur) from = r; cur++; if (!best || cur > best.n) best = { n: cur, from, to: r }; } else cur = 0; }
+    if (best && best.to === lastWk[m] && current.has(m) && best.to.y == LAST) best.active = true;
+    return best;
+  };
+  const sp = x => x.from.y == x.to.y ? `${x.from.y} Weeks ${x.from.w}–${x.to.w}` : `${x.from.y} W${x.from.w} to ${x.to.y} W${x.to.w}`;
+  const W = (title, unit, ok, verb) => put('Streaks', title, unit, C.map(r => ({ m: r.m, ...(runs(r.m, ok) || {}) })).filter(x => x.n).map(x => ({ ...x, v: x.n })), { fmt: String, sub: x => sp(x) + (x.active ? ' · active' : ''), line: x => `${x.m} ${verb(x.n)}, ${sp(x)}${x.active ? ', and it is still going' : ''}.` });
+  W('Longest win streak', 'games in a row', r => r.win == 1, n => `won ${n} straight`);
+  W('Longest losing streak', 'games in a row', r => r.win == 0, n => `lost ${n} straight`);
+  W('Top-half streak', 'weeks in a row', r => r.top, n => `finished in the top half ${n} weeks running`);
+  W('Top-three streak', 'weeks in a row', r => r.top3, n => `finished in the top three ${n} weeks running`);
+  W('High-score drought', "weeks without the week's top score", r => !r.high, n => `went ${n} weeks without the league's top score`);
+  W('Top-half drought', 'weeks in a row in the bottom half', r => !r.top, n => `finished in the bottom half ${n} weeks running`);
+  const sRuns = (m, ok, need) => {
+    const a = S.filter(s => need(s) && s.teams.some(t => t.m == m)).map(s => ({ s, t: s.teams.find(t => t.m == m) }));
+    let best = null, cur = 0, from = null;
+    for (const x of a) { if (ok(x)) { if (!cur) from = x.s.y; cur++; if (!best || cur > best.n) best = { n: cur, from, to: x.s.y }; } else cur = 0; }
+    const lastOk = S.filter(need).at(-1)?.y;
+    if (best && current.has(m) && best.to == lastOk && a.at(-1)?.s.y == lastOk) best.active = true;
+    return best;
+  };
+  const SR = (title, unit, ok, verb, need = regDone) => put('Streaks', title, unit, C.map(r => ({ m: r.m, ...(sRuns(r.m, ok, need) || {}) })).filter(x => x.n).map(x => ({ ...x, v: x.n })), { fmt: String, sub: x => (x.from == x.to ? String(x.from) : `${x.from}–${x.to}`) + (x.active ? ' · active' : ''), line: x => `${x.m} ${verb(x.n)}${x.from == x.to ? ` in ${x.from}` : `, ${x.from} to ${x.to}`}${x.active ? ', and counting' : ''}.` });
+  SR('Winning-season streak', 'seasons in a row over .500', x => x.t.w > x.t.l, n => n == 1 ? 'had a winning season' : `had ${n} winning seasons in a row`);
+  SR('Playoff streak', 'seasons in a row', x => x.t.seed && x.t.seed <= x.s.po, n => n == 1 ? 'made the playoffs' : `made the playoffs ${n} years running`);
+  SR('Playoff drought', 'seasons in a row missing them', x => !(x.t.seed && x.t.seed <= x.s.po), n => n == 1 ? 'missed the playoffs' : `missed the playoffs ${n} years running`);
+  SR('Title game streak', 'finals in a row', x => x.t.place && x.t.place <= 2, n => n == 1 ? 'played for the title' : `played for the title ${n} years running`, s => s.done);
+  SR('Championship streak', 'titles in a row', x => x.t.place == 1, n => n == 1 ? 'won the title' : `won ${n} titles in a row`, s => s.done);
+  // ---- Front office: every add, drop, add/drop and trade (no commissioner moves); this season's as of the last pull ----
+  const tx = S.flatMap(s => s.tx.map(t => ({ ...t, y: s.y })));
+  if (tx.length) {
+    const mine = tx.flatMap(t => t.k == 't' ? [t, { ...t, m: t.m2, m2: t.m }] : [t]).filter(t => t.m);
+    const fo = Object.entries(by(mine, t => t.m));
+    put('Front office', 'Most roster moves', 'adds, drops and trades', fo.map(([m, a]) => ({ m, v: a.length, s: new Set(a.map(t => t.y)).size })), { fmt: String, sub: x => `${f1(x.v / x.s)} a season`, line: x => `${x.m} has made ${x.v} moves in ${s_(x.s, 'season')}, ${f1(x.v / x.s)} a season.` });
+    put('Front office', 'Most moves in a season', 'adds, drops and trades', Object.values(by(mine, t => t.m + '|' + t.y)).map(a => ({ m: a[0].m, y: a[0].y, v: a.length })), { fmt: String, sub: x => String(x.y), line: x => `${x.m} made ${x.v} moves in ${x.y}.` });
+    put('Front office', 'Most trades', 'trades made', fo.map(([m, a]) => ({ m, v: a.filter(t => t.k == 't').length })).filter(x => x.v), { fmt: String, sub: x => s_(yrs[x.m]?.length || 1, 'season'), line: x => `${x.m} has made ${s_(x.v, 'trade')}.` });
+    const pairs = Object.entries(by(tx.filter(t => t.k == 't' && t.m && t.m2), t => [t.m, t.m2].sort().join('|'))).map(([k, a]) => { const [m, m2] = k.split('|'); return { m, m2, v: a.length }; });
+    put('Front office', 'Favorite trade partners', 'trades between two teams', pairs, { fmt: String, who: x => `${x.m} & ${x.m2}`, line: x => `${x.m} and ${x.m2} have traded with each other ${s_(x.v, 'time')}.` });
+    const bids = tx.filter(t => t.faab != null && t.name && t.m);
+    put('Front office', 'Biggest FAAB bid', 'dollars on one player', bids.map(t => ({ ...t, v: t.faab })), { fmt: x => '$' + x, who: t => t.name, sub: t => `${t.m} · ${t.y}`, line: t => `${t.m} paid $${t.faab} for ${t.name} in ${t.y}.` });
+  }
+  // ---- The standings, champions and seasons ----
+  const standings = C.map(r => ({ ...r })).sort((a, b) => b.titles - a.titles || b.pct - a.pct);
+  const label = (s, g) => {
+    if (g.label) return g.label;
+    if (g.k == 'c') {
+      // Two bracket teams meeting after losing in the same round: the 3rd-place or 5th-place game.
+      const lost = m => s.games.filter(x => x.k == 'p' && x.w < g.w && (x.r == 1 ? x.b : x.a) == m).map(x => label(s, x))[0];
+      const la = lost(g.a), lb = lost(g.b);
+      return la && la == lb ? (la == 'Semifinal' ? '3rd place' : la == 'Quarterfinal' ? '5th place' : 'Consolation') : 'Consolation';
+    }
+    const pw = [...new Set(s.games.filter(x => x.k == 'p').map(x => x.w))].sort((a, b) => b - a);
+    return ['Championship', 'Semifinal', 'Quarterfinal'][pw.indexOf(g.w)] || 'Playoffs';
+  };
+  const seasons = [...S].reverse().map(s => {
+    const by1 = p => s.teams.find(t => t.place == p)?.m || null;
+    const fin = s.done ? s.games.filter(x => x.k == 'p').sort((a, b) => b.w - a.w)[0] : null;
+    const champ = by1(1), cs = fin ? (fin.a == champ ? [fin.as, fin.bs] : [fin.bs, fin.as]) : null;
+    const sr = Object.entries(by(reg.filter(r => r.y == s.y), r => r.m)).sort((a, b) => sum(b[1], r => r.pf) - sum(a[1], r => r.pf))[0];
+    const slot = champ ? s.draft.find(d => d.m == champ && d.round == 1)?.pick ?? null : null;
+    const mvp = champ ? Object.values(by(s.franchise.filter(x => x.m == champ), x => x.name)).map(a => ({ name: a[0].name, pos: a[0].pos, pts: sum(a, x => x.pts) })).sort((a, b) => b.pts - a.pts)[0] || null : null;
+    const order = [...s.teams].sort((a, b) => (a.place ?? 99) - (b.place ?? 99) || (a.seed ?? 99) - (b.seed ?? 99) || (b.w - a.w) || (b.pf - a.pf));
+    return { y: s.y, done: s.done, regFinal: s.regFinal, n: s.n, po: s.po, champ, runner: by1(2), last: by1(s.n), score: cs ? `${f2(cs[0])}–${f2(cs[1])}` : '',
+      top: s.teams.find(t => t.seed == 1)?.m || null, pointsLeader: sr ? { m: sr[0], pf: sum(sr[1], r => r.pf) } : null, slot, mvp,
+      teams: order.map((t, i) => ({ m: t.m, place: t.place, seed: t.seed, record: rec(t.w, t.l, t.t), pf: t.pf, pa: t.pa, rank: t.place ?? i + 1 })),
+      playoffs: s.games.filter(g => g.k != 'r').sort((a, b) => b.w - a.w || (a.k == 'p' ? -1 : 1)).map(g => ({ w: g.w, label: label(s, g), k: g.k, win: g.r == 1 ? g.a : g.b, lose: g.r == 1 ? g.b : g.a, ws: Math.max(g.as, g.bs), ls: Math.min(g.as, g.bs) })) };
+  });
+  const champions = seasons.map(s => ({ y: s.y, done: s.done, champ: s.champ, runner: s.runner, last: s.last, n: s.n, score: s.score, top: s.top }));
+  return { from: S[0].y, to: LAST, standings, champions, seasons, groups, livePulled: S.at(-1).livePulled || null };
 }

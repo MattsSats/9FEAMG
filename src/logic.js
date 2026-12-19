@@ -134,6 +134,14 @@ const SHOT_LIB = {
 const ORD = { QB: 0, RB: 1, WR: 2, TE: 3, WRT: 4, K: 5, DEF: 6 };
 const f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
 const sgn = n => n > 0 ? '+' + n.toFixed(2) : n < 0 ? '−' + Math.abs(n).toFixed(2) : '0.00';
+// History's All-time sections in links: #history-careers ... and #history-2024 for a year.
+const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office', years: 'Years' };
+const histHash = (S, hb) => {
+  const sec = S.histSec || 'Overview';
+  if (sec == 'Years') { const y = S.histYear || hb?.seasons.find(s => s.done)?.y; return y ? '#history-' + y : '#history-years'; }
+  const slug = Object.keys(HIST_SECS).find(k => HIST_SECS[k] == sec);
+  return slug ? '#history-' + slug : '#history';
+};
 const ord = n => n + (n % 10 == 1 && n != 11 ? 'st' : n % 10 == 2 && n != 12 ? 'nd' : n % 10 == 3 && n != 13 ? 'rd' : 'th');
 // "Oct 14", in Central wherever the viewer is.
 const shortDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
@@ -493,7 +501,10 @@ class Component extends DCLogic {
     // Season's views have their own links (Matt, Nov 17, 2026): #season, #season-playoffs, #season-stats.
     const sv = h.match(/^#season(?:-(playoffs|stats))?$/);
     if (sv) { this.setState({ tab: 'Season', sheet: null, seasonView: sv[1] ? sv[1][0].toUpperCase() + sv[1].slice(1) : 'Standings' }); window.scrollTo(0, 0); return; }
-    if (h == '#awards' || h == '#history') { this.setState({ tab: 'Awards', histView: h == '#history' ? 'All-time' : 'Awards', sheet: null }); window.scrollTo(0, 0); return; }
+    if (h == '#awards' || h == '#history') { this.setState({ tab: 'Awards', histView: h == '#history' ? 'All-time' : 'Awards', histSec: 'Overview', sheet: null }); window.scrollTo(0, 0); return; }
+    // #history-careers, #history-front-office, #history-2024 (a year): History's All-time sections.
+    const hx = h.match(/^#history-([a-z0-9-]+)$/);
+    if (hx) { const y = /^\d{4}$/.test(hx[1]) ? +hx[1] : null; this.setState({ tab: 'Awards', histView: 'All-time', histSec: y ? 'Years' : HIST_SECS[hx[1]] || 'Overview', histYear: y, sheet: null }); window.scrollTo(0, 0); return; }
     // #awards-players (and -trophy, -games, -lineups-and-moves, -season) opens the awards scrolled to that section.
     // The box scores load after the tab opens, so wait for the section to exist.
     const aw = h.match(/^#awards-([a-z-]+)$/);
@@ -682,7 +693,7 @@ class Component extends DCLogic {
     const gv = S.gdView || 'Matchups';
     const want = S.tab == 'Gameday' ? (gv == 'Parlays' ? (S.week == HOME_WK ? '#parlays' : '#w' + S.week + '-parlays') : S.week == HOME_WK ? '' : '#w' + S.week)
       : S.tab == 'Season' ? ((S.seasonView || 'Standings') == 'Standings' ? '#season' : '#season-' + S.seasonView.toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
-      : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? (S.histView == 'All-time' ? '#history' : '#awards') : null;
+      : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? (S.histView == 'All-time' ? histHash(S, this.hb) : '#awards') : null;
     if (want == null || h == want) return;
     // A deep link stays while its view is showing: a matchup sheet or the Booth in Matchups, a ticket or the ledger in Parlays.
     const deep = h.startsWith('#w' + S.week + '-') && h != '#w' + S.week + '-parlays', sheetLink = /^#w\d+-[\w-]+?-vs-[\w-]+$/.test(h);
@@ -1473,17 +1484,50 @@ class Component extends DCLogic {
     const awardGroups = !seasonAw ? [] : [...new Set(seasonAw.awards.map(a => a.group))].map(group => ({ group, shot: awSlug(group), menu: awMenu(group, awSlug(group)),
       awards: seasonAw.awards.filter(a => a.group == group).map(awCard) }));
     // League history (Matt, Dec 19, 2026): History's All-time view, from data/history.json and this season.
-    const histOn = S.tab == 'Awards' && S.histView == 'All-time', HB = histOn && S.hist ? historyBook(S.hist, D, S.box) : null;
+    // The book is worked out once per history file and box-score set (it reads every game since 2020).
+    const histOn = S.tab == 'Awards' && S.histView == 'All-time';
+    if (histOn && S.hist && (this.hbFor?.[0] !== S.hist || this.hbFor?.[1] !== S.box)) { this.hb = historyBook(S.hist, D, S.box); this.hbFor = [S.hist, S.box]; }
+    const HB = histOn && S.hist ? this.hb : null;
     // Former managers (Joseph, Vince, Sam) get a grey crest with their first two letters.
     const hCol = m => HUE[m] == null ? 'var(--muted)' : col(m), hIni = m => INIT[m] || String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
     const histModes = ['Awards', 'All-time'].map(l => { const on = (S.histView || 'Awards') == l; return { label: l, on: String(on), bg: on ? 'var(--surface2)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ histView: l }) }; });
+    // All-time sections (Matt, Dec 19, 2026): Overview, Years (one season at a time), then the record groups.
+    const HSECS = ['Overview', 'Years', ...(HB ? HB.groups.map(g => g.group) : [])], hSec = HSECS.includes(S.histSec) ? S.histSec : 'Overview';
+    const hChip = (on, pick, label) => ({ label, on: String(on), cls: on ? "hi-chip on" : "hi-chip", pick });
+    const histSecs = HSECS.map(l => hChip(l == hSec, () => { this.setState({ histSec: l }); window.scrollTo(0, 0); }, l));
     const histChamps = !HB ? [] : HB.champions.map(c => c.done
-      ? { y: c.y, name: c.champ, init: hIni(c.champ), color: hCol(c.champ), line: `${c.score} over ${c.runner}` }
-      : { y: c.y, name: 'Under way', init: c.top ? hIni(c.top) : '', color: c.top ? hCol(c.top) : 'var(--line)', line: c.top ? `${c.top} is the 1 seed` : 'Regular season' });
-    const histStand = !HB ? [] : HB.standings.map((r, i) => ({ rank: i + 1, m: r.m, init: hIni(r.m), color: hCol(r.m), rec: r.record, pct: r.pct.toFixed(3).replace(/^0/, ''), titles: r.titles || '–', po: r.poRecord,
+      ? { y: c.y, name: c.champ, init: hIni(c.champ), color: hCol(c.champ), line: `${c.score} over ${c.runner}`, open: () => this.setState({ histSec: 'Years', histYear: c.y }) }
+      : { y: c.y, name: 'Under way', init: c.top ? hIni(c.top) : '', color: c.top ? hCol(c.top) : 'var(--line)', line: c.top ? `${c.top} is the 1 seed` : 'Regular season', open: () => this.setState({ histSec: 'Years', histYear: c.y }) });
+    const histStand = !HB ? [] : HB.standings.map((r, i) => ({ rank: i + 1, m: r.m, init: hIni(r.m), color: hCol(r.m), rec: r.record, titles: r.titles || '–', po: r.poRecord,
       sub: `${r.span} · ${r.pct.toFixed(3).replace(/^0/, '')}` }));
-    const histGroups = !HB ? [] : HB.groups.map(g => ({ group: g.group, id: 'hi-' + g.group.toLowerCase().replace(/[^a-z]+/g, '-'), records: g.records.map(a => ({ ...a, init: hIni(a.m), color: hCol(a.m),
-      hasNext: !!a.next, nextM: a.next?.m || '', nextInit: a.next ? hIni(a.next.m) : '', nextColor: a.next ? hCol(a.next.m) : 'transparent', nextText: a.next?.text || '' })) }));
+    // A record card shows the leader, then the next four; "Full leaderboard" opens the top 15.
+    const recKey = (g, a) => g + '|' + a.title;
+    const histGroups = !HB ? [] : HB.groups.filter(g => g.group == hSec).map(g => ({ group: g.group, id: 'hi-' + g.group.toLowerCase().replace(/[^a-z]+/g, '-'), records: g.records.map(a => {
+      const open = (S.histOpen || []).includes(recKey(g.group, a));
+      return { title: a.title, unit: a.unit, who: a.who, value: a.value, line: a.line, init: hIni(a.m), color: hCol(a.m),
+        list: a.rows.slice(1, open ? 15 : 5).map(r => ({ ...r, init: hIni(r.m), color: hCol(r.m), rank: String(r.rank).padStart(2, '0') })),
+        more: a.rows.length > 5, moreLabel: open ? 'Show fewer' : `Full leaderboard (${a.rows.length})`,
+        toggle: () => this.setState({ histOpen: open ? (S.histOpen || []).filter(k => k != recKey(g.group, a)) : [...(S.histOpen || []), recKey(g.group, a)] }) };
+    }) }));
+    // Years: one season's banner, final standings and playoff games.
+    const yrsAll = HB ? HB.seasons.map(s => s.y) : [], hYr = yrsAll.includes(S.histYear) ? S.histYear : yrsAll.find(y => HB.seasons.find(s => s.y == y).done) ?? yrsAll[0];
+    const histYearChips = yrsAll.map(y => hChip(y == hYr, () => this.setState({ histYear: y }), String(y)));
+    const YS = HB?.seasons.find(s => s.y == hYr), f2h = x => x.toFixed(2);
+    const histYear = !YS ? null : {
+      y: YS.y, done: YS.done, head: YS.done ? YS.champ : 'Under way', init: YS.done ? hIni(YS.champ) : YS.top ? hIni(YS.top) : '', color: YS.done ? hCol(YS.champ) : YS.top ? hCol(YS.top) : 'var(--line)',
+      label: YS.done ? 'Champion' : YS.regFinal ? 'Playoffs under way' : 'Regular season under way',
+      line: YS.done ? `Beat ${YS.runner} ${YS.score} in the final.` : YS.regFinal ? `${YS.top} is the 1 seed.` : `${YS.n} teams.`,
+      facts: [
+        YS.done && YS.slot && { k: 'Draft slot', v: `${ord(YS.slot)} pick` },
+        YS.done && YS.mvp && { k: 'Top player', v: `${YS.mvp.name}, ${f2h(YS.mvp.pts)}` },
+        YS.regFinal && YS.top && { k: '1 seed', v: YS.top },
+        YS.pointsLeader && { k: 'Most points', v: `${YS.pointsLeader.m}, ${f2h(YS.pointsLeader.pf)}` },
+        YS.done && YS.last && { k: 'Last place', v: YS.last }
+      ].filter(Boolean),
+      teams: YS.teams.map(t => ({ ...t, init: hIni(t.m), color: hCol(t.m), place: YS.done ? String(t.place) : String(t.rank), seed: t.seed ? '#' + t.seed : '', pf: f2h(t.pf) })),
+      standLabel: YS.done ? 'Final standings' : 'Standings',
+      playoffs: YS.playoffs.map(g => ({ label: `${g.label} · Week ${g.w}`, win: g.win, lose: g.lose, score: `${f2h(g.ws)}–${f2h(g.ls)}`, init: hIni(g.win), color: hCol(g.win), muted: g.k == 'c' })),
+      hasPlayoffs: YS.playoffs.length > 0 };
     // The page's share image (Matt, Nov 16, 2026): like the link preview, the trophy case and the six headline awards.
     const awardHeadlineCards = !seasonAw ? [] : awardHeadline(seasonAw.awards).map(awCard);
     // Trophy case: every team's awards in one place, most good ones first, then most awards, then standings.
@@ -1806,9 +1850,10 @@ class Component extends DCLogic {
       draftIconCls: S.tab == 'Draft' ? 'hi play inv' : 'hi', goHome: e => this.goHome(e), openDraft: () => { this.setState({ tab: 'Draft' }); window.scrollTo(0, 0); },
       draftBtnBg: S.tab == 'Draft' ? 'var(--accent)' : 'var(--surface)', draftBtnFg: S.tab == 'Draft' ? 'var(--onAccent)' : 'var(--ink)', draftBtnBorder: S.tab == 'Draft' ? 'var(--accent)' : 'var(--line)',
       tabs, tabGameday: S.tab == 'Gameday', tabSeason: S.tab == 'Season', tabTeams: S.tab == 'Teams', tabDraft: S.tab == 'Draft', tabWire: S.tab == 'Wire', tabAwards: S.tab == 'Awards', histAwards: (S.histView || 'Awards') == 'Awards', histAll: S.histView == 'All-time', histModes,
-      histLoading: histOn && !S.hist, histReady: !!HB, histChamps, histStand, histGroups,
+      histLoading: histOn && !S.hist, histReady: !!HB, histChamps, histStand, histGroups, histSecs, histYearChips, histYear, histYearOn: !!histYear && hSec == 'Years',
+      histOverview: hSec == 'Overview',
       histSub: HB ? `${HB.from}–${HB.to} · ${HB.champions.length} seasons · records are regular season unless they say otherwise` : 'Every season since 2020, from Yahoo',
-      histSource: HB ? `From Yahoo Fantasy: ${HB.from}–${HB.to - 1} as Yahoo has them, ${HB.to} from this site. Playoff records count the championship bracket; single-game records count every game. Rate records need 20 games.` : '', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
+      histSource: HB ? `From Yahoo Fantasy: ${HB.from}–${HB.to - 1} as Yahoo has them, ${HB.to} from this site. Playoff records count the championship bracket; single-game records count every game. Rate records need 20 games.${HB.livePulled ? ` This season's roster moves are counted through ${new Date(HB.livePulled).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.` : ''}` : '', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
       // Gameday header, jump links, your-team prompt, scores time, request toggle, share sheet.
       gamedaySub: hasRecap ? (isFinal ? 'Week recap · scores + Booth' : LIVE_STARTED ? 'Live week · scores + Booth' : 'Week preview · projections + Booth') : '9 Fantasy Experts & Mr. Glenn',
       gamedayShare: hasRecap ? this.shareMenu(`Week ${wk}`, e => this.shareLink(location.origin + '/s/w' + wk, '9FEAMG · Week ' + wk, e), e => this.share('recap', e)) : null, hasGamedayShare: !!hasRecap,

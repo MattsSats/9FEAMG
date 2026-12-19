@@ -40,7 +40,8 @@ for (const s of H.seasons.filter(s => s.finished).sort((a, b) => a.season - b.se
     }
     out.forEach(t => alive.delete(t));
   }
-  const lineups = [], stars = [], fr = {};
+  const lineups = [], stars = [], fr = {}, pos = {};
+  const regWeeks = new Set(weeks.filter(w => s.weeks[w].some(g => g.kind == 'regular')));
   // Only teams that played that week (a bye in the playoffs still has a roster).
   for (const w of weeks) for (const [tk, rows] of Object.entries(s.rosters[w] || {})) {
     if (!s.weeks[w].some(g => g.teams.some(t => t.teamKey == tk))) continue;
@@ -50,14 +51,34 @@ for (const s of H.seasons.filter(s => s.finished).sort((a, b) => a.season - b.se
     for (const r of st) {
       if (r[4] >= 30) stars.push([w, m, r[1], r[3], r[4]]);
       const k = r[1] + '|' + r[3] + '|' + m; fr[k] = (fr[k] || 0) + r[4];
+      // Starter points by position, regular season (a flex counts as the player's own position).
+      if (regWeeks.has(w)) { const q = (pos[m + '|' + r[3]] ||= [0, 0]); q[0] += r[4]; q[1]++; }
     }
   }
-  const franchise = Object.entries(fr).filter(([, v]) => v >= 40).map(([k, v]) => [...k.split('|'), r2(v)]).sort((a, b) => b[3] - a[3]);
+  const franchise = Object.entries(fr).filter(([, v]) => v > 0).map(([k, v]) => [...k.split('|'), r2(v)]).sort((a, b) => b[3] - a[3]);
   out.seasons.push({
     season: s.season, league: s.name, playoffTeams: s.numPlayoffTeams, playoffStart: s.playoffStartWeek,
     teams: s.teams.map(t => [who[t.teamKey], '', t.rank, t.seed, t.wins, t.losses, t.ties, r2(t.pf), r2(t.pa)]).sort((a, b) => a[2] - b[2]),
-    games, lineups, stars, franchise
+    games, lineups, stars, franchise,
+    pos: Object.entries(pos).map(([k, [pts, n]]) => [...k.split('|'), r2(pts), n]),
+    ...office(s, who)
   });
+}
+// The season in progress: only its front office (moves, trades, FAAB) and draft; its games come from the site.
+const cur = H.seasons.find(s => !s.finished);
+if (cur) out.live = { season: cur.season, pulledAt: cur.pulledAt, ...office(cur, Object.fromEntries(cur.teams.map(t => [t.teamKey, nameOf(t)]))) };
+
+// Front office: tx [kind ('a' add, 'd' drop, 'ad' add/drop, 't' trade), manager, trade partner, FAAB, player added]
+// (commissioner moves left out, as fantasyhoff does), and the draft [round, pick, manager, player, pos].
+function office(s, who) {
+  const kind = { add: 'a', drop: 'd', 'add/drop': 'ad', trade: 't' };
+  const tx = (s.tx || []).filter(t => kind[t.type]).map(t => {
+    if (t.type == 'trade') return ['t', who[t.trader], who[t.tradee], null, null];
+    const tk = t.players.map(p => p.to || p.from).find(Boolean), add = t.players.find(p => p.type == 'add');
+    return [kind[t.type], who[tk], null, t.faab ?? null, add?.name ?? null];
+  });
+  const draft = (s.draft || []).map(d => [d.round, d.pick, who[d.teamKey], d.name, d.pos]);
+  return { tx, draft };
 }
 fs.writeFileSync(new URL('../data/history.json', import.meta.url), JSON.stringify(out));
 const size = fs.statSync(new URL('../data/history.json', import.meta.url)).size;
