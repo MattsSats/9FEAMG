@@ -1032,7 +1032,9 @@ export function wireOf(season, tx, ptsOf, mode, now = Date.now()) {
 // follow fantasyhoff's record book: regular-season games for standings, luck, schedule and season records;
 // the championship bracket (a seeded team's games until it loses) for playoff records; every game, consolation
 // ones included, for single-game records. Each record keeps its leaderboard (rows), best first, ties sharing a rank.
-export function historyBook(hist, season, box) {
+// opt.all: include former managers (Sam, Vince, Joseph). By default the records and all-time standings show only
+// this season's managers (Matt, Dec 19, 2026); seasons, champions and finals stay as they happened.
+export function historyBook(hist, season, box, opt = {}) {
   const S = [...(hist?.seasons || [])].map(s => ({
     y: s.season, n: s.teams.length, done: true, regFinal: true, po: s.playoffTeams,
     teams: s.teams.map(t => ({ m: t[0], place: t[2], seed: t[3], w: t[4], l: t[5], t: t[6], pf: t[7], pa: t[8] })),
@@ -1099,10 +1101,11 @@ export function historyBook(hist, season, box) {
   const MIN = 20; // games, for the rate records
   // put(group, title, unit, items {m, v, ...}, {asc, fmt, line, sub, who}): the page shows the leader with its line
   // and the leaderboard; ties share a rank and the line says how many share first.
-  const groups = [];
+  const groups = [], cur = season?.managers?.length ? new Set(season.managers.map(x => x.m)) : null;
+  const keep = m => opt.all || !cur || cur.has(m);
   const hSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const put = (group, title, unit, items, { asc = false, fmt = f2, line, sub = () => '', who = x => x.m, show } = {}) => {
-    const a = items.filter(x => x.v != null && isFinite(x.v)).sort((x, y) => asc ? x.v - y.v : y.v - x.v);
+    const a = items.filter(x => x.v != null && isFinite(x.v) && keep(x.m) && (x.m2 == null || keep(x.m2))).sort((x, y) => asc ? x.v - y.v : y.v - x.v);
     if (!a.length) return;
     const same = (x, y) => Math.abs(x - y) < 1e-9, top = a[0], tied = a.filter(x => same(x.v, top.v));
     const val = show || (x => fmt(x.v));
@@ -1276,7 +1279,8 @@ export function historyBook(hist, season, box) {
     put('Front office', 'Biggest FAAB bid', 'dollars on one player', bids.map(t => ({ ...t, v: t.faab })), { fmt: x => '$' + x, who: t => t.name, sub: t => `${t.m} · ${t.y}`, line: t => `${t.m} paid $${t.faab} for ${t.name} in ${t.y}.` });
   }
   // ---- The standings, champions and seasons ----
-  const standings = C.map(r => ({ ...r })).sort((a, b) => b.titles - a.titles || b.pct - a.pct);
+  const former = cur ? [...new Set(C.map(r => r.m))].filter(m => !cur.has(m)) : [];
+  const standings = C.filter(r => keep(r.m)).map(r => ({ ...r })).sort((a, b) => b.titles - a.titles || b.pct - a.pct);
   const label = (s, g) => {
     if (g.label) return g.label;
     if (g.k == 'c') {
@@ -1302,5 +1306,5 @@ export function historyBook(hist, season, box) {
       playoffs: s.games.filter(g => g.k != 'r').sort((a, b) => b.w - a.w || (a.k == 'p' ? -1 : 1)).map(g => ({ w: g.w, label: label(s, g), k: g.k, win: g.r == 1 ? g.a : g.b, lose: g.r == 1 ? g.b : g.a, ws: Math.max(g.as, g.bs), ls: Math.min(g.as, g.bs) })) };
   });
   const champions = seasons.map(s => ({ y: s.y, done: s.done, champ: s.champ, runner: s.runner, last: s.last, n: s.n, score: s.score, top: s.top }));
-  return { from: S[0].y, to: LAST, standings, champions, seasons, groups, livePulled: S.at(-1).livePulled || null };
+  return { from: S[0].y, to: LAST, former, all: !!opt.all, standings, champions, seasons, groups, livePulled: S.at(-1).livePulled || null };
 }

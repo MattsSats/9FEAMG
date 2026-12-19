@@ -1506,7 +1506,8 @@ class Component extends DCLogic {
     // League history (Matt, Dec 19, 2026): History's All-time view, from data/history.json and this season.
     // The book is worked out once per history file and box-score set (it reads every game since 2020).
     const histOn = S.tab == 'Awards' && S.histView == 'All-time';
-    if (histOn && S.hist && (this.hbFor?.[0] !== S.hist || this.hbFor?.[1] !== S.box)) { this.hb = historyBook(S.hist, D, S.box); this.hbFor = [S.hist, S.box]; }
+    // Former managers (Sam, Vince, Joseph) are hidden from the records and standings until shown (Matt, Dec 19, 2026).
+    if (histOn && S.hist && (this.hbFor?.[0] !== S.hist || this.hbFor?.[1] !== S.box || this.hbFor?.[2] !== !!S.histFormer)) { this.hb = historyBook(S.hist, D, S.box, { all: !!S.histFormer }); this.hbFor = [S.hist, S.box, !!S.histFormer]; }
     const HB = histOn && S.hist ? this.hb : null;
     // Former managers (Joseph, Vince, Sam) get a grey crest with their first two letters.
     const hCol = m => HUE[m] == null ? 'var(--muted)' : col(m), hIni = m => INIT[m] || String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
@@ -1874,7 +1875,9 @@ class Component extends DCLogic {
       tabs, tabGameday: S.tab == 'Gameday', tabSeason: S.tab == 'Season', tabTeams: S.tab == 'Teams', tabDraft: S.tab == 'Draft', tabWire: S.tab == 'Wire', tabAwards: S.tab == 'Awards', histAwards: (S.histView || 'Awards') == 'Awards', histAll: S.histView == 'All-time', histModes,
       histLoading: histOn && !S.hist, histReady: !!HB, histChamps, histStand, histGroups, histSecs, histYearChips, histYear, histYearOn: !!histYear && hSec == 'Years',
       histOverview: hSec == 'Overview',
-      histSub: HB ? `${HB.from}–${HB.to} · ${HB.champions.length} seasons · records are regular season unless they say otherwise` : 'Every season since 2020, from Yahoo',
+      histSub: HB ? `${HB.from}–${HB.to} · ${HB.champions.length} seasons · regular season unless noted` : 'Every season since 2020, from Yahoo',
+      hasFormer: !!HB?.former.length, formerLabel: HB?.all ? 'Hide former managers' : `Show ${HB?.former.join(', ')}`,
+      toggleFormer: () => this.setState({ histFormer: !S.histFormer }),
       histSource: HB ? `From Yahoo Fantasy: ${HB.from}–${HB.to - 1} as Yahoo has them, ${HB.to} from this site. Playoff records count the championship bracket; single-game records count every game. Rate records need 20 games.${HB.livePulled ? ` This season's roster moves are counted through ${new Date(HB.livePulled).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.` : ''}` : '', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
       // Gameday header, jump links, your-team prompt, scores time, request toggle, share sheet.
       gamedaySub: hasRecap ? (isFinal ? 'Week recap · scores + Booth' : LIVE_STARTED ? 'Live week · scores + Booth' : 'Week preview · projections + Booth') : '9 Fantasy Experts & Mr. Glenn',
