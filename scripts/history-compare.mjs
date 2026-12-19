@@ -7,16 +7,22 @@
 // Unfinished games (the week in progress) are left out.
 // --tony counts 2022–23's "11 Shots In" (Yahoo hides the manager) as Tony's ("Anthony"), which it is
 // (Matt, Dec 19, 2026); fantasyhoff lists it as a separate manager, so the plain run compares its way.
+// --site names managers the way 9feamg.cloud does (Jerger, Tony, Mr. G, Andy, DLin) and implies --tony.
+// fantasyhoff's names are mapped the same way, so the comparison still lines up.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const file = args.find(a => !a.startsWith('--'));
 if (!file) { console.error('usage: node scripts/history-compare.mjs <history.json> [--from 2022] [--detail]'); process.exit(2); }
-const from = +(args[args.indexOf('--from') + 1] || 2022) || 2022, detail = args.includes('--detail'), tony = args.includes('--tony');
+const from = +(args[args.indexOf('--from') + 1] || 2022) || 2022, detail = args.includes('--detail'), site = args.includes('--site'), tony = site || args.includes('--tony');
 const H = JSON.parse(fs.readFileSync(file, 'utf8'));
 const seasons = H.seasons.filter(s => s.season >= from);
 
 const cap = s => s.replace(/^\w/, c => c.toUpperCase());
+// fantasyhoff / Yahoo manager name -> the site's name (Patrick G is Mr. G, Matt, Dec 19, 2026).
+const SITE = { Joe: 'Jerger', Anthony: 'Tony', '11 Shots In': 'Tony', 'Patrick G': 'Mr. G', Andrew: 'Andy', 'D Lin': 'DLin' };
+const nm = n => site && SITE[n] ? SITE[n] : n;
+const nmList = w => w == null ? w : String(w).split(/,\s*/).map(nm).join(', ');
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 
 // ---- flatten ----
@@ -27,6 +33,7 @@ for (const s of seasons) {
     const nick = t.managers[0]?.nickname;
     who[s.season + '|' + t.teamKey] = nick && nick != '--hidden--' ? cap(nick) : t.name;
     if (tony && who[s.season + '|' + t.teamKey] == '11 Shots In') who[s.season + '|' + t.teamKey] = 'Anthony';
+    who[s.season + '|' + t.teamKey] = nm(who[s.season + '|' + t.teamKey]);
   }
   for (const [w, ms] of Object.entries(s.weeks)) for (const m of ms) {
     if (m.status && m.status != 'postevent') continue;
@@ -72,7 +79,7 @@ const perMgr = (gs, f, min = 0) => Object.entries(group(gs, g => g.m)).filter(([
 // fantasyhoff leaves one-season managers (Vince, 2022) off the rate boards; 15 games is the cutoff used here.
 const MIN = 15;
 const perSeason = (gs, f) => Object.entries(group(gs, g => g.m + '|' + g.season)).map(([k, a]) => ({ m: k.split('|')[0] + ' ' + k.split('|')[1], v: f(a), mm: k.split('|')[0], season: +k.split('|')[1] }));
-const T = (who, v, tol) => ({ who, v, tol });
+const T = (who, v, tol) => ({ who: nmList(who), v, tol });
 
 // Careers
 rec('Careers', 'Career wins', leader(perMgr(reg, a => sum(a, g => g.win))), T('Colin', 42));
@@ -128,7 +135,7 @@ const seasonAvg = {}; for (const [y, a] of Object.entries(group(reg, g => g.seas
 const sched = a => r1(100 * sum(a, g => g.pa / seasonAvg[g.season]) / a.length);
 // fantasyhoff leaves Vince (2022) and the hidden-manager "11 Shots In" (2022–23) off its career luck and
 // schedule boards; the reason isn't shown. Those boards are compared without them, and the note gives theirs.
-const OFF = ['Vince', '11 Shots In'];
+const OFF = ['Vince', nm('11 Shots In')].filter(m => !tony || m != 'Tony');
 const offNote = f => 'left off by fantasyhoff: ' + OFF.filter(m => reg.some(g => g.m == m)).map(m => m + ' ' + f(reg.filter(g => g.m == m))).join(', ');
 const careerOn = reg.filter(g => !OFF.includes(g.m));
 const luck = a => sum(a, g => g.win) - sum(a, g => g.apW / (g.apW + g.apL));
