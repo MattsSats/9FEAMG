@@ -9,7 +9,7 @@ import { loadSeason, escapeHtml, hash, anchorFor, describe, BOTS, goTo } from '.
 import { readJson, readData, dataOrigin } from './_yahoo.js';
 import { seasonStats, loadBox, powerRanks } from './_stats.js';
 import { loadTx, wireOf } from './_wire.js';
-import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardCount, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad } from './_shared.js';
+import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardCount, awardHeadline, raceText, matchupOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad, historyBook } from './_shared.js';
 import { C, F, h, fonts, mgrColor, ImageResponse } from './_ogkit.js';
 
 const CHARTS = { luck: 'Luck', xw: 'Expected wins', src: 'Where the points come from', bench: 'Points left on bench', pfpa: 'Points for vs against', ledger: 'Parlay ledger' };
@@ -629,9 +629,101 @@ function teamSecCard(T) {
   return frame(kick, 'Head-to-head', 'Real games · all-play every week', panel(h('div', { gap: 36 }, colOf(T.rows.slice(0, half)), colOf(T.rows.slice(half))), 6));
 }
 
+// ---- League history previews: /s/history, /s/history-careers (a record section), /s/history-2024 (a year) ----
+// (Matt, Dec 19, 2026.) The same historyBook the History tab shows, from data/history.json and this season.
+const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office' };
+const hMg = (look, m) => look[m] || { init: String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase(), hue: null };
+const hCrest = (mg, size) => mg.hue == null
+  ? h('div', { position: 'relative', width: size, height: size, alignItems: 'center', justifyContent: 'center' },
+    { type: 'svg', props: { width: size, height: size, viewBox: '0 0 48 48', style: { position: 'absolute', left: 0, top: 0 }, children: { type: 'path', props: { d: SHIELD, fill: C.muted } } } },
+    h('div', { fontFamily: F.display, fontSize: Math.round(size * 0.38), fontWeight: 900, color: C.onAccent, marginTop: -Math.round(size * 0.04) }, mg.init))
+  : crest(mg, size);
+
+async function historyOf(url, season, part) {
+  const [hist, box] = await Promise.all([
+    fetch(new URL('/data/history.json', dataOrigin(url.origin))).then(r => r.ok ? r.json() : null).catch(() => null),
+    loadBox(url.origin).catch(() => null)]);
+  if (!hist) return null;
+  const B = historyBook(hist, season, box); if (!B) return null;
+  const look = Object.fromEntries(season.managers.map(x => [x.m, x])), mg = m => hMg(look, m);
+  if (!part) return { kind: 'overview', B, mg };
+  if (/^\d{4}$/.test(part)) { const S = B.seasons.find(s => s.y == +part); return S ? { kind: 'year', B, S, mg } : null; }
+  const G = B.groups.find(g => g.group == HIST_SECS[part]);
+  return G ? { kind: 'group', B, G, mg } : null;
+}
+
+function historyCard(X) {
+  const { B, mg } = X, W = '#FFFFFF';
+  const box = (body, extra = {}) => h('div', { flexDirection: 'column', background: W, border: `1px solid ${C.line}`, borderRadius: 16, padding: '4px 18px', ...extra }, body);
+  const line = (cells, i) => h('div', { alignItems: 'center', height: 50, borderTop: i ? `1px solid ${C.line}` : 'none', gap: 12 }, ...cells);
+  const txt = (s, size, color = C.ink, w = 600, extra = {}) => h('div', { fontFamily: F.sans, fontSize: size, fontWeight: w, color, ...extra }, s);
+  const mon = (s, size, color = C.muted, extra = {}) => h('div', { fontFamily: F.mono, fontSize: size, fontWeight: 600, color, ...extra }, s);
+  if (X.kind == 'overview') {
+    const champs = B.champions.slice(0, 7).map((c, i) => line([mon(String(c.y), 20, C.ink, { width: 58 }), hCrest(mg(c.done ? c.champ : c.top || ''), 32),
+      h('div', { flexDirection: 'column', flex: 1 }, txt(c.done ? c.champ : 'Under way', 22, C.ink, 700), mon(c.done ? `${c.score} over ${c.runner}` : (B.seasons.find(s => s.y == c.y)?.regFinal ? `${c.top} is the 1 seed` : `${c.top} leads`), 14))], i));
+    const rows = B.standings.slice(0, 7).map((r, i) => line([mon(String(i + 1), 18, C.muted, { width: 22 }), hCrest(mg(r.m), 30), txt(r.m, 22, C.ink, 600, { flex: 1 }),
+      mon(r.record, 19, C.ink, { width: 92, justifyContent: 'flex-end' }), mon(r.titles ? `${r.titles}×` : '–', 22, C.ink, { width: 44, justifyContent: 'flex-end' })], i));
+    return frame(`LEAGUE HISTORY · ${B.from}–${B.to}`, null, null, h('div', { gap: 22, marginTop: 18 },
+      h('div', { flexDirection: 'column', flex: 1 }, txt('CHAMPIONS', 26, C.ink, 900, { fontFamily: F.display }), box(champs, { marginTop: 8 })),
+      h('div', { flexDirection: 'column', flex: 1 }, txt('ALL-TIME STANDINGS', 26, C.ink, 900, { fontFamily: F.display }), box(rows, { marginTop: 8 }))));
+  }
+  if (X.kind == 'year') {
+    const S = X.S, head = S.done ? S.champ : 'Under way', hm = mg(S.done ? S.champ : S.top || '');
+    const facts = [
+      S.done && S.slot && ['DRAFT SLOT', `${ordinal(S.slot)} pick`],
+      S.done && S.mvp && ['TOP PLAYER', `${S.mvp.name}, ${f2(S.mvp.pts)}`],
+      S.regFinal && S.top && ['1 SEED', S.top],
+      S.pointsLeader && ['MOST POINTS', `${S.pointsLeader.m}, ${f2(S.pointsLeader.pf)}`],
+      S.done && S.last && ['LAST PLACE', S.last]].filter(Boolean);
+    const left = box([
+      h('div', { fontFamily: F.display, fontSize: 92, fontWeight: 900, lineHeight: 0.9, color: C.ink, marginTop: 14 }, String(S.y)),
+      mon(S.done ? 'CHAMPION' : S.regFinal ? 'PLAYOFFS UNDER WAY' : 'REGULAR SEASON', 15, C.muted, { marginTop: 14, letterSpacing: 2 }),
+      h('div', { alignItems: 'center', gap: 12, marginTop: 6 }, hCrest(hm, 44), txt(head.toUpperCase(), 40, C.ink, 900, { fontFamily: F.display })),
+      S.done ? txt(`Beat ${S.runner} ${S.score} in the final.`, 20, C.ink, 500, { marginTop: 6 }) : null,
+      h('div', { flexWrap: 'wrap', marginTop: 14, paddingTop: 10, paddingBottom: 12, borderTop: `1px solid ${C.line}` },
+        ...facts.map(([k, v]) => h('div', { flexDirection: 'column', width: '50%', marginTop: 6 }, mon(k, 13, C.muted, { letterSpacing: 2 }), txt(v, 18, C.ink, 600))))], { width: 470 });
+    const T = S.teams.slice(0, 10), tall = T.length > 8 ? 44 : 52;
+    const right = box(T.map((t, i) => h('div', { alignItems: 'center', height: tall, borderTop: i ? `1px solid ${C.line}` : 'none', gap: 10 },
+      mon(String(S.done ? t.place : t.rank), 16, C.muted, { width: 22 }), hCrest(mg(t.m), 28), txt(t.m, 21, C.ink, 600, { flex: 1 }),
+      mon(t.record, 17, C.ink, { width: 74, justifyContent: 'flex-end' }), mon(f2(t.pf), 16, C.muted, { width: 92, justifyContent: 'flex-end' }))), { flex: 1 });
+    return frame(`LEAGUE HISTORY · ${S.y} SEASON`, null, null, h('div', { gap: 20, marginTop: 18 }, left, right));
+  }
+  const recs = X.G.records.slice(0, 6);
+  const card = a => h('div', { width: 348, height: 214, flexDirection: 'column', background: W, border: `1px solid ${C.line}`, borderRadius: 16, padding: '14px 16px' },
+    mon(a.title.toUpperCase(), 14, C.muted, { letterSpacing: 2 }),
+    h('div', { alignItems: 'center', gap: 10, marginTop: 14 }, hCrest(mg(a.m), 36),
+      h('div', { flexDirection: 'column', flexGrow: 1, flexShrink: 1, width: 120 }, txt(a.who, a.who.length > 16 ? 18 : 23, C.ink, 600),
+        a.rows[0]?.sub ? mon(a.rows[0].sub, 13, C.muted, { marginTop: 3, lineHeight: 1.25 }) : null),
+      h('div', { flexDirection: 'column', alignItems: 'flex-end' },
+        h('div', { fontFamily: F.display, fontSize: String(a.value).length > 7 ? 40 : 50, fontWeight: 900, lineHeight: 1, color: C.ink }, String(a.value)),
+        mon(a.unit, 13, C.muted, { marginTop: 3, maxWidth: 190, textAlign: 'right', justifyContent: 'flex-end', lineHeight: 1.25 }))),
+    a.rows[1] ? h('div', { alignItems: 'center', gap: 7, marginTop: 'auto', paddingTop: 10, borderTop: `1px dashed ${C.line}`, fontFamily: F.mono, fontSize: 14, fontWeight: 600, color: C.muted },
+      h('div', {}, 'Next'), hCrest(mg(a.rows[1].m), 20), h('div', { color: C.ink }, a.rows[1].who.length > 18 ? a.rows[1].who.slice(0, 17) + '…' : a.rows[1].who), h('div', {}, String(a.rows[1].value) + (a.rows[1].sub && a.rows[1].sub.length <= 8 ? ' · ' + a.rows[1].sub : ''))) : null);
+  return frame(`LEAGUE HISTORY · ${X.G.group.toUpperCase()}${X.G.records.length > 6 ? ` · 6 OF ${X.G.records.length}` : ''}`, null, null,
+    h('div', { flexWrap: 'wrap', gap: 12, marginTop: 22 }, ...recs.map(card)));
+}
+
+function historyMeta(X) {
+  const { B } = X;
+  if (X.kind == 'overview') return {
+    title: `League history · ${B.from}–${B.to} · 9FEAMG`,
+    desc: 'Champions: ' + B.champions.filter(c => c.done).map(c => `${c.y} ${c.champ}`).join(', ') + '. ' + B.standings.slice(0, 3).map(r => `${r.m} ${r.record}${r.titles ? ', ' + r.titles + (r.titles == 1 ? ' title' : ' titles') : ''}`).join(' · ') + '.',
+    ver: [B.champions.map(c => [c.y, c.champ, c.top]), B.standings.slice(0, 8).map(r => [r.m, r.record, r.titles])] };
+  if (X.kind == 'year') { const S = X.S; return {
+    title: `${S.y} season · ${S.done ? 'Champion: ' + S.champ : 'under way'} · 9FEAMG`,
+    desc: (S.done ? `${S.champ} beat ${S.runner} ${S.score} in the final. ` : '') + S.teams.slice(0, 4).map(t => `${S.done ? t.place : t.rank}. ${t.m} ${t.record}`).join(' · ') + '.',
+    ver: [S.y, S.champ, S.teams.map(t => [t.m, t.record, t.pf, t.place])] }; }
+  return {
+    title: `League history · ${X.G.group} · ${B.from}–${B.to} · 9FEAMG`,
+    desc: X.G.records.slice(0, 3).map(a => `${a.title}: ${a.who} ${a.value}`).join(' · ') + '.',
+    ver: X.G.records.map(a => [a.title, a.who, a.value, a.rows[1]?.who, a.rows[1]?.value]) };
+}
+
 async function sectionRoute(url, request, name) {
   const tsec = name.match(/^team-([a-z0-9-]+?)-(awards|weeks|h2h)$/);
   const team = !tsec && name.match(/^team-([a-z0-9-]+)$/), wkm = name.match(/^w(\d+)$/), aws = name.match(/^awards-([a-z-]+)$/);
+  const hx = name.match(/^history(?:-([a-z0-9-]+))?$/);
+  if (hx) return historyRoute(url, request, name, hx[1] || null);
   const kind = name == 'standings' || name == 'power' || name == 'booth' || name == 'odds' || name == 'bracket' || name == 'awards' ? name : aws ? 'awards' : name == 'wire-week' || name == 'wire-season' ? 'wire' : tsec ? 'teamsec' : team ? 'team' : wkm ? 'week' : null;
   if (!kind) return null;
   const dest = new URL(kind == 'awards' ? (aws ? '/#awards-' + aws[1] : '/#awards') : kind == 'standings' ? '/#season' : kind == 'power' ? '/#power' : kind == 'odds' ? '/#odds' : kind == 'bracket' ? '/#bracket' : kind == 'booth' ? '/#booth' : kind == 'wire' ? (name == 'wire-season' ? '/#wire-season' : '/#wire') : kind == 'team' ? '/#team-' + team[1] : kind == 'teamsec' ? `/#team-${tsec[1]}-${tsec[2]}` : '/#w' + wkm[1], url.origin).href;
@@ -710,6 +802,34 @@ async function sectionRoute(url, request, name) {
     ver = data.games.map(g => [g.a.score, g.a.now, g.b.score, g.b.now]).concat([data.asOf, data.early]);
   }
   const e = escapeHtml, img = new URL(`/api/section?name=${name}&img=1&v=${hash(JSON.stringify(ver))}`, url.origin).href;
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>${e(title)}</title>
+<meta name="description" content="${e(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="9FEAMG">
+<meta property="og:title" content="${e(title)}">
+<meta property="og:description" content="${e(desc)}">
+<meta property="og:url" content="${e(new URL('/s/' + name, url.origin).href)}">
+<meta property="og:image" content="${e(img)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+${person ? goTo(dest) : ''}</head><body><a href="${e(dest)}">${e(title)}</a></body></html>`, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', vary: 'User-Agent' } });
+}
+
+
+async function historyRoute(url, request, name, part) {
+  const dest = new URL(part ? '/#history-' + part : '/#history', url.origin).href;
+  const isImg = url.searchParams.has('img'), person = !isImg && !BOTS.test(request.headers.get('user-agent') || '');
+  const fallback = () => Response.redirect(new URL('/og.png', url.origin).href, 302);
+  if (part && !/^\d{4}$/.test(part) && !HIST_SECS[part]) return null;
+  let X = null;
+  try { X = await historyOf(url, await loadSeason(url.origin), part); } catch { /* sent on to the page */ }
+  if (!X) return isImg ? fallback() : Response.redirect(dest, 302);
+  if (isImg) return new ImageResponse(historyCard(X), { width: 1200, height: 630, fonts: await fonts(), headers: { 'cache-control': 'public, max-age=300, s-maxage=300' } });
+  const { title, desc, ver } = historyMeta(X), e = escapeHtml;
+  const img = new URL(`/api/section?name=${name}&img=1&v=${hash(JSON.stringify(ver))}`, url.origin).href;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">

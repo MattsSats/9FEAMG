@@ -723,11 +723,14 @@ button{font-family:inherit;color:inherit}
 .hi-st{display:grid;grid-template-columns:16px 26px minmax(0,1fr) auto 58px 40px;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
 .hi-card>:first-child{border-top:0}
 .hi-top{display:grid;grid-template-columns:minmax(0,1fr);column-gap:20px}
-.hi-chips{display:flex;gap:6px;overflow-x:auto;padding:14px 20px 2px;scrollbar-width:none;position:sticky;top:var(--hdrH,0px);z-index:3;background:var(--bg)}
-.hi-chips::-webkit-scrollbar{display:none}
+.hi-chips{display:flex;align-items:center;gap:8px;padding:14px 20px 2px;position:sticky;top:var(--hdrH,0px);z-index:3;background:var(--bg)}
+.hi-chips-in{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.hi-chips-in::-webkit-scrollbar{display:none}
+.hi-chips .share-btn{flex:none}
 .hi-chip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .hi-chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.hi-yrs{position:static;padding-top:10px}
+.hi-yrs{position:static;padding-top:10px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.hi-yrs::-webkit-scrollbar{display:none}
 .hi-btn{width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer;grid-template-columns:40px 30px minmax(0,1fr) 12px}
 .hi-banner{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .hi-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -2401,10 +2404,13 @@ button{font-family:inherit;color:inherit}
 </sc-if>
 <sc-if value="{{ histReady }}" hint-placeholder-val="{{ true }}">
 <!-- Sections (Matt, Dec 19, 2026): Overview, Years, then each record group; one shows at a time. -->
-<div class="hi-chips" role="tablist" aria-label="History sections">
+<div class="hi-chips">
+  <div class="hi-chips-in" role="tablist" aria-label="History sections">
   <sc-for list="{{ histSecs }}" as="c" hint-placeholder-count="9">
     <button role="tab" aria-selected="{{ c.on }}" class="{{ c.cls }}" sc-camel-on-click="{{ c.pick }}">{{ c.label }}</button>
   </sc-for>
+  </div>
+  <button class="share-btn no-shot" sc-camel-on-click="{{ menuHist }}" aria-label="Share this part of the history">Share</button>
 </div>
 <sc-if value="{{ histOverview }}" hint-placeholder-val="{{ true }}">
 <div class="hi-top" style="padding:0 20px">

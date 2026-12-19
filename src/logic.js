@@ -1916,6 +1916,13 @@ class Component extends DCLogic {
       seasonJumps: [['Standings', 'standings'], ['Playoffs', 'odds'], ['Power', 'power'], ['Luck', 'luck'], ['Bench', 'bench'], ['Point sources', 'src'], ['Weekly scores', 'weekly']].map(([label, id]) => ({ label, go: () => this.jump(id) })),
       // Season awards: the link (/s/awards, its own preview card) or an image of the page.
       menuTrophy: this.shareMenu('Season awards · Trophy case', e => this.shareLink(location.origin + '/s/awards-trophy', '9FEAMG · Season awards · Trophy case', e), e => this.share('aw-trophy', e)),
+      // History (Matt, Dec 19, 2026): the link and the image are the section or year on screen, from /s/history-….
+      menuHist: (() => { const n = histHash(S, this.hb).slice(1).replace(/^history-years$/, 'history'), t = n == 'history' ? 'League history' : /\d{4}$/.test(n) ? n.slice(-4) + ' season' : 'League history · ' + (S.histSec || '');
+        return this.shareMenu(t, e => this.shareLink(location.origin + '/s/' + n, '9FEAMG · ' + t, e), async e => {
+          e?.stopPropagation?.();
+          try { const r = await fetch('/api/section?name=' + n + '&img=1'); if (!r.ok || !/png/.test(r.headers.get('content-type') || '')) throw 0; await this.deliver(new File([await r.blob()], `9feamg-${n}.png`, { type: 'image/png' })); }
+          catch { this.toast("Couldn't make the image. Try Send link."); }
+        }); })(),
       menuAwards: this.shareMenu('Season awards', e => this.shareLink(location.origin + '/s/awards', '9FEAMG · Season awards', e), e => this.share('awards', e)),
       hasAwards: awardGroups.length > 0, shotAwards: `Season awards · through week ${NF}`,
       menuStandings: this.shareMenu('Standings', e => this.shareLink(location.origin + '/s/standings', '9FEAMG · Standings', e), e => this.share('standings', e)),
