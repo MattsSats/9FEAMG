@@ -15,8 +15,8 @@ if (!file) { console.error('usage: node scripts/history-build.mjs <9feamg-yahoo-
 const H = JSON.parse(fs.readFileSync(file, 'utf8'));
 
 // Yahoo's manager names (or the team name, when Yahoo hides the manager) -> the site's names.
-// "11 Shots In" in 2022–23 is Tony (Matt, Dec 19, 2026); Patrick G is Mr. G.
-const NAME = { joe: 'Jerger', anthony: 'Tony', '11 shots in': 'Tony', 'patrick g': 'Mr. G', andrew: 'Andy', 'd lin': 'DLin', kurt: 'Kurt', colin: 'Colin', tristan: 'Tristan', matt: 'Matt', pablo: 'Pablo', joseph: 'Joseph', vince: 'Vince', sam: 'Sam' };
+// "Rey Starwar" (2020–21) and "11 Shots In" (2022–23) are Tony (Matt, Dec 19, 2026); Patrick G is Mr. G.
+const NAME = { joe: 'Jerger', anthony: 'Tony', '11 shots in': 'Tony', 'rey starwar': 'Tony', 'patrick g': 'Mr. G', andrew: 'Andy', 'd lin': 'DLin', kurt: 'Kurt', colin: 'Colin', tristan: 'Tristan', matt: 'Matt', pablo: 'Pablo', joseph: 'Joseph', vince: 'Vince', sam: 'Sam' };
 const nameOf = t => {
   const nick = t.managers[0]?.nickname, raw = nick && nick != '--hidden--' ? nick : t.name;
   return NAME[raw.toLowerCase()] || raw;
