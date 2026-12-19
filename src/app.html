@@ -730,9 +730,13 @@ button{font-family:inherit;color:inherit}
 .hi-chip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .hi-chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 /* Each record's Share (Matt, Dec 19, 2026): small, inside the title row, so the card is no taller. */
+/* Phones: three chips and the bar's Share fit in one row (Share as an icon there). */
+.hi-sh-ico{display:none}
+@media (max-width:520px){.hi-chips-in .hi-chip{padding:0 10px;font-size:12.5px}.hi-sh{padding:0 9px;display:flex;align-items:center}.hi-sh-ico{display:block}.hi-sh-lbl{display:none}}
 .hi-former{all:unset;cursor:pointer;color:var(--accentInk);text-decoration:underline;text-underline-offset:2px;position:relative}
 .hi-former::after{content:'';position:absolute;inset:-8px -2px}
 .hi-share{min-height:24px;padding:0 9px;font-size:10px;margin:-6px 0;flex:none}
+.hi-grp{scroll-margin-top:calc(var(--hdrH,0px) + 56px)}
 .aw-card{scroll-margin-top:calc(var(--hdrH,0px) + 64px)}
 .hi-focus{box-shadow:0 0 0 2px var(--accent);transition:box-shadow .3s}
 .hi-yrs{position:static;padding-top:10px;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -2416,7 +2420,7 @@ button{font-family:inherit;color:inherit}
     <button role="tab" aria-selected="{{ c.on }}" class="{{ c.cls }}" sc-camel-on-click="{{ c.pick }}">{{ c.label }}</button>
   </sc-for>
   </div>
-  <button class="share-btn no-shot" sc-camel-on-click="{{ menuHist }}" aria-label="Share this part of the history">Share</button>
+  <button class="share-btn no-shot hi-sh" sc-camel-on-click="{{ menuHist }}" aria-label="Share this part of the history"><svg class="hi-sh-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="hi-sh-lbl">Share</span></button>
 </div>
 <sc-if value="{{ histOverview }}" hint-placeholder-val="{{ true }}">
 <div class="hi-top" style="padding:0 20px">
@@ -2505,7 +2509,8 @@ button{font-family:inherit;color:inherit}
 </div>
 </sc-if>
 <sc-for list="{{ histGroups }}" as="g" hint-placeholder-count="1">
-  <div class="aw-sec" id="{{ g.id }}" style="padding:18px 20px 0">
+  <div class="aw-sec hi-grp" id="{{ g.id }}" style="padding:18px 20px 0">
+    <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;text-transform:uppercase;margin-bottom:10px">{{ g.group }}</div>
     <div class="aw-grid" style="margin-top:0">
       <sc-for list="{{ g.records }}" as="a" hint-placeholder-count="6">
         <div class="{{ a.cls }}" id="{{ a.id }}">

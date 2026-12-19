@@ -633,6 +633,8 @@ function teamSecCard(T) {
 // (Matt, Dec 19, 2026.) The same historyBook the History tab shows, from data/history.json and this season.
 const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office' };
 // The section a link names: 'players' or 'players-best-bench-discipline' (the longest match, since some have dashes).
+// The three subtabs (Matt, Dec 19, 2026) hold the groups under headings; a tab's image shows its groups' top records.
+const HIST_TABS = { managers: ['Managers', ['Careers', 'Trophies', 'Streaks', 'Front office']], 'games-and-players': ['Games & players', ['Single season', 'Games', 'Players']] };
 const histSec = part => Object.keys(HIST_SECS).filter(k => part == k || part.startsWith(k + '-')).sort((a, b) => b.length - a.length)[0] || null;
 const hMg = (look, m) => look[m] || { init: String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase(), hue: null };
 const hCrest = (mg, size) => mg.hue == null
@@ -650,6 +652,12 @@ async function historyOf(url, season, part) {
   const look = Object.fromEntries(season.managers.map(x => [x.m, x])), mg = m => hMg(look, m);
   if (!part) return { kind: 'overview', B, mg };
   if (/^\d{4}$/.test(part)) { const S = B.seasons.find(s => s.y == +part); return S ? { kind: 'year', B, S, mg } : null; }
+  if (HIST_TABS[part]) {
+    // The leading records of each group, taken in turn, six in all.
+    const gs = HIST_TABS[part][1].map(n => B.groups.find(g => g.group == n)).filter(Boolean), recs = [];
+    for (let i = 0; recs.length < 6 && gs.some(g => g.records[i]); i++) for (const g of gs) if (g.records[i] && recs.length < 6) recs.push(g.records[i]);
+    return { kind: 'group', B, G: { group: HIST_TABS[part][0], records: recs, total: gs.reduce((t, g) => t + g.records.length, 0) }, mg };
+  }
   const sk = histSec(part); if (!sk) return null;
   const G = B.groups.find(g => g.group == HIST_SECS[sk]); if (!G) return null;
   if (part == sk) return { kind: 'group', B, G, mg };
@@ -721,7 +729,8 @@ function historyCard(X) {
         mon(a.unit, 13, C.muted, { marginTop: 3, maxWidth: 190, textAlign: 'right', justifyContent: 'flex-end', lineHeight: 1.25 }))),
     a.rows[1] ? h('div', { alignItems: 'center', gap: 7, marginTop: 'auto', paddingTop: 10, borderTop: `1px dashed ${C.line}`, fontFamily: F.mono, fontSize: 14, fontWeight: 600, color: C.muted },
       h('div', {}, 'Next'), hCrest(mg(a.rows[1].m), 20), h('div', { color: C.ink }, a.rows[1].who.length > 18 ? a.rows[1].who.slice(0, 17) + '…' : a.rows[1].who), h('div', {}, String(a.rows[1].value) + (a.rows[1].sub && a.rows[1].sub.length <= 8 ? ' · ' + a.rows[1].sub : ''))) : null);
-  return frame(`LEAGUE HISTORY · ${X.G.group.toUpperCase()}${X.G.records.length > 6 ? ` · 6 OF ${X.G.records.length}` : ''}`, null, null,
+  const total = X.G.total || X.G.records.length;
+  return frame(`LEAGUE HISTORY · ${X.G.group.toUpperCase()}${total > 6 ? ` · 6 OF ${total}` : ''}`, null, null,
     h('div', { flexWrap: 'wrap', gap: 12, marginTop: 22 }, ...recs.map(card)));
 }
 
@@ -849,7 +858,7 @@ async function historyRoute(url, request, name, part) {
   const dest = new URL(part ? '/#history-' + part : '/#history', url.origin).href;
   const isImg = url.searchParams.has('img'), person = !isImg && !BOTS.test(request.headers.get('user-agent') || '');
   const fallback = () => Response.redirect(new URL('/og.png', url.origin).href, 302);
-  if (part && !/^\d{4}$/.test(part) && !histSec(part)) return null;
+  if (part && !/^\d{4}$/.test(part) && !HIST_TABS[part] && !histSec(part)) return null;
   let X = null;
   try { X = await historyOf(url, await loadSeason(url.origin), part); } catch { /* sent on to the page */ }
   if (!X) return isImg ? fallback() : Response.redirect(dest, 302);

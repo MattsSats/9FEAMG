@@ -134,13 +134,19 @@ const SHOT_LIB = {
 const ORD = { QB: 0, RB: 1, WR: 2, TE: 3, WRT: 4, K: 5, DEF: 6 };
 const f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
 const sgn = n => n > 0 ? '+' + n.toFixed(2) : n < 0 ? '−' + Math.abs(n).toFixed(2) : '0.00';
-// History's All-time sections in links: #history-careers ... and #history-2024 for a year.
-const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office', years: 'Years' };
+// History's All-time subtabs (three since Matt, Dec 19, 2026): Overview (a year opens from its champions list), and two
+// tabs of records, each holding the record groups under headings. Links: #history, #history-managers,
+// #history-games-and-players, #history-2024 (a year); the older group links (#history-careers) open the tab on that group,
+// and a record's own link (#history-players-best-bench-discipline) opens it on that card.
+const HIST_TABS = { managers: ['Managers', ['Careers', 'Trophies', 'Streaks', 'Front office']], 'games-and-players': ['Games & players', ['Single season', 'Games', 'Players']] };
+const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office' };
+const histTabOf = group => Object.values(HIST_TABS).find(([, gs]) => gs.includes(group))?.[0] || null;
+const histGroupId = group => 'hi-' + group.toLowerCase().replace(/[^a-z]+/g, '-');
 const histHash = (S, hb, rec = true) => {
   const sec = S.histSec || 'Overview';
-  if (rec && S.histFocus && hb?.groups.some(g => g.group == sec && g.records.some(r => r.id == S.histFocus))) return '#history-' + S.histFocus;
-  if (sec == 'Years') { const y = S.histYear || hb?.seasons.find(s => s.done)?.y; return y ? '#history-' + y : '#history-years'; }
-  const slug = Object.keys(HIST_SECS).find(k => HIST_SECS[k] == sec);
+  if (rec && S.histFocus && hb?.groups.some(g => histTabOf(g.group) == sec && g.records.some(r => r.id == S.histFocus))) return '#history-' + S.histFocus;
+  if (sec == 'Years') { const y = S.histYear || hb?.seasons.find(s => s.done)?.y; return y ? '#history-' + y : '#history'; }
+  const slug = Object.keys(HIST_TABS).find(k => HIST_TABS[k][0] == sec);
   return slug ? '#history-' + slug : '#history';
 };
 const ord = n => n + (n % 10 == 1 && n != 11 ? 'st' : n % 10 == 2 && n != 12 ? 'nd' : n % 10 == 3 && n != 13 ? 'rd' : 'th');
@@ -506,10 +512,12 @@ class Component extends DCLogic {
     // #history-careers, #history-front-office, #history-2024 (a year): History's All-time sections.
     const hx = h.match(/^#history-([a-z0-9-]+)$/);
     if (hx) {
-      const y = /^\d{4}$/.test(hx[1]) ? +hx[1] : null, sk = y ? null : Object.keys(HIST_SECS).filter(k => hx[1] == k || hx[1].startsWith(k + '-')).sort((a, b) => b.length - a.length)[0];
-      // A shared record (#history-players-best-bench-discipline, Matt, Dec 19, 2026): its section, scrolled to the card, leaderboard open.
-      const rec = sk && hx[1] != sk ? hx[1] : null;
-      this.setState({ tab: 'Awards', histView: 'All-time', histSec: y ? 'Years' : HIST_SECS[sk] || 'Overview', histYear: y, sheet: null, histFocus: rec, histJump: rec, histOpen: rec ? [...new Set([...(this.state.histOpen || []), rec])] : this.state.histOpen });
+      const p = hx[1], y = /^\d{4}$/.test(p) ? +p : null, tk = HIST_TABS[p];
+      const sk = y || tk ? null : Object.keys(HIST_SECS).filter(k => p == k || p.startsWith(k + '-')).sort((a, b) => b.length - a.length)[0];
+      // A shared record (#history-players-best-bench-discipline, Matt, Dec 19, 2026): its tab, scrolled to the card, leaderboard open.
+      const rec = sk && p != sk ? p : null, sec = y ? 'Years' : tk ? tk[0] : sk ? histTabOf(HIST_SECS[sk]) : p == 'years' ? 'Years' : 'Overview';
+      this.setState({ tab: 'Awards', histView: 'All-time', histSec: sec, histYear: y, sheet: null, histFocus: rec,
+        histJump: rec ? 'hr-' + rec : sk ? histGroupId(HIST_SECS[sk]) : null, histOpen: rec ? [...new Set([...(this.state.histOpen || []), rec])] : this.state.histOpen });
       window.scrollTo(0, 0); return;
     }
     // #awards-players (and -trophy, -games, -lineups-and-moves, -season) opens the awards scrolled to that section.
@@ -642,9 +650,9 @@ class Component extends DCLogic {
   }
   // A shared record: once its card is on the page, scroll to it and light it up for a moment.
   syncHistJump() {
-    const id = this.state.histJump, el = id && document.getElementById('hr-' + id);
+    const id = this.state.histJump, el = id && document.getElementById(id);
     if (!el) return;
-    this.setState({ histJump: null, histFlash: true });
+    this.setState({ histJump: null, histFlash: id.startsWith('hr-') });
     el.scrollIntoView({ block: 'start' });
     clearTimeout(this.flashT); this.flashT = setTimeout(() => this.setState({ histFlash: false }), 2200);
   }
@@ -1513,9 +1521,9 @@ class Component extends DCLogic {
     const hCol = m => HUE[m] == null ? 'var(--muted)' : col(m), hIni = m => INIT[m] || String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
     const histModes = ['Awards', 'All-time'].map(l => { const on = (S.histView || 'Awards') == l; return { label: l, on: String(on), bg: on ? 'var(--surface2)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ histView: l }) }; });
     // All-time sections (Matt, Dec 19, 2026): Overview, Years (one season at a time), then the record groups.
-    const HSECS = ['Overview', 'Years', ...(HB ? HB.groups.map(g => g.group) : [])], hSec = HSECS.includes(S.histSec) ? S.histSec : 'Overview';
+    const HSECS = ['Overview', 'Years', ...Object.values(HIST_TABS).map(t => t[0])], hSec = HSECS.includes(S.histSec) ? S.histSec : 'Overview';
     const hChip = (on, pick, label) => ({ label, on: String(on), cls: on ? "hi-chip on" : "hi-chip", pick });
-    const histSecs = HSECS.map(l => hChip(l == hSec, () => { this.setState({ histSec: l, histFocus: null }); window.scrollTo(0, 0); }, l));
+    const histSecs = HSECS.filter(l => l != 'Years').map(l => hChip(l == hSec || (l == 'Overview' && hSec == 'Years'), () => { this.setState({ histSec: l, histFocus: null }); window.scrollTo(0, 0); }, l));
     const histChamps = !HB ? [] : HB.champions.map(c => c.done
       ? { y: c.y, name: c.champ, init: hIni(c.champ), color: hCol(c.champ), line: `${c.score} over ${c.runner}`, open: () => this.setState({ histSec: 'Years', histYear: c.y }) }
       : { y: c.y, name: 'Under way', init: c.top ? hIni(c.top) : '', color: c.top ? hCol(c.top) : 'var(--line)', line: c.top ? `${c.top} is the 1 seed` : 'Regular season', open: () => this.setState({ histSec: 'Years', histYear: c.y }) });
@@ -1523,7 +1531,8 @@ class Component extends DCLogic {
       sub: `${r.span} · ${r.pct.toFixed(3).replace(/^0/, '')}` }));
     // A record card shows the leader, then the next four; "Full leaderboard" opens the top 15.
     const recKey = (g, a) => a.id;
-    const histGroups = !HB ? [] : HB.groups.filter(g => g.group == hSec).map(g => ({ group: g.group, id: 'hi-' + g.group.toLowerCase().replace(/[^a-z]+/g, '-'), records: g.records.map(a => {
+    const tabGroups = Object.values(HIST_TABS).find(t => t[0] == hSec)?.[1] || [];
+    const histGroups = !HB ? [] : tabGroups.map(n => HB.groups.find(g => g.group == n)).filter(Boolean).map(g => ({ group: g.group, id: histGroupId(g.group), records: g.records.map(a => {
       const open = (S.histOpen || []).includes(recKey(g.group, a));
       const t = a.title + ' · League history';
       return { id: 'hr-' + a.id, cls: S.histFocus == a.id && S.histFlash ? 'aw-card hi-focus' : 'aw-card', title: a.title, unit: a.unit,
@@ -1942,7 +1951,7 @@ class Component extends DCLogic {
       // Season awards: the link (/s/awards, its own preview card) or an image of the page.
       menuTrophy: this.shareMenu('Season awards · Trophy case', e => this.shareLink(location.origin + '/s/awards-trophy', '9FEAMG · Season awards · Trophy case', e), e => this.share('aw-trophy', e)),
       // History (Matt, Dec 19, 2026): the link and the image are the section or year on screen, from /s/history-….
-      menuHist: (() => { const n = histHash(S, this.hb, false).slice(1).replace(/^history-years$/, 'history'), t = n == 'history' ? 'League history' : /\d{4}$/.test(n) ? n.slice(-4) + ' season' : 'League history · ' + (S.histSec || '');
+      menuHist: (() => { const n = histHash(S, this.hb, false).slice(1).replace(/^history-years$/, 'history'), t = n == 'history' ? 'League history' : /\d{4}$/.test(n) ? n.slice(-4) + ' season' : 'League history · ' + hSec;
         return this.shareMenu(t, e => this.shareLink(location.origin + '/s/' + n, '9FEAMG · ' + t, e), e => this.histImg(n, e)); })(),
       menuAwards: this.shareMenu('Season awards', e => this.shareLink(location.origin + '/s/awards', '9FEAMG · Season awards', e), e => this.share('awards', e)),
       hasAwards: awardGroups.length > 0, shotAwards: `Season awards · through week ${NF}`,
