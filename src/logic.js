@@ -493,11 +493,11 @@ class Component extends DCLogic {
     // Season's views have their own links (Matt, Nov 17, 2026): #season, #season-playoffs, #season-stats.
     const sv = h.match(/^#season(?:-(playoffs|stats))?$/);
     if (sv) { this.setState({ tab: 'Season', sheet: null, seasonView: sv[1] ? sv[1][0].toUpperCase() + sv[1].slice(1) : 'Standings' }); window.scrollTo(0, 0); return; }
-    if (h == '#awards') { this.setState({ tab: 'Awards', sheet: null }); window.scrollTo(0, 0); return; }
+    if (h == '#awards' || h == '#history') { this.setState({ tab: 'Awards', histView: h == '#history' ? 'All-time' : 'Awards', sheet: null }); window.scrollTo(0, 0); return; }
     // #awards-players (and -trophy, -games, -lineups-and-moves, -season) opens the awards scrolled to that section.
     // The box scores load after the tab opens, so wait for the section to exist.
     const aw = h.match(/^#awards-([a-z-]+)$/);
-    if (aw) { this.setState({ tab: 'Awards', sheet: null }); let n = 0; const go = () => { const el = document.getElementById('aw-' + aw[1]);
+    if (aw) { this.setState({ tab: 'Awards', histView: 'Awards', sheet: null }); let n = 0; const go = () => { const el = document.getElementById('aw-' + aw[1]);
       if (el) { el.scrollIntoView({ block: 'start' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } else if (++n < 40) setTimeout(go, 150); }; setTimeout(go, 200); return; }
     // Season sections: #power, #pfpa, #luck, #xw, #bench, #src open the Season tab scrolled to that section.
     if (['#power', '#odds', '#bracket', '#pfpa', '#luck', '#xw', '#bench', '#src'].includes(h)) { this.setState({ tab: 'Season', sheet: null, seasonView: SEASON_VIEW[h.slice(1)] }); setTimeout(() => document.getElementById(h.slice(1))?.scrollIntoView({ block: 'start' }), 350); return; }
@@ -635,7 +635,7 @@ class Component extends DCLogic {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     this.toast('Image saved.');
   }
-  componentDidUpdate() { this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); this.syncTeamStrip(); }
+  componentDidUpdate() { this.loadHist(); this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); this.syncTeamStrip(); }
   // Teams tab: the crest strip scrolls sideways on phones; bring the shown team's crest into view
   // when the strip appears or the team changes (Dec 13, 2026). Only the strip moves, never the page.
   syncTeamStrip() {
@@ -667,6 +667,13 @@ class Component extends DCLogic {
     const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrLive')) || 64;
     for (const el of document.querySelectorAll('.stick')) el.style.top = Math.round(Math.min(hdr + 12, innerHeight - el.offsetHeight - 16)) + 'px';
   }
+  // League history (data/history.json, the finished seasons from Yahoo) loads the first time History's All-time view opens.
+  loadHist() {
+    if (this.state.tab != 'Awards' || this.state.histView != 'All-time' || this.histAsked) return;
+    this.histAsked = true;
+    fetch('/data/history.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(h => this.setState({ hist: h || { seasons: [] } }));
+  }
   // The address bar follows the tabs, so it's always a link to what's on screen:
   // / for this week's Gameday, #w3 for another week, #season, #team-mr-g, #wire, #draft.
   // A deep link that's already more specific (#w4-the-truce, #power) stays put.
@@ -675,12 +682,12 @@ class Component extends DCLogic {
     const gv = S.gdView || 'Matchups';
     const want = S.tab == 'Gameday' ? (gv == 'Parlays' ? (S.week == HOME_WK ? '#parlays' : '#w' + S.week + '-parlays') : S.week == HOME_WK ? '' : '#w' + S.week)
       : S.tab == 'Season' ? ((S.seasonView || 'Standings') == 'Standings' ? '#season' : '#season-' + S.seasonView.toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
-      : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? '#awards' : null;
+      : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? (S.histView == 'All-time' ? '#history' : '#awards') : null;
     if (want == null || h == want) return;
     // A deep link stays while its view is showing: a matchup sheet or the Booth in Matchups, a ticket or the ledger in Parlays.
     const deep = h.startsWith('#w' + S.week + '-') && h != '#w' + S.week + '-parlays', sheetLink = /^#w\d+-[\w-]+?-vs-[\w-]+$/.test(h);
     if (S.tab == 'Gameday' && (gv == 'Matchups' ? h == '#w' + S.week || (deep && sheetLink) || (h == '#booth' && S.week == BOOTH_WK) : (deep && !sheetLink) || h == '#ledger')) return;
-    if (S.tab == 'Awards' && /^#awards-[a-z-]+$/.test(h)) return;
+    if (S.tab == 'Awards' && S.histView != 'All-time' && /^#awards-[a-z-]+$/.test(h)) return;
     if (S.tab == 'Teams' && /^-(awards|weeks|h2h)$/.test(h.slice(('#team-' + teamSlug(S.team)).length)) && h.startsWith('#team-' + teamSlug(S.team) + '-')) return;
     if (S.tab == 'Season' && ['#power', '#odds', '#bracket', '#pfpa', '#luck', '#xw', '#bench', '#src'].includes(h) && SEASON_VIEW[h.slice(1)] == (S.seasonView || 'Standings')) return;
     if (!want && !h) return;
@@ -915,7 +922,7 @@ class Component extends DCLogic {
     const wk = S.week, boothOn = this.props.trashTalk ?? true;
     // Draft lives in the header (it's rarely used), so the tab bar has four tabs.
     const tabsL = ['Gameday', 'Season', 'Teams', 'Wire', 'Awards'];
-    const tabs = tabsL.map(t => ({ label: t, aria: t, fg: S.tab == t ? 'var(--ink)' : 'var(--muted)', cls: S.tab == t ? 'tab on' : 'tab', cur: S.tab == t ? 'page' : 'false', ['is' + t]: true, pick: t == 'Gameday' ? e => this.goHome(e) : () => { this.setState({ tab: t }); window.scrollTo(0, 0); } }));
+    const tabs = tabsL.map(t => ({ label: t == 'Awards' ? 'History' : t, aria: t == 'Awards' ? 'History' : t, fg: S.tab == t ? 'var(--ink)' : 'var(--muted)', cls: S.tab == t ? 'tab on' : 'tab', cur: S.tab == t ? 'page' : 'false', ['is' + t]: true, pick: t == 'Gameday' ? e => this.goHome(e) : () => { this.setState({ tab: t }); window.scrollTo(0, 0); } }));
 
     // Gameday
     // Final weeks (the playoffs' too), the live week, and the next one.
@@ -1465,6 +1472,18 @@ class Component extends DCLogic {
       nextText: a.next ? a.next.value + (a.next.w ? ' · Week ' + a.next.w : '') : '' });
     const awardGroups = !seasonAw ? [] : [...new Set(seasonAw.awards.map(a => a.group))].map(group => ({ group, shot: awSlug(group), menu: awMenu(group, awSlug(group)),
       awards: seasonAw.awards.filter(a => a.group == group).map(awCard) }));
+    // League history (Matt, Dec 19, 2026): History's All-time view, from data/history.json and this season.
+    const histOn = S.tab == 'Awards' && S.histView == 'All-time', HB = histOn && S.hist ? historyBook(S.hist, D, S.box) : null;
+    // Former managers (Joseph, Vince, Sam) get a grey crest with their first two letters.
+    const hCol = m => HUE[m] == null ? 'var(--muted)' : col(m), hIni = m => INIT[m] || String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+    const histModes = ['Awards', 'All-time'].map(l => { const on = (S.histView || 'Awards') == l; return { label: l, on: String(on), bg: on ? 'var(--surface2)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ histView: l }) }; });
+    const histChamps = !HB ? [] : HB.champions.map(c => c.done
+      ? { y: c.y, name: c.champ, init: hIni(c.champ), color: hCol(c.champ), line: `${c.score} over ${c.runner}` }
+      : { y: c.y, name: 'Under way', init: c.top ? hIni(c.top) : '', color: c.top ? hCol(c.top) : 'var(--line)', line: c.top ? `${c.top} is the 1 seed` : 'Regular season' });
+    const histStand = !HB ? [] : HB.standings.map((r, i) => ({ rank: i + 1, m: r.m, init: hIni(r.m), color: hCol(r.m), rec: r.record, pct: r.pct.toFixed(3).replace(/^0/, ''), titles: r.titles || '–', po: r.poRecord,
+      sub: `${r.span} · ${r.pct.toFixed(3).replace(/^0/, '')}` }));
+    const histGroups = !HB ? [] : HB.groups.map(g => ({ group: g.group, id: 'hi-' + g.group.toLowerCase().replace(/[^a-z]+/g, '-'), records: g.records.map(a => ({ ...a, init: hIni(a.m), color: hCol(a.m),
+      hasNext: !!a.next, nextM: a.next?.m || '', nextInit: a.next ? hIni(a.next.m) : '', nextColor: a.next ? hCol(a.next.m) : 'transparent', nextText: a.next?.text || '' })) }));
     // The page's share image (Matt, Nov 16, 2026): like the link preview, the trophy case and the six headline awards.
     const awardHeadlineCards = !seasonAw ? [] : awardHeadline(seasonAw.awards).map(awCard);
     // Trophy case: every team's awards in one place, most good ones first, then most awards, then standings.
@@ -1786,7 +1805,10 @@ class Component extends DCLogic {
       themeLabel, toggleTheme,
       draftIconCls: S.tab == 'Draft' ? 'hi play inv' : 'hi', goHome: e => this.goHome(e), openDraft: () => { this.setState({ tab: 'Draft' }); window.scrollTo(0, 0); },
       draftBtnBg: S.tab == 'Draft' ? 'var(--accent)' : 'var(--surface)', draftBtnFg: S.tab == 'Draft' ? 'var(--onAccent)' : 'var(--ink)', draftBtnBorder: S.tab == 'Draft' ? 'var(--accent)' : 'var(--line)',
-      tabs, tabGameday: S.tab == 'Gameday', tabSeason: S.tab == 'Season', tabTeams: S.tab == 'Teams', tabDraft: S.tab == 'Draft', tabWire: S.tab == 'Wire', tabAwards: S.tab == 'Awards', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
+      tabs, tabGameday: S.tab == 'Gameday', tabSeason: S.tab == 'Season', tabTeams: S.tab == 'Teams', tabDraft: S.tab == 'Draft', tabWire: S.tab == 'Wire', tabAwards: S.tab == 'Awards', histAwards: (S.histView || 'Awards') == 'Awards', histAll: S.histView == 'All-time', histModes,
+      histLoading: histOn && !S.hist, histReady: !!HB, histChamps, histStand, histGroups,
+      histSub: HB ? `${HB.from}–${HB.to} · ${HB.champions.length} seasons · records are regular season unless they say otherwise` : 'Every season since 2020, from Yahoo',
+      histSource: HB ? `From Yahoo Fantasy: ${HB.from}–${HB.to - 1} as Yahoo has them, ${HB.to} from this site. Playoff records count the championship bracket; single-game records count every game. Rate records need 20 games.` : '', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
       // Gameday header, jump links, your-team prompt, scores time, request toggle, share sheet.
       gamedaySub: hasRecap ? (isFinal ? 'Week recap · scores + Booth' : LIVE_STARTED ? 'Live week · scores + Booth' : 'Week preview · projections + Booth') : '9 Fantasy Experts & Mr. Glenn',
       gamedayShare: hasRecap ? this.shareMenu(`Week ${wk}`, e => this.shareLink(location.origin + '/s/w' + wk, '9FEAMG · Week ' + wk, e), e => this.share('recap', e)) : null, hasGamedayShare: !!hasRecap,
@@ -1841,9 +1863,10 @@ class Component extends DCLogic {
       // Desktop view strip under the top bar (Matt, Nov 17, 2026): the current tab's views, one style everywhere.
       subViews: (S.tab == 'Gameday' ? ['Matchups', 'Parlays'].map(v => [v, v == (S.gdView || 'Matchups'), () => this.setState({ gdView: v })])
         : S.tab == 'Season' ? ['Standings', 'Playoffs', 'Stats'].map(v => [v, v == (S.seasonView || 'Standings'), () => this.setState({ seasonView: v })])
-        : S.tab == 'Wire' ? ['This week', 'Season'].map(v => [v, v == (S.wire || 'This week'), () => this.setState({ wire: v })]) : [])
+        : S.tab == 'Wire' ? ['This week', 'Season'].map(v => [v, v == (S.wire || 'This week'), () => this.setState({ wire: v })])
+        : S.tab == 'Awards' ? ['Awards', 'All-time'].map(v => [v, v == (S.histView || 'Awards'), () => this.setState({ histView: v })]) : [])
         .map(([label, on, set]) => ({ label, cls: on ? 'sub-i on' : 'sub-i', cur: on ? 'page' : 'false', pick: () => { set(); if (window.scrollY > 0) window.scrollTo(0, 0); } })),
-      hasSubViews: ['Gameday', 'Season', 'Wire'].includes(S.tab),
+      hasSubViews: ['Gameday', 'Season', 'Wire', 'Awards'].includes(S.tab),
       canBack: (S.navI || 0) > 0, backCls: (S.navI || 0) > 0 ? 'hdr has-back' : 'hdr', goBack: () => history.back(),
       seasonJumps: [['Standings', 'standings'], ['Playoffs', 'odds'], ['Power', 'power'], ['Luck', 'luck'], ['Bench', 'bench'], ['Point sources', 'src'], ['Weekly scores', 'weekly']].map(([label, id]) => ({ label, go: () => this.jump(id) })),
       // Season awards: the link (/s/awards, its own preview card) or an image of the page.
