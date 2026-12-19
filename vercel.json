@@ -32,6 +32,9 @@
     },
     "api/live.js": {
       "maxDuration": 30
+    },
+    "api/yahoo/history.js": {
+      "maxDuration": 300
     }
   }
 }
