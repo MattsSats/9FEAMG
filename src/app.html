@@ -729,6 +729,10 @@ button{font-family:inherit;color:inherit}
 .hi-chips .share-btn{flex:none}
 .hi-chip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .hi-chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* Each record's Share (Matt, Dec 19, 2026): small, inside the title row, so the card is no taller. */
+.hi-share{min-height:24px;padding:0 9px;font-size:10px;margin:-6px 0;flex:none}
+.aw-card{scroll-margin-top:calc(var(--hdrH,0px) + 64px)}
+.hi-focus{box-shadow:0 0 0 2px var(--accent);transition:box-shadow .3s}
 .hi-yrs{position:static;padding-top:10px;gap:6px;overflow-x:auto;scrollbar-width:none}
 .hi-yrs::-webkit-scrollbar{display:none}
 .hi-btn{width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer;grid-template-columns:40px 30px minmax(0,1fr) 12px}
@@ -2502,8 +2506,8 @@ button{font-family:inherit;color:inherit}
   <div class="aw-sec" id="{{ g.id }}" style="padding:18px 20px 0">
     <div class="aw-grid" style="margin-top:0">
       <sc-for list="{{ g.records }}" as="a" hint-placeholder-count="6">
-        <div class="aw-card">
-          <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">{{ a.title }}</div>
+        <div class="{{ a.cls }}" id="{{ a.id }}">
+          <div style="display:flex;align-items:center;gap:8px"><div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:1;min-width:0">{{ a.title }}</div><button class="share-btn hi-share no-shot" sc-camel-on-click="{{ a.menu }}" aria-label="Share {{ a.title }}">Share</button></div>
           <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
             <div class="crest" style="width:34px;height:34px;background:{{ a.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:13px;flex:none"><span class="ini" data-i="{{ a.init }}">{{ a.init }}</span></div>
             <div style="font-weight:700;font-size:17px;min-width:0;flex:1">{{ a.who }}</div>

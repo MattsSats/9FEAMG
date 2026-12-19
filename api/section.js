@@ -632,6 +632,8 @@ function teamSecCard(T) {
 // ---- League history previews: /s/history, /s/history-careers (a record section), /s/history-2024 (a year) ----
 // (Matt, Dec 19, 2026.) The same historyBook the History tab shows, from data/history.json and this season.
 const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office' };
+// The section a link names: 'players' or 'players-best-bench-discipline' (the longest match, since some have dashes).
+const histSec = part => Object.keys(HIST_SECS).filter(k => part == k || part.startsWith(k + '-')).sort((a, b) => b.length - a.length)[0] || null;
 const hMg = (look, m) => look[m] || { init: String(m).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase(), hue: null };
 const hCrest = (mg, size) => mg.hue == null
   ? h('div', { position: 'relative', width: size, height: size, alignItems: 'center', justifyContent: 'center' },
@@ -648,8 +650,11 @@ async function historyOf(url, season, part) {
   const look = Object.fromEntries(season.managers.map(x => [x.m, x])), mg = m => hMg(look, m);
   if (!part) return { kind: 'overview', B, mg };
   if (/^\d{4}$/.test(part)) { const S = B.seasons.find(s => s.y == +part); return S ? { kind: 'year', B, S, mg } : null; }
-  const G = B.groups.find(g => g.group == HIST_SECS[part]);
-  return G ? { kind: 'group', B, G, mg } : null;
+  const sk = histSec(part); if (!sk) return null;
+  const G = B.groups.find(g => g.group == HIST_SECS[sk]); if (!G) return null;
+  if (part == sk) return { kind: 'group', B, G, mg };
+  const R = G.records.find(r => r.id == part);
+  return R ? { kind: 'record', B, G, R, mg } : { kind: 'group', B, G, mg };
 }
 
 function historyCard(X) {
@@ -688,6 +693,23 @@ function historyCard(X) {
       mon(t.record, 17, C.ink, { width: 74, justifyContent: 'flex-end' }), mon(f2(t.pf), 16, C.muted, { width: 92, justifyContent: 'flex-end' }))), { flex: 1 });
     return frame(`LEAGUE HISTORY · ${S.y} SEASON`, null, null, h('div', { gap: 20, marginTop: 18 }, left, right));
   }
+  if (X.kind == 'record') {
+    const R = X.R, rows = R.rows.slice(0, 10), big = String(R.value);
+    const left = box([
+      mon(R.title.toUpperCase(), 16, C.muted, { marginTop: 18, letterSpacing: 2 }),
+      h('div', { alignItems: 'center', gap: 12, marginTop: 16 }, hCrest(mg(R.m), 50),
+        h('div', { flexDirection: 'column', flex: 1, minWidth: 0 }, txt(R.who, R.who.length > 18 ? 26 : 34, C.ink, 700, { lineHeight: 1.1 }),
+          R.rows[0]?.sub ? mon(R.rows[0].sub, 15, C.muted, { marginTop: 4, lineHeight: 1.3 }) : null)),
+      h('div', { fontFamily: F.display, fontSize: big.length > 8 ? 76 : 96, fontWeight: 900, lineHeight: 1, color: C.ink, marginTop: 18 }, big),
+      mon(R.unit, 15, C.muted, { marginTop: 6, lineHeight: 1.3 }),
+      txt(R.line, R.line.length > 150 ? 18 : 21, C.ink, 500, { marginTop: 16, paddingTop: 14, paddingBottom: 18, borderTop: `1px solid ${C.line}`, lineHeight: 1.35 })], { width: 470 });
+    const right = box(rows.map((r, i) => h('div', { alignItems: 'center', height: 47, borderTop: i ? `1px solid ${C.line}` : 'none', gap: 10 },
+      mon(String(r.rank).padStart(2, '0'), 15, C.muted, { width: 24 }), hCrest(mg(r.m), 26),
+      h('div', { flexDirection: 'column', flex: 1, minWidth: 0 }, txt(r.who.length > 24 ? r.who.slice(0, 23) + '…' : r.who, 19, C.ink, 600),
+        r.sub ? mon(r.sub.length > 34 ? r.sub.slice(0, 33) + '…' : r.sub, 12, C.muted, { marginTop: 1 }) : null),
+      mon(String(r.value), 18, C.ink, { justifyContent: 'flex-end' }))), { flex: 1 });
+    return frame(`LEAGUE HISTORY · ${X.G.group.toUpperCase()} · ${B.from}–${B.to}`, null, null, h('div', { gap: 20, marginTop: 18 }, left, right));
+  }
   const recs = X.G.records.slice(0, 6);
   const card = a => h('div', { width: 348, height: 214, flexDirection: 'column', background: W, border: `1px solid ${C.line}`, borderRadius: 16, padding: '14px 16px' },
     mon(a.title.toUpperCase(), 14, C.muted, { letterSpacing: 2 }),
@@ -709,6 +731,10 @@ function historyMeta(X) {
     title: `League history · ${B.from}–${B.to} · 9FEAMG`,
     desc: 'Champions: ' + B.champions.filter(c => c.done).map(c => `${c.y} ${c.champ}`).join(', ') + '. ' + B.standings.slice(0, 3).map(r => `${r.m} ${r.record}${r.titles ? ', ' + r.titles + (r.titles == 1 ? ' title' : ' titles') : ''}`).join(' · ') + '.',
     ver: [B.champions.map(c => [c.y, c.champ, c.top]), B.standings.slice(0, 8).map(r => [r.m, r.record, r.titles])] };
+  if (X.kind == 'record') { const R = X.R; return {
+    title: `${R.title} · League history · 9FEAMG`,
+    desc: R.line + (R.rows[1] ? ` Next: ${R.rows[1].who} ${R.rows[1].value}.` : ''),
+    ver: [R.id, R.line, R.rows.slice(0, 10).map(r => [r.who, r.value, r.sub])] }; }
   if (X.kind == 'year') { const S = X.S; return {
     title: `${S.y} season · ${S.done ? 'Champion: ' + S.champ : 'under way'} · 9FEAMG`,
     desc: (S.done ? `${S.champ} beat ${S.runner} ${S.score} in the final. ` : '') + S.teams.slice(0, 4).map(t => `${S.done ? t.place : t.rank}. ${t.m} ${t.record}`).join(' · ') + '.',
@@ -823,7 +849,7 @@ async function historyRoute(url, request, name, part) {
   const dest = new URL(part ? '/#history-' + part : '/#history', url.origin).href;
   const isImg = url.searchParams.has('img'), person = !isImg && !BOTS.test(request.headers.get('user-agent') || '');
   const fallback = () => Response.redirect(new URL('/og.png', url.origin).href, 302);
-  if (part && !/^\d{4}$/.test(part) && !HIST_SECS[part]) return null;
+  if (part && !/^\d{4}$/.test(part) && !histSec(part)) return null;
   let X = null;
   try { X = await historyOf(url, await loadSeason(url.origin), part); } catch { /* sent on to the page */ }
   if (!X) return isImg ? fallback() : Response.redirect(dest, 302);

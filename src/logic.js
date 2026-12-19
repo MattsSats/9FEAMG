@@ -136,8 +136,9 @@ const f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
 const sgn = n => n > 0 ? '+' + n.toFixed(2) : n < 0 ? '−' + Math.abs(n).toFixed(2) : '0.00';
 // History's All-time sections in links: #history-careers ... and #history-2024 for a year.
 const HIST_SECS = { careers: 'Careers', trophies: 'Trophies', 'single-season': 'Single season', games: 'Games', players: 'Players', streaks: 'Streaks', 'front-office': 'Front office', years: 'Years' };
-const histHash = (S, hb) => {
+const histHash = (S, hb, rec = true) => {
   const sec = S.histSec || 'Overview';
+  if (rec && S.histFocus && hb?.groups.some(g => g.group == sec && g.records.some(r => r.id == S.histFocus))) return '#history-' + S.histFocus;
   if (sec == 'Years') { const y = S.histYear || hb?.seasons.find(s => s.done)?.y; return y ? '#history-' + y : '#history-years'; }
   const slug = Object.keys(HIST_SECS).find(k => HIST_SECS[k] == sec);
   return slug ? '#history-' + slug : '#history';
@@ -504,7 +505,13 @@ class Component extends DCLogic {
     if (h == '#awards' || h == '#history') { this.setState({ tab: 'Awards', histView: h == '#history' ? 'All-time' : 'Awards', histSec: 'Overview', sheet: null }); window.scrollTo(0, 0); return; }
     // #history-careers, #history-front-office, #history-2024 (a year): History's All-time sections.
     const hx = h.match(/^#history-([a-z0-9-]+)$/);
-    if (hx) { const y = /^\d{4}$/.test(hx[1]) ? +hx[1] : null; this.setState({ tab: 'Awards', histView: 'All-time', histSec: y ? 'Years' : HIST_SECS[hx[1]] || 'Overview', histYear: y, sheet: null }); window.scrollTo(0, 0); return; }
+    if (hx) {
+      const y = /^\d{4}$/.test(hx[1]) ? +hx[1] : null, sk = y ? null : Object.keys(HIST_SECS).filter(k => hx[1] == k || hx[1].startsWith(k + '-')).sort((a, b) => b.length - a.length)[0];
+      // A shared record (#history-players-best-bench-discipline, Matt, Dec 19, 2026): its section, scrolled to the card, leaderboard open.
+      const rec = sk && hx[1] != sk ? hx[1] : null;
+      this.setState({ tab: 'Awards', histView: 'All-time', histSec: y ? 'Years' : HIST_SECS[sk] || 'Overview', histYear: y, sheet: null, histFocus: rec, histJump: rec, histOpen: rec ? [...new Set([...(this.state.histOpen || []), rec])] : this.state.histOpen });
+      window.scrollTo(0, 0); return;
+    }
     // #awards-players (and -trophy, -games, -lineups-and-moves, -season) opens the awards scrolled to that section.
     // The box scores load after the tab opens, so wait for the section to exist.
     const aw = h.match(/^#awards-([a-z-]+)$/);
@@ -628,6 +635,19 @@ class Component extends DCLogic {
     }
     await this.deliver(file);
   }
+  async histImg(n, e) {
+    e?.stopPropagation?.();
+    try { const r = await fetch('/api/section?name=' + n + '&img=1'); if (!r.ok || !/png/.test(r.headers.get('content-type') || '')) throw 0; await this.deliver(new File([await r.blob()], `9feamg-${n}.png`, { type: 'image/png' })); }
+    catch { this.toast("Couldn't make the image. Try Send link."); }
+  }
+  // A shared record: once its card is on the page, scroll to it and light it up for a moment.
+  syncHistJump() {
+    const id = this.state.histJump, el = id && document.getElementById('hr-' + id);
+    if (!el) return;
+    this.setState({ histJump: null, histFlash: true });
+    el.scrollIntoView({ block: 'start' });
+    clearTimeout(this.flashT); this.flashT = setTimeout(() => this.setState({ histFlash: false }), 2200);
+  }
   async deliver(file) {
     try {
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
@@ -646,7 +666,7 @@ class Component extends DCLogic {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     this.toast('Image saved.');
   }
-  componentDidUpdate() { this.loadHist(); this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); this.syncTeamStrip(); }
+  componentDidUpdate() { this.syncHistJump(); this.loadHist(); this.applyTheme(); this.syncRiskSlider(); this.syncUrl(); this.syncSticky(); this.syncChips(); this.syncTeamStrip(); }
   // Teams tab: the crest strip scrolls sideways on phones; bring the shown team's crest into view
   // when the strip appears or the team changes (Dec 13, 2026). Only the strip moves, never the page.
   syncTeamStrip() {
@@ -1494,17 +1514,19 @@ class Component extends DCLogic {
     // All-time sections (Matt, Dec 19, 2026): Overview, Years (one season at a time), then the record groups.
     const HSECS = ['Overview', 'Years', ...(HB ? HB.groups.map(g => g.group) : [])], hSec = HSECS.includes(S.histSec) ? S.histSec : 'Overview';
     const hChip = (on, pick, label) => ({ label, on: String(on), cls: on ? "hi-chip on" : "hi-chip", pick });
-    const histSecs = HSECS.map(l => hChip(l == hSec, () => { this.setState({ histSec: l }); window.scrollTo(0, 0); }, l));
+    const histSecs = HSECS.map(l => hChip(l == hSec, () => { this.setState({ histSec: l, histFocus: null }); window.scrollTo(0, 0); }, l));
     const histChamps = !HB ? [] : HB.champions.map(c => c.done
       ? { y: c.y, name: c.champ, init: hIni(c.champ), color: hCol(c.champ), line: `${c.score} over ${c.runner}`, open: () => this.setState({ histSec: 'Years', histYear: c.y }) }
       : { y: c.y, name: 'Under way', init: c.top ? hIni(c.top) : '', color: c.top ? hCol(c.top) : 'var(--line)', line: c.top ? `${c.top} is the 1 seed` : 'Regular season', open: () => this.setState({ histSec: 'Years', histYear: c.y }) });
     const histStand = !HB ? [] : HB.standings.map((r, i) => ({ rank: i + 1, m: r.m, init: hIni(r.m), color: hCol(r.m), rec: r.record, titles: r.titles || '–', po: r.poRecord,
       sub: `${r.span} · ${r.pct.toFixed(3).replace(/^0/, '')}` }));
     // A record card shows the leader, then the next four; "Full leaderboard" opens the top 15.
-    const recKey = (g, a) => g + '|' + a.title;
+    const recKey = (g, a) => a.id;
     const histGroups = !HB ? [] : HB.groups.filter(g => g.group == hSec).map(g => ({ group: g.group, id: 'hi-' + g.group.toLowerCase().replace(/[^a-z]+/g, '-'), records: g.records.map(a => {
       const open = (S.histOpen || []).includes(recKey(g.group, a));
-      return { title: a.title, unit: a.unit, who: a.who, value: a.value, line: a.line, init: hIni(a.m), color: hCol(a.m),
+      const t = a.title + ' · League history';
+      return { id: 'hr-' + a.id, cls: S.histFocus == a.id && S.histFlash ? 'aw-card hi-focus' : 'aw-card', title: a.title, unit: a.unit,
+        menu: this.shareMenu(a.title, e => this.shareLink(location.origin + '/s/history-' + a.id, '9FEAMG · ' + t, e), e => this.histImg('history-' + a.id, e)), who: a.who, value: a.value, line: a.line, init: hIni(a.m), color: hCol(a.m),
         list: a.rows.slice(1, open ? 15 : 5).map(r => ({ ...r, init: hIni(r.m), color: hCol(r.m), rank: String(r.rank).padStart(2, '0') })),
         more: a.rows.length > 5, moreLabel: open ? 'Show fewer' : `Full leaderboard (${a.rows.length})`,
         toggle: () => this.setState({ histOpen: open ? (S.histOpen || []).filter(k => k != recKey(g.group, a)) : [...(S.histOpen || []), recKey(g.group, a)] }) };
@@ -1917,12 +1939,8 @@ class Component extends DCLogic {
       // Season awards: the link (/s/awards, its own preview card) or an image of the page.
       menuTrophy: this.shareMenu('Season awards · Trophy case', e => this.shareLink(location.origin + '/s/awards-trophy', '9FEAMG · Season awards · Trophy case', e), e => this.share('aw-trophy', e)),
       // History (Matt, Dec 19, 2026): the link and the image are the section or year on screen, from /s/history-….
-      menuHist: (() => { const n = histHash(S, this.hb).slice(1).replace(/^history-years$/, 'history'), t = n == 'history' ? 'League history' : /\d{4}$/.test(n) ? n.slice(-4) + ' season' : 'League history · ' + (S.histSec || '');
-        return this.shareMenu(t, e => this.shareLink(location.origin + '/s/' + n, '9FEAMG · ' + t, e), async e => {
-          e?.stopPropagation?.();
-          try { const r = await fetch('/api/section?name=' + n + '&img=1'); if (!r.ok || !/png/.test(r.headers.get('content-type') || '')) throw 0; await this.deliver(new File([await r.blob()], `9feamg-${n}.png`, { type: 'image/png' })); }
-          catch { this.toast("Couldn't make the image. Try Send link."); }
-        }); })(),
+      menuHist: (() => { const n = histHash(S, this.hb, false).slice(1).replace(/^history-years$/, 'history'), t = n == 'history' ? 'League history' : /\d{4}$/.test(n) ? n.slice(-4) + ' season' : 'League history · ' + (S.histSec || '');
+        return this.shareMenu(t, e => this.shareLink(location.origin + '/s/' + n, '9FEAMG · ' + t, e), e => this.histImg(n, e)); })(),
       menuAwards: this.shareMenu('Season awards', e => this.shareLink(location.origin + '/s/awards', '9FEAMG · Season awards', e), e => this.share('awards', e)),
       hasAwards: awardGroups.length > 0, shotAwards: `Season awards · through week ${NF}`,
       menuStandings: this.shareMenu('Standings', e => this.shareLink(location.origin + '/s/standings', '9FEAMG · Standings', e), e => this.share('standings', e)),

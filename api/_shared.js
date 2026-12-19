@@ -1100,6 +1100,7 @@ export function historyBook(hist, season, box) {
   // put(group, title, unit, items {m, v, ...}, {asc, fmt, line, sub, who}): the page shows the leader with its line
   // and the leaderboard; ties share a rank and the line says how many share first.
   const groups = [];
+  const hSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const put = (group, title, unit, items, { asc = false, fmt = f2, line, sub = () => '', who = x => x.m, show } = {}) => {
     const a = items.filter(x => x.v != null && isFinite(x.v)).sort((x, y) => asc ? x.v - y.v : y.v - x.v);
     if (!a.length) return;
@@ -1107,7 +1108,7 @@ export function historyBook(hist, season, box) {
     const val = show || (x => fmt(x.v));
     const rows = a.slice(0, 15).map(x => ({ m: x.m, who: who(x), rank: 1 + a.filter(y => !same(y.v, x.v) && (asc ? y.v < x.v : y.v > x.v)).length, value: val(x), sub: sub(x), active: !!x.active }));
     let g = groups.find(x => x.group == group); if (!g) groups.push(g = { group, records: [] });
-    g.records.push({ title, unit, m: top.m, who: tied.length > 1 && tied.length <= 3 ? tied.map(who).join(', ') : who(top), value: val(top), line: tied.length > 1 ? `${tied.length} share it. ${line(top)}` : line(top), rows });
+    g.records.push({ id: hSlug(group) + '-' + hSlug(title), title, unit, m: top.m, who: tied.length > 1 && tied.length <= 3 ? tied.map(who).join(', ') : who(top), value: val(top), line: tied.length > 1 ? `${tied.length} share it. ${line(top)}` : line(top), rows });
   };
   // ---- Careers (regular season) ----
   const yrs = by(S.flatMap(s => s.teams.map(t => ({ m: t.m, y: s.y }))), x => x.m);
@@ -1225,8 +1226,10 @@ export function historyBook(hist, season, box) {
   // Start/sit over a career: points left on the bench a week, regular season (Matt, Dec 19, 2026).
   const regKey = new Set(reg.map(r => r.y + '|' + r.w + '|' + r.m));
   const bench = Object.entries(by(lu.filter(l => regKey.has(l.y + '|' + l.w + '|' + l.m)), l => l.m)).map(([m, a]) => ({ m, n: a.length, lost: sum(a, l => l.opt - l.pts), v: sum(a, l => l.opt - l.pts) / a.length })).filter(x => x.n >= MIN);
-  const fewest = [...bench].sort((x, y) => x.v - y.v)[0];
-  put('Players', 'Points left on the bench', `a week, career · ${MIN}+ weeks`, bench, { sub: x => `${x.n} weeks · ${int(x.lost)} in all`, line: x => `${x.m} has left ${f2(x.v)} a week on the bench, ${int(x.lost)} in ${x.n} regular-season weeks.${fewest && fewest.m != x.m ? ` Fewest: ${fewest.m}, ${f2(fewest.v)}.` : ''}` });
+  // Both ends of it are records (Matt, Dec 19, 2026): fewest is fantasyhoff's "Best bench discipline".
+  const benchOpt = { sub: x => `${x.n} weeks · ${int(x.lost)} in all` };
+  put('Players', 'Best bench discipline', `fewest points left on the bench a week · ${MIN}+ weeks`, bench, { ...benchOpt, asc: true, line: x => `${x.m} leaves the fewest points on the bench: ${f2(x.v)} a week, ${int(x.lost)} in ${x.n} regular-season weeks.` });
+  put('Players', 'Worst bench discipline', `most points left on the bench a week · ${MIN}+ weeks`, bench, { ...benchOpt, line: x => `${x.m} leaves the most points on the bench: ${f2(x.v)} a week, ${int(x.lost)} in ${x.n} regular-season weeks.` });
   put('Players', 'Highest optimal lineup', 'the best lineup a roster had', lu.map(l => ({ ...l, v: l.opt })), { sub: l => `${wk(l)} · played ${f2(l.pts)}`, line: l => `${l.m}'s roster could have scored ${f2(l.opt)} in ${wk(l)}; the lineup played scored ${f2(l.pts)}.` });
   put('Players', 'Perfect lineups', 'weeks that matched the best lineup', Object.entries(by(lu, l => l.m)).map(([m, a]) => ({ m, n: a.length, v: a.filter(l => l.opt - l.pts < 0.005).length })), { fmt: String, sub: x => `of ${x.n} weeks`, line: x => `${x.m} has started the best possible lineup in ${x.v} of ${x.n} weeks.` });
   // ---- Streaks: weekly ones run across seasons (regular season); season ones count seasons in a row ----
