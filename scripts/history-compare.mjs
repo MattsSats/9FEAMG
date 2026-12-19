@@ -5,12 +5,14 @@
 // fantasyhoff covers 2022 on, so that's the default. Managers are named the way fantasyhoff names them:
 // Yahoo's manager nickname, or the team name when Yahoo hides the manager (so 2022–23's "11 Shots In").
 // Unfinished games (the week in progress) are left out.
+// --tony counts 2022–23's "11 Shots In" (Yahoo hides the manager) as Tony's ("Anthony"), which it is
+// (Matt, Dec 19, 2026); fantasyhoff lists it as a separate manager, so the plain run compares its way.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const file = args.find(a => !a.startsWith('--'));
 if (!file) { console.error('usage: node scripts/history-compare.mjs <history.json> [--from 2022] [--detail]'); process.exit(2); }
-const from = +(args[args.indexOf('--from') + 1] || 2022) || 2022, detail = args.includes('--detail');
+const from = +(args[args.indexOf('--from') + 1] || 2022) || 2022, detail = args.includes('--detail'), tony = args.includes('--tony');
 const H = JSON.parse(fs.readFileSync(file, 'utf8'));
 const seasons = H.seasons.filter(s => s.season >= from);
 
@@ -24,6 +26,7 @@ for (const s of seasons) {
   for (const t of s.teams) {
     const nick = t.managers[0]?.nickname;
     who[s.season + '|' + t.teamKey] = nick && nick != '--hidden--' ? cap(nick) : t.name;
+    if (tony && who[s.season + '|' + t.teamKey] == '11 Shots In') who[s.season + '|' + t.teamKey] = 'Anthony';
   }
   for (const [w, ms] of Object.entries(s.weeks)) for (const m of ms) {
     if (m.status && m.status != 'postevent') continue;
@@ -126,7 +129,7 @@ const sched = a => r1(100 * sum(a, g => g.pa / seasonAvg[g.season]) / a.length);
 // fantasyhoff leaves Vince (2022) and the hidden-manager "11 Shots In" (2022–23) off its career luck and
 // schedule boards; the reason isn't shown. Those boards are compared without them, and the note gives theirs.
 const OFF = ['Vince', '11 Shots In'];
-const offNote = f => 'left off by fantasyhoff: ' + OFF.map(m => m + ' ' + f(reg.filter(g => g.m == m))).join(', ');
+const offNote = f => 'left off by fantasyhoff: ' + OFF.filter(m => reg.some(g => g.m == m)).map(m => m + ' ' + f(reg.filter(g => g.m == m))).join(', ');
 const careerOn = reg.filter(g => !OFF.includes(g.m));
 const luck = a => sum(a, g => g.win) - sum(a, g => g.apW / (g.apW + g.apL));
 rec('Careers', 'Luckiest career', leader(perMgr(careerOn, a => r1(luck(a)))), T('Anthony', 3.7), offNote(a => r1(luck(a))));
