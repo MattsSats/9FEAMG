@@ -1222,6 +1222,11 @@ export function historyBook(hist, season, box) {
   put('Players', 'Position crown', 'points per start vs the league (100)', pc, { fmt: f1, sub: x => `${x.pos} · ${s_(x.yrs, 'season')}`, line: x => `${x.m}'s ${x.pos} starters have scored ${f1(Math.abs(x.v - 100))}% ${x.v >= 100 ? 'more' : 'less'} than the league's average ${x.pos}, over ${x.n} starts.` });
   const lu = S.flatMap(s => s.lineups.map(l => ({ ...l, y: s.y })));
   put('Players', 'Most points left on the bench', 'best lineup minus the one played', lu.map(l => ({ ...l, v: l.opt - l.pts })), { sub: wk, line: l => `${l.m} scored ${f2(l.pts)} in ${wk(l)}; the best lineup on that roster had ${f2(l.opt)}.` });
+  // Start/sit over a career: points left on the bench a week, regular season (Matt, Dec 19, 2026).
+  const regKey = new Set(reg.map(r => r.y + '|' + r.w + '|' + r.m));
+  const bench = Object.entries(by(lu.filter(l => regKey.has(l.y + '|' + l.w + '|' + l.m)), l => l.m)).map(([m, a]) => ({ m, n: a.length, lost: sum(a, l => l.opt - l.pts), v: sum(a, l => l.opt - l.pts) / a.length })).filter(x => x.n >= MIN);
+  const fewest = [...bench].sort((x, y) => x.v - y.v)[0];
+  put('Players', 'Points left on the bench', `a week, career · ${MIN}+ weeks`, bench, { sub: x => `${x.n} weeks · ${int(x.lost)} in all`, line: x => `${x.m} has left ${f2(x.v)} a week on the bench, ${int(x.lost)} in ${x.n} regular-season weeks.${fewest && fewest.m != x.m ? ` Fewest: ${fewest.m}, ${f2(fewest.v)}.` : ''}` });
   put('Players', 'Highest optimal lineup', 'the best lineup a roster had', lu.map(l => ({ ...l, v: l.opt })), { sub: l => `${wk(l)} · played ${f2(l.pts)}`, line: l => `${l.m}'s roster could have scored ${f2(l.opt)} in ${wk(l)}; the lineup played scored ${f2(l.pts)}.` });
   put('Players', 'Perfect lineups', 'weeks that matched the best lineup', Object.entries(by(lu, l => l.m)).map(([m, a]) => ({ m, n: a.length, v: a.filter(l => l.opt - l.pts < 0.005).length })), { fmt: String, sub: x => `of ${x.n} weeks`, line: x => `${x.m} has started the best possible lineup in ${x.v} of ${x.n} weeks.` });
   // ---- Streaks: weekly ones run across seasons (regular season); season ones count seasons in a row ----
