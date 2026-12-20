@@ -730,7 +730,7 @@ class Component extends DCLogic {
     const S = this.state, h = location.hash;
     const gv = S.gdView || 'Matchups';
     const want = S.tab == 'Gameday' ? (gv == 'Parlays' ? (S.week == HOME_WK ? '#parlays' : '#w' + S.week + '-parlays') : S.week == HOME_WK ? '' : '#w' + S.week)
-      : S.tab == 'Season' ? ((S.seasonView || SV0()) == 'Standings' ? '#season' : '#season-' + S.seasonView.toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
+      : S.tab == 'Season' ? ((S.seasonView || SV0()) == 'Standings' ? '#season' : '#season-' + (S.seasonView || SV0()).toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
       : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? (S.histView == 'All-time' ? histHash(S, this.hb) : '#awards') : null;
     if (want == null || h == want) return;
     // A deep link stays while its view is showing: a matchup sheet or the Booth in Matchups, a ticket or the ledger in Parlays.
