@@ -1554,7 +1554,8 @@ class Component extends DCLogic {
       const row = (x, sc, g, isA, live) => { if (typeof x != 'string') return { n: '', m: phTxt(x.ph), mn: phShort(x.ph), init: '?', color: 'var(--line)', fg: 'var(--muted)', weight: 500, wide: '', narrow: '', open: () => {}, role: 'presentation', tab: '-1', cursor: 'default', cls: '' };
         const win = g.winner ? g.winner == x : null, p = g.pa == null ? null : isA ? g.pa : 1 - g.pa, hasSc = sc != null && (!!g.winner || live);
         return { n: BR.seeds[x] ?? '', m: x, mn: x, init: INIT[x], color: col(x), fg: win === false ? 'var(--muted)' : 'var(--ink)', weight: win === false ? 500 : win ? 700 : 600,
-          wide: hasSc ? f2(sc) : p != null ? oddsPct(p) : '', narrow: !g.winner && p != null ? oddsPct(p) : '', role: 'button', tab: '0', cursor: 'pointer', cls: 'hov',
+          // A game in progress shows each side's PROJ (Matt, Dec 20, 2026: the bracket is about who goes through); phones keep the chance.
+          wide: live && !g.winner && LIVE?.scores?.[x] ? f2(LIVE.scores[x][1]) : hasSc ? f2(sc) : p != null ? oddsPct(p) : '', narrow: !g.winner && p != null ? oddsPct(p) : '', role: 'button', tab: '0', cursor: 'pointer', cls: 'hov',
           open: () => { this.setState({ tab: 'Teams', team: x }); window.scrollTo(0, 0); } }; };
       const card = (g, live, pos) => ({ card: true, pos, a: row(g.a, g.sa, g, true, live), b: row(g.b, g.sb, g, false, live) });
       const bye = (m, pos) => ({ card: true, pos, a: row(m, null, {}, true, false), b: { n: '', m: 'Bye', mn: 'Bye', init: '', color: 'transparent', fg: 'var(--muted)', weight: 500, wide: '', narrow: '', open: () => {}, role: 'presentation', tab: '-1', cursor: 'default', cls: '' } });
@@ -1562,7 +1563,7 @@ class Component extends DCLogic {
       const H = 62, GAP = 8, at = (c, r) => `grid-column:${c};grid-row:${r}`;
       const qf = W1.games.filter(g => g.label == 'Quarterfinal'), sf = W2.games.filter(g => g.label == 'Semifinal'), fin = W3.games.find(g => g.label == 'Championship');
       const cons = W2.games.filter(g => g.label == 'Consolation'), tb = W3.games.find(g => g.label == 'Toilet Bowl');
-      const head = (t, w, c) => ({ t, w: `Week ${w.w}` + (w.live ? ' · live' : ''), pos: `grid-column:${c}` });
+      const head = (t, w, c) => ({ t, w: `Week ${w.w}` + (w.live ? ' · live' : ''), x: w.live ? ' proj' : '', pos: `grid-column:${c}` });
       let title = null;
       if (qf.length == 2 && sf.length == 2 && fin) {
         // Each semifinal's top seed sat out Week 15; its quarterfinal is the one its opponent came from, or
