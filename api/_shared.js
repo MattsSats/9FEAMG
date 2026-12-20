@@ -594,6 +594,73 @@ export function playoffBracket(season) {
   put('Championship', 1); put('3rd place', 3); put('5th place', 5); put('7th place', 7); put('Toilet Bowl', 9);
   return { seeds, weeks, places, champion: Object.keys(places).find(m => places[m] == 1) || null, king: Object.keys(places).find(m => places[m] == 10) || null };
 }
+// Title odds (Matt, Dec 20, 2026): once the seeds are set, the rest of the bracket played out `sims` times.
+// Each game goes by the same rules as playoffBracket: quarterfinals 3 v 6 and 4 v 5 in Week R + 1, then
+// the semifinals reseed (the top seed left plays the lowest), the final in Week R + 3, a tie to the higher
+// seed; on the other side 7 v 10 and 8 v 9 in Week R + 2 and the losers' Toilet Bowl in Week R + 3. A game
+// Yahoo already has (playoffBracket's weeks) is played as Yahoo has it, a final one counts as it ended,
+// and the live week counts like the win odds (liveSides with `rosters`: points so far and what's left).
+// Other games use each team's level as playoffOdds has it after the regular season: its average pulled
+// toward the league's, blended with its latest roster projection, and a true level drawn once per run.
+// Returns { teams: { m: { semis, final, title, king, alive, kingOut } }, level, sd, sims, live } with
+// shares of runs; `alive` false once a team is out of the title race, `kingOut` true once it can't be
+// the Toilet Bowl King. null before there are seeds or when the format isn't 6 of 10.
+// pairOdds(BO, a, b): a's chance to beat b in a game not yet played, from the same levels.
+export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, now = Date.now(), live = true } = {}) {
+  const BR = playoffBracket(season); if (!BR) return null;
+  const R = season.regularSeasonWeeks || 14, P = season.playoffTeams || 6, MGR = season.managers.map(x => x.m), N = MGR.length, SC = season.scores;
+  if (P != 6 || N != 10) return null;
+  const bySeed = Object.fromEntries(Object.entries(BR.seeds).map(([m, s]) => [s, m])), seed = m => BR.seeds[m];
+  const all = MGR.flatMap(m => SC[m].slice(0, R)), lg = all.reduce((s, x) => s + x, 0) / (all.length || 1);
+  const avg = Object.fromEntries(MGR.map(m => { const s = SC[m].slice(0, R); return [m, (s.reduce((t, x) => t + x, 0) + shrink * lg) / (s.length + shrink)]; }));
+  const rk = Object.keys(season.rosterProj || {}).map(Number).filter(w => w <= R + 3).sort((a, b) => b - a)[0], RP = rk ? season.rosterProj[rk] : null;
+  if (RP && MGR.every(m => RP[m] > 0)) { const a = 0.7, mu = MGR.reduce((t, m) => t + RP[m], 0) / N; for (const m of MGR) avg[m] = (1 - a) * avg[m] + a * (RP[m] - mu + lg); }
+  const sd = weeklySpread(season, R), tau = sd / Math.sqrt(R + shrink);
+  const L = season.live, LW = live && L?.week > R && L.scores && !BR.weeks[L.week]?.every(g => g.winner) ? L.week : null;
+  const SIDES = LW ? liveSides(season, rosters, now) : null;
+  const liveOf = m => { if (!LW || !L.scores[m]) return null; const x = SIDES?.[m]; if (x) return [x.proj, Math.sqrt(sd * sd * x.left + x.iv)];
+    const [p, pr] = L.scores[m]; if (!(pr > 0)) return [p || 0, 0]; return [pr, sd * Math.sqrt(Math.max(0, pr - (p || 0)) / pr)]; };
+  let rs = 20261220 + Math.round(MGR.reduce((t, m) => t + (L?.scores?.[m]?.[0] || 0) * 100, 0));
+  const rand = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const draw = (mu, s) => s ? mu + s * Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()) : mu;
+  // A game in week w: Yahoo's result if it's final, else a draw. Returns the winner.
+  const known = (w, a, b) => BR.weeks[w]?.find(g => (g.a == a && g.b == b) || (g.a == b && g.b == a));
+  const play = (w, a, b, lvl) => {
+    const g = known(w, a, b); if (g?.winner) return g.winner;
+    const la = w == LW && liveOf(a), lb = w == LW && liveOf(b);
+    const sa = la ? draw(...la) : draw(avg[a], sd) + lvl[a], sb = lb ? draw(...lb) : draw(avg[b], sd) + lvl[b];
+    return sa > sb ? a : sb > sa ? b : seed(a) < seed(b) ? a : b;
+  };
+  const loser = (g, w) => g[0] == w ? g[1] : g[0];
+  // Yahoo's own games for a round once it has them (by side and label), else the rules.
+  const yGames = (w, side) => (BR.weeks[w] || []).filter(g => g.side == side).map(g => [g.a, g.b, g.label]);
+  const out = Object.fromEntries(MGR.map(m => [m, { semis: 0, final: 0, title: 0, king: 0 }]));
+  for (let i = 0; i < sims; i++) {
+    const lvl = Object.fromEntries(MGR.map(m => [m, draw(0, tau)]));
+    const qf = (yGames(R + 1, 'champ').filter(g => g[2] == 'Quarterfinal').length ? yGames(R + 1, 'champ').filter(g => g[2] == 'Quarterfinal') : [[bySeed[3], bySeed[6]], [bySeed[4], bySeed[5]]]);
+    const four = [bySeed[1], bySeed[2], ...qf.map(([a, b]) => play(R + 1, a, b, lvl))].sort((x, y) => seed(x) - seed(y));
+    const sf = yGames(R + 2, 'champ').filter(g => g[2] == 'Semifinal'), sfG = sf.length == 2 ? sf : [[four[0], four[3]], [four[1], four[2]]];
+    for (const [a, b] of sfG) { out[a].semis++; out[b].semis++; }
+    const two = sfG.map(([a, b]) => play(R + 2, a, b, lvl));
+    for (const m of two) out[m].final++;
+    out[play(R + 3, two[0], two[1], lvl)].title++;
+    const cs = yGames(R + 2, 'toilet'), csG = cs.length == 2 ? cs : [[bySeed[7], bySeed[10]], [bySeed[8], bySeed[9]]];
+    const tl = csG.map(g => loser(g, play(R + 2, g[0], g[1], lvl)));
+    out[loser(tl, play(R + 3, tl[0], tl[1], lvl))].king++;
+  }
+  // What's settled, from the games alone: out of the title race once a team is on the Toilet Bowl side or
+  // has lost a bracket game; safe from the crown once it's on the title side or has won a Toilet Bowl side game.
+  const lostIn = {}; for (const w of Object.keys(BR.weeks).map(Number)) for (const g of BR.weeks[w]) if (g.winner) lostIn[g.winner == g.a ? g.b : g.a] ??= w;
+  const wonTB = new Set(Object.values(BR.weeks).flat().filter(g => g.side == 'toilet' && g.winner).map(g => g.winner));
+  for (const m of MGR) { const o = out[m]; for (const k of ['semis', 'final', 'title', 'king']) o[k] /= sims;
+    o.alive = seed(m) <= P && !lostIn[m]; o.kingOut = seed(m) <= P || wonTB.has(m) || !!(BR.king && BR.king != m); }
+  return { teams: out, level: avg, sd: Math.sqrt(2) * Math.sqrt(sd * sd + tau * tau), sims, live: !!LW, liveWeek: LW, seeds: BR.seeds };
+}
+export function pairOdds(BO, a, b) {
+  const d = BO.level[a] - BO.level[b], x = d / (BO.sd * Math.SQRT2);
+  const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return 0.5 * (1 + (x < 0 ? -y : y));
+}
 // Yahoo's box scores fill the final weeks the uploads file doesn't have.
 export function mergeBox(box, Y) {
   for (const [w, Wk] of Object.entries(Y?.weeks || {})) if (Wk.status == 'postevent' && Wk.box && !box?.weeks?.[w]) { box ||= { weeks: {} }; box.weeks ||= {}; box.weeks[w] = Wk.box; }

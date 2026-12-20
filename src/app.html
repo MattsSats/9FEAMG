@@ -1703,12 +1703,12 @@ button{font-family:inherit;color:inherit}
 <div class="sg-B1">
 <div id="odds" data-shot="odds" data-shot-card class="sg-od" style="padding:30px 20px 0;scroll-margin-top:64px">
   <div class="sec-head">
-    <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;text-transform:uppercase">Playoff odds</div>
+    <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;text-transform:uppercase">{{ oddsTitle }}</div>
     <span class="sec-btns no-shot"><button class="share-btn" sc-camel-on-click="{{ menuOdds }}" aria-label="Share the playoff odds">Share</button></span>
     <div class="sec-cap">{{ oddsSub }}</div>
   </div>
   <div style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 46px;gap:8px;padding:14px 0 8px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)">
-    <span>MANAGER</span><span>PLAYOFFS</span><span style="text-align:right">±</span><span style="text-align:right">BYE</span><span style="text-align:right" title="Toilet Bowl King: loses the Week 17 Toilet Bowl and finishes 10th">TOILET</span>
+    <span>MANAGER</span><span>{{ oddsH1 }}</span><span style="text-align:right">±</span><span style="text-align:right">{{ oddsH2 }}</span><span style="text-align:right" title="{{ oddsHTip }}">{{ oddsH3 }}</span>
   </div>
   <sc-for list="{{ oddsRows }}" as="o" hint-placeholder-count="10">
     <div sc-camel-on-click="{{ o.open }}" class="hov shot-tight" tabindex="0" role="button" aria-expanded="{{ o.expanded }}" style="display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.25fr) 30px 36px 46px;gap:8px;align-items:center;padding:9px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer">
@@ -1734,9 +1734,17 @@ button{font-family:inherit;color:inherit}
   </sc-for>
   <!-- How the playoff odds work (Matt, Nov 17, 2026). -->
   <sc-if value="{{ hasPoHow }}" hint-placeholder-val="{{ false }}"><div class="no-shot" style="padding:10px 0 0;font-size:12.5px;color:var(--muted)">
-    <span style="margin-right:10px">Tap a team for its scenario and what’s behind its number.</span>
+    <span style="margin-right:10px">{{ poTapText }}</span>
     <button type="button" sc-camel-on-click="{{ poHowTap }}" aria-expanded="{{ poHow }}" aria-controls="po-how" class="hov" style="min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer">{{ poHowLabel }}</button>
     <sc-if value="{{ poHow }}" hint-placeholder-val="{{ false }}"><div id="po-how" role="region" aria-label="How the playoff odds work" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.45;color:var(--ink);text-wrap:pretty">
+      <sc-if value="{{ poHowBracket }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0 0 8px">We play out the rest of the bracket 20,000 times and count how often each team reaches the final and wins the title. <b>King</b> plays the Toilet Bowl side out too: how often a team loses the Week 17 Toilet Bowl and finishes 10th.</p>
+      <p style="margin:0 0 8px"><b>The rules:</b> the semifinals reseed (the top seed left plays the lowest), the final is Week 17, and a tie goes to the higher seed. Games Yahoo has already finished count as they ended.</p>
+      <p style="margin:0 0 8px"><b>This week</b> counts like the matchup win odds: points so far plus what’s left, from Yahoo’s and ESPN’s projections and each team’s best lineup from the players who can still play.</p>
+      <p style="margin:0 0 8px"><b>Later weeks:</b> each team plays to a mix of its regular-season average and what its roster projects, with this league’s week-to-week swings, and in each run every team also runs a bit better or worse than it has looked.</p>
+      <p style="margin:0"><b>Out</b> and <b>In</b> show only once the games settle it. ± is the change since this week’s kickoff. Each game in the playoff picture shows its favorite’s odds.</p>
+      </sc-if>
+      <sc-if value="{{ poHowSeason }}" hint-placeholder-val="{{ true }}">
       <p style="margin:0 0 8px">We play out the rest of the regular season 20,000 times and count how often each team finishes in the top 6 (playoffs) and the top 2 (bye). <b>Toilet</b> plays the Toilet Bowl side out too: seeds 7–10 in Week 16, the losers in Week 17, and how often a team loses that last game and finishes 10th as the Toilet Bowl King.</p>
       <p style="margin:0 0 8px"><b>How good is each team?</b> A mix of its scoring average so far and what its roster projects now with its best healthy lineup, so a trade or an injury moves the odds the same day. The roster counts a little more each week.</p>
       <p style="margin:0 0 8px"><b>Luck.</b> Every simulated week swings as much as real weeks in this league do, and in each simulated season every team also runs a bit better or worse than it has looked.</p>
@@ -1744,6 +1752,7 @@ button{font-family:inherit;color:inherit}
       <p style="margin:0 0 8px"><b>Same record, different odds?</b> Seeds go by wins, then points for, so points break ties. Who a team still plays matters too.</p>
       <p style="margin:0 0 8px"><b>In</b> and <b>Out</b> show only once wins alone settle it, never from a simulation.</p>
       <p style="margin:0"><b>In a team’s panel:</b> Scenario is exact, from the wins and the games left, and a clinch holds even if every tie on wins goes against the team. A win or a loss there means this week’s game. Finish is the chance to make it on each final record. Root for is the result that helps and how many points of playoff odds it’s worth over the other result.</p>
+      </sc-if>
     </div></sc-if>
   </div></sc-if>
   <div class="shot-footer"><b>9FEAMG</b><span>{{ shotOdds }}</span></div>

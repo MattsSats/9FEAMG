@@ -3,7 +3,7 @@
 // for the Wire line and lineup alerts. Exits 1 if anything is wrong. Usage: node scripts/check.js
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { seasonStats, byStandings, kickoffAt, nflKey, lineupIssues, wireOf, pointsOf, ticketSlug, parlayState, parlayFair, impliedProb, toAmerican, playoffOdds, oddsPct, raceText, matchupOdds, boothPickRecord, expertPickRecord, mergeYahoo, liveRosters, playoffScenarios, seasonAwards } from '../api/_shared.js';
+import { seasonStats, byStandings, kickoffAt, nflKey, lineupIssues, wireOf, pointsOf, ticketSlug, parlayState, parlayFair, impliedProb, toAmerican, playoffOdds, oddsPct, raceText, matchupOdds, boothPickRecord, expertPickRecord, mergeYahoo, liveRosters, playoffScenarios, seasonAwards, bracketOdds } from '../api/_shared.js';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const box = { window: {} }; vm.runInNewContext(read('data/season.js'), box);
@@ -117,6 +117,9 @@ if (!OD) warn.push(`No playoff odds: the schedule needs every week through ${S.r
 else out.push('Playoff odds (playoffs/bye/toilet): ' + Object.entries(OD.teams).sort((a, b) => b[1].playoffs - a[1].playoffs).map(([m, o]) => `${m} ${raceText(o, 'playoffs', !OD.weeksLeft)}/${raceText(o, 'bye', !OD.weeksLeft)}/${raceText(o, 'toilet', !OD.weeksLeft)}`).join(', '));
 if (OD?.swingWeek) out.push(`Playoff odds by team (Week ${OD.swingWeek} win/loss · by final record · other games, playoff odds if the first-named wins/loses):` + Object.entries(OD.teams).filter(([, o]) => o.playoffsSure == null).map(([m, o]) => `
   ${m}: ${oddsPct(o.ifWin)}/${oddsPct(o.ifLose)} · ${o.records.filter(r => r.share >= 0.01).map(r => `${r.w}–${r.l} ${oddsPct(r.in)}`).join(', ')} · ${o.root.slice(0, 3).map(r => `${r.a} v ${r.b} ${oddsPct(r.inA)}/${oddsPct(r.inB)}`).join(', ')}`).join(''));
+// Title odds once the seeds are set (bracketOdds): the bracket played out, as the Playoffs view shows them.
+{ const BO = bracketOdds(S, { rosters: RL }); if (BO) out.push(`Title odds (semis/final/title · Toilet Bowl King)${BO.live ? ', Week ' + BO.liveWeek + ' live' : ''}: ` + Object.entries(BO.teams).sort((a, b) => b[1].title - a[1].title || a[1].king - b[1].king)
+  .map(([m, o]) => o.alive ? `${m} ${o.semis == 1 ? "In" : oddsPct(o.semis)}/${oddsPct(o.final)}/${oddsPct(o.title)}` : `${m} ${o.kingOut ? 'out' : 'King ' + oddsPct(o.king)}`).join(', ')); }
 const SCN = playoffScenarios(S);
 if (SCN) out.push(`Playoff scenarios (a win or loss means Week ${SCN.week}):` + Object.entries(SCN.teams).map(([m, t]) => `
   ${m}: ${t.lines.join(' ')}`).join(''));
