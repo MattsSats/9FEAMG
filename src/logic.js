@@ -48,6 +48,8 @@ function derive() {
 }
 // A week with final scores (regular season or playoffs), and a team's final score in it.
 const doneWk = w => w <= NF || PO?.scores?.[w] != null;
+// The Season tab opens on Playoffs once the seeds are set (Matt, Dec 20, 2026), on Standings before that.
+const SV0 = () => BR && NF >= RW ? 'Playoffs' : 'Standings';
 const scoreOf = (m, w) => w <= RW ? SC[m]?.[w - 1] : PO?.scores?.[w]?.[m];
 // A playoff game's bracket entry ({ label, side, … }, playoffBracket) by week and either team.
 const roundOf = (w, m) => BR?.weeks?.[w]?.find(g => g.a == m || g.b == m) || null;
@@ -407,7 +409,7 @@ class Component extends DCLogic {
   // Scrolls to a section; a Season section in another phone view switches to that view first.
   jump(id) {
     const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), v = SEASON_VIEW[id], g = GD_VIEW[id];
-    if (v && this.state.tab == 'Season' && (this.state.seasonView || 'Standings') != v) { this.setState({ seasonView: v }); setTimeout(go, 80); }
+    if (v && this.state.tab == 'Season' && (this.state.seasonView || SV0()) != v) { this.setState({ seasonView: v }); setTimeout(go, 80); }
     else if (g && this.state.tab == 'Gameday' && (this.state.gdView || 'Matchups') != g) { this.setState({ gdView: g }); setTimeout(go, 80); } else go();
   }
   // Back (Matt, Nov 17, 2026): every tab, week and team change is a history entry (syncUrl), numbered
@@ -728,7 +730,7 @@ class Component extends DCLogic {
     const S = this.state, h = location.hash;
     const gv = S.gdView || 'Matchups';
     const want = S.tab == 'Gameday' ? (gv == 'Parlays' ? (S.week == HOME_WK ? '#parlays' : '#w' + S.week + '-parlays') : S.week == HOME_WK ? '' : '#w' + S.week)
-      : S.tab == 'Season' ? ((S.seasonView || 'Standings') == 'Standings' ? '#season' : '#season-' + S.seasonView.toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
+      : S.tab == 'Season' ? ((S.seasonView || SV0()) == 'Standings' ? '#season' : '#season-' + S.seasonView.toLowerCase()) : S.tab == 'Teams' ? '#team-' + teamSlug(S.team)
       : S.tab == 'Wire' ? (S.wire == 'Season' ? '#wire-season' : '#wire') : S.tab == 'Draft' ? '#draft' : S.tab == 'Awards' ? (S.histView == 'All-time' ? histHash(S, this.hb) : '#awards') : null;
     if (want == null || h == want) return;
     // A deep link stays while its view is showing: a matchup sheet or the Booth in Matchups, a ticket or the ledger in Parlays.
@@ -736,7 +738,7 @@ class Component extends DCLogic {
     if (S.tab == 'Gameday' && (gv == 'Matchups' ? h == '#w' + S.week || (deep && sheetLink) || (h == '#booth' && S.week == BOOTH_WK) : (deep && !sheetLink) || h == '#ledger')) return;
     if (S.tab == 'Awards' && S.histView != 'All-time' && /^#awards-[a-z-]+$/.test(h)) return;
     if (S.tab == 'Teams' && /^-(awards|weeks|h2h)$/.test(h.slice(('#team-' + teamSlug(S.team)).length)) && h.startsWith('#team-' + teamSlug(S.team) + '-')) return;
-    if (S.tab == 'Season' && ['#power', '#odds', '#bracket', '#pfpa', '#luck', '#xw', '#bench', '#src'].includes(h) && SEASON_VIEW[h.slice(1)] == (S.seasonView || 'Standings')) return;
+    if (S.tab == 'Season' && ['#power', '#odds', '#bracket', '#pfpa', '#luck', '#xw', '#bench', '#src'].includes(h) && SEASON_VIEW[h.slice(1)] == (S.seasonView || SV0())) return;
     if (!want && !h) return;
     this.pushNav(want || location.pathname + location.search);
   }
@@ -1448,7 +1450,7 @@ class Component extends DCLogic {
     // games the rules set up (the semifinals reseed: the top seed left plays the lowest), with a placeholder
     // where a team isn't known yet. Each game still to finish carries its favorite's odds on its label line:
     // the win odds in the live week, else the title odds' levels (pairOdds).
-    const BO = S.tab == 'Season' ? this.titleOdds() : null;
+    const BO = S.tab == 'Season' || S.tab == 'Teams' ? this.titleOdds() : null;
     const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {}, role: 'presentation', tab: '-1', cls: '', cursor: 'default' });
     // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
     const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
@@ -1520,9 +1522,12 @@ class Component extends DCLogic {
     // A share of exactly 1 is settled by the games (a team in the final stays In there after losing it).
     const poCell = (o, k) => k == 'king' ? (BR.king == o.m ? 'King' : o.kingOut ? '–' : oddsPct(o.king)) : o[k] == 1 ? 'In' : !o.alive ? 'Out' : oddsPct(o[k]);
     // A team's next game in the bracket, with its chance to win when both sides are known.
-    const pathOf = m => { for (const r of poRounds || []) for (const g of r.games) { const x = g.raw; if (x.done || (x.a != m && x.b != m)) continue;
-      const o = x.a == m ? x.b : x.a; return `Week ${r.w} ${x.label.toLowerCase()} vs ${o || (ph => /^(Lowest|Other|Semifinal|Consolation) /.test(ph) ? ph.toLowerCase() : ph)(x.a == m ? x.phB : x.phA)}${x.pa == null ? '' : ` · ${oddsPct(x.a == m ? x.pa : 1 - x.pa)} to win`}`; }
-      return ''; };
+    // A team's next game in the bracket ({ w, label, opp, win }: opp a name or a placeholder, win its chance when
+    // both sides are known), and the sentence the odds panel shows for it.
+    const nextOf = m => { for (const r of poRounds || []) for (const g of r.games) { const x = g.raw; if (x.done || (x.a != m && x.b != m)) continue;
+      const o = x.a == m ? x.b : x.a; return { w: r.w, label: x.label, opp: o || (ph => /^(Lowest|Other|Semifinal|Consolation) /.test(ph) ? ph.toLowerCase() : ph)(x.a == m ? x.phB : x.phA), win: x.pa == null ? null : x.a == m ? x.pa : 1 - x.pa }; }
+      return null; };
+    const pathOf = m => { const n = nextOf(m); return n ? `Week ${n.w} ${n.label.toLowerCase()} vs ${n.opp}${n.win == null ? '' : ` · ${oddsPct(n.win)} to win`}` : ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
         // ± is the title odds' change alone, so it means one thing in every row (Toilet Bowl side rows go blank).
@@ -1641,7 +1646,9 @@ class Component extends DCLogic {
       bench ? { label: 'Left on bench', value: f1(bench.b), sub: bench.m + ' · ' + NF + (NF == 1 ? ' week' : ' weeks'), dot: col(bench.m), color: 'var(--accentInk)' }
         : { label: 'Left on bench', value: '—', sub: S.loaded ? 'Box scores unavailable' : 'Loading…', dot: 'transparent', color: 'var(--muted)' }
     ] : [];
-    const seasonSub = `Through week ${NF} · ${NF} of ${total} weeks final`;
+    // In the playoffs the heading says where the bracket is (Matt, Dec 20, 2026).
+    const poWk = Math.max(LW || 0, ...Object.keys(BR?.weeks || {}).map(Number));
+    const seasonSub = BR?.champion ? `Final · ${BR.champion} won the title` : BR && NF >= RW && poWk > RW ? `Playoffs · Week ${poWk} of ${RW + 3} · regular season final` : `Through week ${NF} · ${NF} of ${total} weeks final`;
 
     // Transactions
     const tx = S.tx || [], txOk = !!S.tx;
@@ -1681,10 +1688,19 @@ class Component extends DCLogic {
         prev: lm ? (lm.sa > lm.sb ? 'W ' : 'L ') + f2(lm.sa) + '–' + f2(lm.sb) : '—', prevSub: lm ? 'Last met Week ' + lm.w : 'first meeting' }; });
     const restSub = rest.length && NF ? `Opponents average ${f1(sosOf(tm))} a week · ${ord([...MGR].sort((x, y) => sosOf(y) - sosOf(x)).indexOf(tm) + 1)} toughest left` : '';
     // The playoff race on the team card: odds to make it and for a bye, then what the next game is worth.
-    const teamOD = S.tab == 'Teams' ? this.odds(false)?.now : null, to = teamOD?.teams?.[tm], tDone = teamOD?.weeksLeft == 0;
-    const race = !to ? '' : `Playoffs ${raceText(to, 'playoffs', tDone)} · Bye ${raceText(to, 'bye', tDone)}`;
-    const swingTxt = to && to.playoffsSure == null && teamOD.swingWeek ? swingOf(teamOD, tm).replace(/^Playoffs: /, '') : '';
-    const raceSwing = swingTxt ? `Week ${teamOD.swingWeek}: ` + swingTxt : '';
+    const teamOD = S.tab == 'Teams' && !(BR && NF >= RW) ? this.odds(false)?.now : null, to = teamOD?.teams?.[tm], tDone = teamOD?.weeksLeft == 0;
+    // In the playoffs (Matt, Dec 20, 2026) the same two lines carry the bracket: the seed and the title or
+    // King odds (bracketOdds), then the next game with its chance to win, or how the team went out.
+    const tPO = (() => { const sd = BR?.seeds?.[tm], o = BO?.now?.teams?.[tm]; if (!sd || NF < RW || !o) return null;
+      const n = nextOf(tm), bye = LW == RW + 1 && sd <= 2 && !doneWk(LW), lost = Object.entries(BR.weeks).flatMap(([w, gs]) => gs.filter(g => g.winner && g.winner != tm && (g.a == tm || g.b == tm)).map(g => ({ w, label: g.label }))).find(x => x.label != '5th place' && x.label != '3rd place');
+      const head = BR.champion == tm ? `Seed ${sd} · Champion` : BR.king == tm ? `Seed ${sd} · Toilet Bowl King` : sd <= P
+        ? (o.alive ? `Seed ${sd} · Title ${oddsPct(o.title)} · Final ${o.final == 1 ? 'In' : oddsPct(o.final)}` : `Seed ${sd} · Out in the ${(lost?.label || 'playoffs').toLowerCase()}`)
+        : `Seed ${sd} · Toilet Bowl side · King ${o.kingOut ? 'Out' : oddsPct(o.king)}`;
+      const next = bye ? `Week ${LW} bye · next: ${n?.opp || 'the semifinal'}` : n ? `Week ${n.w} ${n.label.toLowerCase()} vs ${n.opp}${n.win == null ? '' : ` · ${oddsPct(n.win)} to win`}` : '';
+      return { head, next }; })();
+    const race = tPO ? tPO.head : !to ? '' : `Playoffs ${raceText(to, 'playoffs', tDone)} · Bye ${raceText(to, 'bye', tDone)}`;
+    const swingTxt = !tPO && to && to.playoffsSure == null && teamOD.swingWeek ? swingOf(teamOD, tm).replace(/^Playoffs: /, '') : '';
+    const raceSwing = tPO ? tPO.next : swingTxt ? `Week ${teamOD.swingWeek}: ` + swingTxt : '';
     const teamAcq = ACQ.filter(a => a.m == tm && a.weeks > 0).sort((a, b) => b.started - a.started || b.bench - a.bench);
     const srcTotal = teamAcq.reduce((t, a) => t + a.started, 0), srcOf = ok => teamAcq.filter(ok).reduce((t, a) => t + a.started, 0);
     // Streams: kickers and defenses added (api/_shared.js isStream), split from the real pickups.
@@ -1942,7 +1958,10 @@ class Component extends DCLogic {
       teamSheetMgrs: STAND.map(m => ({ m, init: INIT[m], color: col(m), ring: m == S.reqMgr ? 'var(--ink)' : 'transparent', fg: m == S.reqMgr ? 'var(--ink)' : 'var(--muted)', pressed: String(m == S.reqMgr), pick: () => this.setMine(m) })),
       canClearTeam: !!S.reqMgr, clearTeam: () => this.clearMine(), closeTeamSheet: () => this.setState({ teamSheet: null }),
       heroMine,
-      scoresAsOf: wk == LW && LIVE?.asOf ? asOfLabel(LIVE.asOf) : '', hasAsOf: wk == LW && !!LIVE?.asOf,
+      // Playoff weeks link to the title odds and bracket on the week line (Matt, Dec 20, 2026); the time drops
+      // "Scores" there so the line still fits a phone.
+      poLink: wk > RW && !!BR, toPlayoffs: () => { this.setState({ tab: 'Season', seasonView: 'Playoffs', sheet: null }); window.scrollTo(0, 0); },
+      scoresAsOf: wk == LW && LIVE?.asOf ? (wk > RW && BR ? asOfLabel(LIVE.asOf).replace('Scores as of', 'As of') : asOfLabel(LIVE.asOf)) : '', hasAsOf: wk == LW && !!LIVE?.asOf,
       newScores: !!S.newScores, refreshNow: () => this.refreshInPlace(),
       reqOpen: !!S.reqOpen, reqClosed: !S.reqOpen, openReq: () => this.setState({ reqOpen: true }), closeReq: () => this.setState({ reqOpen: false }),
       hasShareSheet: !!S.shareSheet, shareSheetTitle: S.shareSheet?.title || '',
@@ -1977,12 +1996,12 @@ class Component extends DCLogic {
       gdView: S.gdView || 'Matchups',
       gdViews: ['Matchups', 'Parlays'].map(v => { const on = v == (S.gdView || 'Matchups');
         return { label: v, on: String(on), bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--muted)', pick: () => { this.setState({ gdView: v }); if (window.scrollY > 160) window.scrollTo(0, 160); } }; }),
-      seasonView: S.seasonView || 'Standings',
-      seasonViews: ['Standings', 'Playoffs', 'Stats'].map(v => { const on = v == (S.seasonView || 'Standings');
+      seasonView: S.seasonView || SV0(),
+      seasonViews: ['Standings', 'Playoffs', 'Stats'].map(v => { const on = v == (S.seasonView || SV0());
         return { label: v, on: String(on), bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--muted)', pick: () => { this.setState({ seasonView: v }); if (window.scrollY > 160) window.scrollTo(0, 160); } }; }),
       // Desktop view strip under the top bar (Matt, Nov 17, 2026): the current tab's views, one style everywhere.
       subViews: (S.tab == 'Gameday' ? ['Matchups', 'Parlays'].map(v => [v, v == (S.gdView || 'Matchups'), () => this.setState({ gdView: v })])
-        : S.tab == 'Season' ? ['Standings', 'Playoffs', 'Stats'].map(v => [v, v == (S.seasonView || 'Standings'), () => this.setState({ seasonView: v })])
+        : S.tab == 'Season' ? ['Standings', 'Playoffs', 'Stats'].map(v => [v, v == (S.seasonView || SV0()), () => this.setState({ seasonView: v })])
         : S.tab == 'Wire' ? ['This week', 'Season'].map(v => [v, v == (S.wire || 'This week'), () => this.setState({ wire: v })])
         : S.tab == 'Awards' ? ['Awards', 'All-time'].map(v => [v, v == (S.histView || 'Awards'), () => this.setState({ histView: v })]) : [])
         .map(([label, on, set]) => ({ label, cls: on ? 'sub-i on' : 'sub-i', cur: on ? 'page' : 'false', pick: () => { set(); if (window.scrollY > 0) window.scrollTo(0, 0); } })),

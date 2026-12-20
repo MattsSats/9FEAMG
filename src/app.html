@@ -1000,7 +1000,7 @@ button{font-family:inherit;color:inherit}
   </sc-for>
 </div>
 <div class="wk-status" data-view="{{ gdView }}" style="padding:2px 20px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-family:'JetBrains Mono';font-size:11px;color:var(--muted)">
-  <span>{{ weekStatus }}</span>
+  <span>{{ weekStatus }}<sc-if value="{{ poLink }}" hint-placeholder-val="{{ false }}"> · <button type="button" sc-camel-on-click="{{ toPlayoffs }}" class="hov" style="padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer;text-decoration:underline;text-underline-offset:2px">Title odds ›</button></sc-if></span>
   <sc-if value="{{ hasAsOf }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ink)">{{ scoresAsOf }}</span></sc-if>
 </div>
 <!-- The season's end: the champion and the Toilet Bowl King (playoffBracket). -->
