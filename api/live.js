@@ -11,7 +11,7 @@
 // is kept in memory until it's close to expiring. Each team also gets `live`, its on-pace finish
 // (addLiveProj in yahoo/sync.js), which is what the site shows as PROJ and bases win odds on.
 import { accessToken } from './_yahoo.js';
-import { scoreboard, boxScores, addLiveProj, findLeague } from './yahoo/sync.js';
+import { scoreboard, boxScores, byeScores, addLiveProj, findLeague } from './yahoo/sync.js';
 import { loadSeasonFile } from './_parlays.js';
 import { isGameTime } from './_shared.js';
 
@@ -30,6 +30,8 @@ async function pull(origin) {
   const { out, league } = await scoreboard(token, key);
   const w = +league.current_week;
   if (out.status != 'preevent') out.box = await boxScores(token, key, w, out.teams);
+  // The playoffs: the teams with no game this week too (Dec 20, 2026).
+  if (out.status != 'preevent' && w > (season?.regularSeasonWeeks || 14)) out.byes = await byeScores(token, key, w, out.teams);
   await addLiveProj(out, w, league.season, origin, season?.live?.leftGame);
   return { syncedAt: new Date().toISOString(), leagueKey: key, currentWeek: w, weeks: { [w]: out } };
 }

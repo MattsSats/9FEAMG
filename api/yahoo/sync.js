@@ -58,19 +58,31 @@ export async function scoreboard(token, key, w) {
 export const injTag = s => { const t = String(s || '').toUpperCase(); return ['Q', 'D', 'O'].includes(t) ? t : /^IR/.test(t) ? 'IR' : /^PUP/.test(t) ? 'PUP' : null; };
 const nameOf = x => { const pos = (x.primary_position || x.display_position || '').split(',')[0]; return { pos, name: pos == 'DEF' ? (x.name?.last || x.name?.full) : x.name?.full }; };
 
+// One team's lineup that week: [slot, name, nfl, pos, points, projection, injury] rows.
+async function lineupOf(token, key, w, m) {
+  const id = Object.keys(TEAMS).find(k => TEAMS[k] == m);
+  const fc = await yahoo(`team/${key}.t.${id}/roster;week=${w}/players/stats;type=week;week=${w}`, token);
+  const roster = merge(fc.team).roster;
+  const rows = list(roster?.['0']?.players, 'player').map(p => {
+    const x = merge(p), sel = merge(x.selected_position).position || 'BN', { pos, name } = nameOf(x);
+    return [sel, name, x.editorial_team_abbr || '', pos, num(x.player_points?.total), null, injTag(x.status)];
+  });
+  return { starters: rows.filter(r => r[0] != 'BN' && r[0] != 'IR'), bench: rows.filter(r => r[0] == 'BN' || r[0] == 'IR') };
+}
 export async function boxScores(token, key, w, teams) {
   const box = {};
-  await Promise.all(Object.keys(teams).map(async m => {
-    const id = Object.keys(TEAMS).find(k => TEAMS[k] == m);
-    const fc = await yahoo(`team/${key}.t.${id}/roster;week=${w}/players/stats;type=week;week=${w}`, token);
-    const roster = merge(fc.team).roster;
-    const rows = list(roster?.['0']?.players, 'player').map(p => {
-      const x = merge(p), sel = merge(x.selected_position).position || 'BN', { pos, name } = nameOf(x);
-      return [sel, name, x.editorial_team_abbr || '', pos, num(x.player_points?.total), null, injTag(x.status)];
-    });
-    box[m] = { total: teams[m].pts, starters: rows.filter(r => r[0] != 'BN' && r[0] != 'IR'), bench: rows.filter(r => r[0] == 'BN' || r[0] == 'IR') };
-  }));
+  await Promise.all(Object.keys(teams).map(async m => { box[m] = { total: teams[m].pts, ...await lineupOf(token, key, w, m) }; }));
   return box;
+}
+// The teams with no game that week (Matt, Dec 20, 2026): in the playoffs, the byes and the Toilet Bowl side
+// before it starts. Yahoo still scores their lineups, so Gameday can show who would have moved on.
+// { m: { pts (their starters' points, as Yahoo's page adds them), starters, bench } }; a team that can't be read is left out.
+export async function byeScores(token, key, w, teams) {
+  const out = {}, idle = Object.values(TEAMS).filter(m => !teams[m]);
+  if (idle.length == Object.keys(TEAMS).length) return out;
+  await Promise.all(idle.map(async m => { try { const L = await lineupOf(token, key, w, m);
+    out[m] = { pts: num(L.starters.reduce((t, r) => t + (r[4] || 0), 0)), ...L }; } catch {} }));
+  return out;
 }
 
 // Yahoo's API only has the pregame team projection, which doesn't move during games (Nov 1, 2026), so
@@ -188,7 +200,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     }));
     // wk.hurt: players whose latest note says they left (counted at their points, "left game" on the sheet);
     // wk.back: players whose latest note says they returned (counted in full even if Yahoo tagged them O).
-    const rows = Object.values(wk.box).flatMap(t => [...t.starters, ...t.bench]);
+    const rows = [...Object.values(wk.box), ...Object.values(wk.byes || {})].flatMap(t => [...t.starters, ...t.bench]);
     const stateOf = r => { const n = notes[playerKey(r[1], r[2])], man = Date.parse(leftGame?.[r[1]]);
       return man && (!n || man >= n.at) ? 'out' : n?.s; };
     // wk.hurtNote: each one's latest note ('hurt', 'p', 'q', 'd', 'out'), for the sheet's label and RETURN_ODDS.
@@ -200,8 +212,9 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     const espnW = ros?.week == w ? null : await espnWeekProj(season, w);
     if (!ros && !espnW) return;
     if (ros?.week != w && !espnW) return;
-    for (const m of Object.keys(wk.teams)) {
-      const players = espnW ? [] : ros.teams?.find(t => t.name == m)?.players || [], starters = wk.box[m]?.starters || [];
+    // The byes (byeScores) get the same on-pace number, kept on wk.byes[m].live.
+    for (const [m, T, starters] of [...Object.keys(wk.teams).map(m => [m, wk.teams[m], wk.box[m]?.starters || []]), ...Object.entries(wk.byes || {}).map(([m, b]) => [m, b, b.starters || []])]) {
+      const players = espnW ? [] : ros.teams?.find(t => t.name == m)?.players || [];
       if (!starters.length) continue;
       let total = 0, vr = 0, known = true;
       for (const [, name, nfl, pos, pts, , inj] of starters) {
@@ -219,7 +232,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
         total += out ? pts : share == 1 ? proj || 0 : pts + r * rem;
         vr += r * (1 - r) * rem * rem;
       }
-      if (known) { wk.teams[m].live = num(total); if (vr > 0) wk.teams[m].liveV = num(vr); }
+      if (known) { T.live = num(total); if (vr > 0) T.liveV = num(vr); }
     }
   } catch (e) { console.error('live projections:', e.message); }
 }
@@ -286,10 +299,12 @@ export async function sync(origin) {
     const old = prev.leagueKey == key && prev.weeks?.[w];
     weeks[w] = old?.status == 'postevent' && w < current - 1 ? old : (await scoreboard(token, key, w)).out;
   }
+  const sfRS = (await loadSeasonFile(origin).catch(() => null))?.regularSeasonWeeks;
   for (const [w, wk] of Object.entries(weeks)) {
     const old = prev.leagueKey == key && prev.weeks?.[w];
     if (wk.status == 'preevent' && +w != current) continue;
     wk.box = old?.box && old.status == 'postevent' && wk === old ? old.box : await boxScores(token, key, w, wk.teams);
+    if (+w > (sfRS ?? 14) && !(wk === old && old.byes)) wk.byes = await byeScores(token, key, w, wk.teams);
   }
   const sf = await loadSeasonFile(origin).catch(() => null);
   if (weeks[current]) await addLiveProj(weeks[current], current, meta.season, origin, sf?.live?.leftGame);

@@ -532,6 +532,8 @@ export function mergeYahoo(S, Y) {
       S.schedule[w] = Wk.matchups;
       PO.weeks[w] = { status: Wk.status, kinds: Wk.kinds || Wk.matchups.map(() => 'playoffs') };
       if (Wk.status == 'postevent') PO.scores[w] = Object.fromEntries(inWeek(w).map(m => [m, Wk.teams[m].pts]));
+      // The teams with no game that week (byeScores): [points, on-pace PROJ or null], for Gameday's Byes card.
+      if (Wk.byes && Object.keys(Wk.byes).length) (PO.byes ||= {})[w] = Object.fromEntries(Object.entries(Wk.byes).map(([m, b]) => [m, [b.pts, Wk.status == 'midevent' ? b.live ?? null : null]]));
       continue;
     }
     if (!S.schedule[w] && Wk.matchups?.length == S.managers.length / 2) S.schedule[w] = Wk.matchups;

@@ -1580,6 +1580,21 @@ class Component extends DCLogic {
       const toilet = cons.length == 2 && tb ? { heads: [head('Consolation', W2, 1), head('Toilet Bowl', W3, 3)],
         items: [card(cons[0], W2.live, at(1, 1)), card(cons[1], W2.live, at(1, 2)), conn(at(2, '1/3'), H / 2), card(tb, W3.live, at(3, '1/3') + ';align-self:center')], cols: 'minmax(0,1fr) 14px minmax(0,1fr)' } : null;
       return title || toilet ? { title, toilet, hasTitle: !!title, hasToilet: !!toilet } : null; })();
+    // The teams with no game this week (Matt, Dec 20, 2026: "show the teams on bye as well, to see who would
+    // have moved on"): Yahoo still scores their lineups (byeScores). Rows like a matchup's, title side first,
+    // and one line saying which of this week's title games each bye's score would have won.
+    const byeCard = (() => { const B = S.tab == 'Gameday' && gdWk > RW ? D.playoffs?.byes?.[gdWk] : null; if (!B || !BR?.seeds) return null;
+      const live = gdWk == LW && !!LIVE?.scores, val = m => B[m][1] ?? B[m][0];
+      const ms = Object.keys(B).filter(m => MGR.includes(m)).sort((a, b) => (BR.seeds[a] || 99) - (BR.seeds[b] || 99)); if (!ms.length) return null;
+      const kinds = D.playoffs?.weeks?.[gdWk]?.kinds || [], games = (D.schedule[gdWk] || []).filter((g, i) => kinds[i] == 'playoffs');
+      const playing = games.flat(), their = m => live ? (LIVE.scores[m] || [0, 0])[1] : D.playoffs?.scores?.[gdWk]?.[m] ?? null;
+      const and = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
+      const lines = gdWk == RW + 1 ? ms.filter(m => BR.seeds[m] <= 2 && playing.length).map(m => { const beat = playing.filter(o => their(o) != null && val(m) > their(o));
+        return beat.length == playing.length ? `${m} would beat all ${playing.length}` : beat.length ? `${m} would beat ${and(beat)}` : `${m} would lose to all ${playing.length}`; }) : [];
+      const note = lines.length ? (live ? 'On pace, ' : 'On these scores, ') + lines.join('; ') + '.' : '';
+      return { colNow: live ? 'Now' : '', colScore: live && ms.some(m => B[m][1] != null) ? 'Proj' : live ? 'Now' : 'Final', note, hasNote: !!note,
+        rows: ms.map(m => ({ m, init: INIT[m], color: col(m), info: `Seed ${BR.seeds[m]} · ${rec(m, NF)}`, now: live && B[m][1] != null ? f2(B[m][0]) : '', score: f2(val(m)),
+          open: () => { this.setState({ tab: 'Teams', team: m }); window.scrollTo(0, 0); } })) }; })();
     const pathOf = m => { const n = nextOf(m); return n ? `Week ${n.w} ${n.label.toLowerCase()} vs ${n.opp}${n.win == null ? '' : ` · ${oddsPct(n.win)} to win`}` : ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
@@ -2014,6 +2029,7 @@ class Component extends DCLogic {
       // Playoff weeks link to the title odds and bracket on the week line (Matt, Dec 20, 2026); the time drops
       // "Scores" there so the line still fits a phone.
       gdPO, gdRace: gdRace || { rows: [], king: [] }, gdAhead, hasGdAhead: gdAhead.length > 0, brTree: brTree || {}, hasBrTree: !!brTree, gdRound: gdPO ? ROUND[gdWk] || 'Playoffs' : 'Matchups',
+      byeCard: byeCard || { rows: [] }, hasByeCard: !!byeCard,
       gdByes: gdPO && gdWk == RW + 1 ? Object.entries(BR.seeds).filter(([, n]) => n <= 2).sort((a, b) => a[1] - b[1]).map(([m]) => m).join(' and ') : '',
       poLink: wk > RW && !!BR, toPlayoffs: () => { this.setState({ tab: 'Season', seasonView: 'Playoffs', sheet: null }); window.scrollTo(0, 0); },
       scoresAsOf: wk == LW && LIVE?.asOf ? (wk > RW && BR ? asOfLabel(LIVE.asOf).replace('Scores as of', 'As of') : asOfLabel(LIVE.asOf)) : '', hasAsOf: wk == LW && !!LIVE?.asOf,
