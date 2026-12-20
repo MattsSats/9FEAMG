@@ -127,9 +127,11 @@ async function espnWeekProj(season, w) {
 }
 // Players hurt mid-game (Matt, Nov 15, 2026), from ESPN's play-by-play for each game in progress: Yahoo
 // often tags a player Q or nothing for a while after he leaves. Each player's latest injury note wins:
-// "LV-B.Bowers was injured during the play." or "** Injury Update: ... is out for the game / will not
-// return / is questionable to return" means out; "... has returned to the game." means back.
-// Keys are 'LV|b|bowers' (team, first initial, last name); the answer is { key: { s: 'out' | 'back', at } },
+// Three strengths of note (Matt, Dec 20, 2026; before, every one of them meant out): "LV-B.Bowers was
+// injured during the play." with no ruling yet is 'hurt'; "... is probable / questionable / doubtful to return"
+// is 'p' / 'q' / 'd'; "... is out for the game / has been ruled out / will not return" is 'out'; "... has
+// returned to the game." is 'back'. RETURN_ODDS says how much of his remaining projection each one counts.
+// Keys are 'LV|b|bowers' (team, first initial, last name); the answer is { key: { s, at } },
 // at the play's wall-clock time (ms), so a manual report (season.js live.leftGame) can be weighed against it.
 // ESPN's play text uses the league's own team codes for a few teams (ARZ, BLT, CLV, HST, LA).
 const PBP_TEAM = { WSH: 'WAS', ARZ: 'ARI', BLT: 'BAL', CLV: 'CLE', HST: 'HOU', LA: 'LAR' };
@@ -139,9 +141,12 @@ export function injuryNotes(summary) {
   const plays = [...(summary?.drives?.previous || []), ...(summary?.drives?.current ? [summary.drives.current] : [])]
     .flatMap(d => d.plays || []).sort((a, b) => +a.sequenceNumber - +b.sequenceNumber);
   const out = {}, re = /\b([A-Z]{2,3})-([A-Za-z']+)\.\s?([A-Z][A-Za-z'-]*\.?(?: [A-Z][A-Za-z'-]*\.?){0,2}) (was injured during the play|has returned to the game|is out for the game|has been ruled out|will not return|is (?:questionable|doubtful|probable) to return)/g;
-  for (const p of plays) for (const m of String(p.text || '').matchAll(re)) out[injKey(m[1], m[2], m[3])] = { s: /returned/.test(m[4]) ? 'back' : 'out', at: Date.parse(p.wallclock || p.modified) || 0 };
+  for (const p of plays) for (const m of String(p.text || '').matchAll(re)) out[injKey(m[1], m[2], m[3])] = { s: /returned/.test(m[4]) ? 'back' : /injured/.test(m[4]) ? 'hurt' : /probable/.test(m[4]) ? 'p' : /questionable/.test(m[4]) ? 'q' : /doubtful/.test(m[4]) ? 'd' : 'out', at: Date.parse(p.wallclock || p.modified) || 0 };
   return out;
 }
+// The chance a player hurt mid-game comes back, by ESPN's latest note: his remaining projection counts at
+// this share, and the win odds add the spread (a return is all or nothing).
+export const RETURN_ODDS = { hurt: 0.5, p: 0.75, q: 0.35, d: 0.15, out: 0 };
 const playerKey = (name, nfl) => { const w = String(name).split(' '); return injKey(nfl, w[0], w.slice(1).join(' ')); };
 // leftGame: season.js live.leftGame, { 'Brock Bowers': '2026-11-15T16:05-06:00' }: players Matt reported leaving
 // their game before ESPN logged it (Nov 15, 2026). Each counts as out from that time unless ESPN logs a later
@@ -186,7 +191,9 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     const rows = Object.values(wk.box).flatMap(t => [...t.starters, ...t.bench]);
     const stateOf = r => { const n = notes[playerKey(r[1], r[2])], man = Date.parse(leftGame?.[r[1]]);
       return man && (!n || man >= n.at) ? 'out' : n?.s; };
-    wk.hurt = rows.filter(r => stateOf(r) == 'out').map(r => r[1]);
+    // wk.hurtNote: each one's latest note ('hurt', 'p', 'q', 'd', 'out'), for the sheet's label and RETURN_ODDS.
+    const noteOf = {}; for (const r of rows) { const s = stateOf(r); if (s && s != 'back') noteOf[r[1]] = s; }
+    wk.hurt = Object.keys(noteOf); wk.hurtNote = noteOf;
     wk.back = rows.filter(r => stateOf(r) == 'back').map(r => r[1]);
     const hurt = new Set(wk.hurt), back = new Set(wk.back);
     // The rosters file is for another week (the playoffs): every starter at ESPN's projection for this week.
@@ -196,19 +203,23 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     for (const m of Object.keys(wk.teams)) {
       const players = espnW ? [] : ros.teams?.find(t => t.name == m)?.players || [], starters = wk.box[m]?.starters || [];
       if (!starters.length) continue;
-      let total = 0, known = true;
+      let total = 0, vr = 0, known = true;
       for (const [, name, nfl, pos, pts, , inj] of starters) {
         // Out: hurt mid-game per ESPN, or tagged O or IR by Yahoo unless ESPN says he returned. Counted at his points.
         const p = players.find(x => x.name == name), share = left[String(nfl).toUpperCase()] ?? 1;
-        const out = share > 0 && share < 1 && hurt.has(name) || (inj == 'O' || inj == 'IR') && !back.has(name);
+        // Hurt in his game (ESPN): his remaining projection at RETURN_ODDS for the latest note; out for the game at his points.
+        const mid = share > 0 && share < 1 && hurt.has(name), r = mid ? RETURN_ODDS[noteOf[name]] ?? 0 : 1;
+        const out = mid && r == 0 || (inj == 'O' || inj == 'IR') && !back.has(name);
         // A starter still to play with no Yahoo projection yet (a new add, Nov 8, 2026) counts at ESPN's;
         // with neither, the team keeps Yahoo's own projection rather than counting him at 0.
         const ep = espnW ? espnW(name, pos == 'W/R/T' || pos == 'WRT' ? undefined : pos) : null;
         const proj = espnW ? (ep != null ? Math.max(0, ep) : null) : p?.proj > 0 ? p.proj : p?.espn > 0 ? p.espn : null;
         if (share > 0 && !out && proj == null) { known = false; break; }
-        total += out ? pts : share == 1 ? proj || 0 : pts + (pos == 'DEF' ? 0 : (proj || 0) * share);
+        const rem = out || share == 1 || pos == 'DEF' ? 0 : (proj || 0) * share;
+        total += out ? pts : share == 1 ? proj || 0 : pts + r * rem;
+        vr += r * (1 - r) * rem * rem;
       }
-      if (known) wk.teams[m].live = num(total);
+      if (known) { wk.teams[m].live = num(total); if (vr > 0) wk.teams[m].liveV = num(vr); }
     }
   } catch (e) { console.error('live projections:', e.message); }
 }

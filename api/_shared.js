@@ -429,7 +429,7 @@ export function liveSides(season, rosters = null, now = Date.now(), { best = tru
   };
   const side = m => { const [pnow, proj] = L.scores[m] || [0, 0], I = injOf(m);
     // Never below the points already scored: Yahoo's pregame number can be passed mid-game.
-    return { proj: Math.max(pnow || 0, (proj || pnow || 0) + I.espn - I.cut + (best ? fillOf(m) : 0)), left: proj > 0 ? Math.max(0, proj - (pnow || 0)) / proj : 0, iv: I.v }; };
+    return { proj: Math.max(pnow || 0, (proj || pnow || 0) + I.espn - I.cut + (best ? fillOf(m) : 0)), left: proj > 0 ? Math.max(0, proj - (pnow || 0)) / proj : 0, iv: I.v + (L.hurtV?.[m] || 0) }; };
   return Object.fromEntries(season.managers.map(x => [x.m, side(x.m)]));
 }
 export function matchupOdds(season, rosters = null, now = Date.now(), opts = {}) {
@@ -554,7 +554,9 @@ export function mergeYahoo(S, Y) {
       S.live = { status: 'Live', ...(same ? S.live : {}), sheetNote: 'Live from Yahoo. Each player is tagged Final, Live or proj.', week: live, playerPoints: pp, asOf: Y.syncedAt, ...(inProgress ? { inProgress } : {}),
         ...(Wk.clock ? { clock: Wk.clock } : {}), ...(Wk.box ? { box: Wk.box } : {}),
         // Wk.hurt / Wk.back (addLiveProj, ESPN's play-by-play): players who left their game, and ones who returned.
-        ...(Wk.hurt ? { hurt: Wk.hurt, back: Wk.back || [] } : {}),
+        ...(Wk.hurt ? { hurt: Wk.hurt, back: Wk.back || [], hurtNote: Wk.hurtNote || {} } : {}),
+        // hurtV (Dec 20, 2026): the spread a hurt player's maybe-return adds to each team's PROJ, for the win odds.
+        hurtV: Object.fromEntries(inWeek(live).filter(m => Wk.teams[m].liveV > 0).map(m => [m, Wk.teams[m].liveV])),
         scores: Object.fromEntries(inWeek(live).map(m => [m, [Wk.teams[m].pts, Wk.teams[m].live ?? Wk.teams[m].proj]])) };
     }
   } else if (S.live && Y.weeks[S.live.week]?.status == 'postevent' && full(S.live.week)) S.live = null;

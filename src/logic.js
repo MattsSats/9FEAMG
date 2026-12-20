@@ -8,6 +8,8 @@
 // Everything computed from the season data (data/season.js, with Yahoo's sync and live read on top).
 // derive() sets it at load, and again when the game-day poll brings new numbers for the same week, so
 // the page redraws in place instead of reloading (Matt, Oct 31, 2026).
+// What a hurt player's row says, by ESPN's latest note (Dec 20, 2026; addLiveProj's RETURN_ODDS).
+const HURT_SUB = { hurt: 'hurt · no ruling', p: 'P to return', q: 'Q to return', d: 'D to return', out: 'out for game' };
 let STAND, D, MGR, INIT, HUE, SC, NF, LIVE, LW, NEXT, LIVEPTS, PLAYING, LIVE_STARTED, HOME_WK, BOOTH_WK, PPROJ, PAIRS, PROJ, ST, WIN, PO, BR, RW, LASTDONE;
 function derive() {
   D = mergeYahoo(mergeYahoo(window.SEASON, window.YAHOO), window.YAHOO_LIVE);
@@ -864,7 +866,7 @@ class Component extends DCLogic {
       // for his own team and the clock.
       const clk = ck ? (ck.h ? 'Half' : (ck.q >= 5 ? 'OT' : 'Q' + ck.q) + (ck.c && !ck.h ? ' ' + ck.c : '')) : '';
       const bar = clk ? { clk: ' · ' + clk, clkShort: String(p.nfl || '').toUpperCase() + ' ' + clk, hasClk: true } : {};
-      return { ...c, ...bar, num: f2(p.pts ?? 0), numCls: state, sub: state == 'hurt' ? 'left game' : p.proj != null ? 'of ' + f1(+p.proj) : 'live', subCls: state == 'hurt' ? 'neg' : '' };
+      return { ...c, ...bar, num: f2(p.pts ?? 0), numCls: state, sub: state == 'hurt' ? HURT_SUB[LIVE?.hurtNote?.[p.name]] || 'left game' : p.proj != null ? 'of ' + f1(+p.proj) : 'live', subCls: state == 'hurt' ? 'neg' : '' };
     }
     if (state == 'none') return { ...c, num: '—', numCls: 'none', sub: '', subCls: '' };
     const pts = p.pts ?? 0, d = p.proj == null ? null : pts - p.proj;
