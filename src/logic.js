@@ -1454,7 +1454,7 @@ class Component extends DCLogic {
     const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {}, role: 'presentation', tab: '-1', cls: '', cursor: 'default' });
     // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
     const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
-    const poRounds = (bracketPlan(D, BR, gameOdds) || null)?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.live ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
+    const PLAN = bracketPlan(D, BR, gameOdds) || null, poRounds = PLAN?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.live ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
       games: r.games.map(x => { const side = (m, sc) => typeof m == 'string' ? bSide(m, sc, x.winner ? x.winner == m : null) : phSide(m.ph);
         return { raw: { label: x.label, a: typeof x.a == 'string' ? x.a : null, b: typeof x.b == 'string' ? x.b : null, phA: x.a?.ph, phB: x.b?.ph, done: !!x.winner, pa: x.pa },
           label: x.label + (x.pa == null ? '' : ` · ${x.pa >= 0.5 ? x.a : x.b} ${oddsPct(Math.max(x.pa, 1 - x.pa))}`), a: side(x.a, x.sa), b: side(x.b, x.sb) }; }) })) || null;
@@ -1539,6 +1539,45 @@ class Component extends DCLogic {
           open: () => { this.setState({ tab: 'Teams', team: m }); window.scrollTo(0, 0); } })),
         king: king.map(m => ({ m, init: INIT[m], color: col(m), pct: poCell(T[m], 'king') })), hasKing: king.length > 0 }; })();
     const gdAhead = !gdPO ? [] : (poRounds || []).filter(r => r.w > gdWk);
+    // The bracket drawn as a bracket on Gameday (Matt, Dec 20, 2026): quarterfinals (with the byes) into the
+    // semifinals into the final, joined by lines, and the Toilet Bowl side's two games into the Toilet Bowl.
+    // Cards are a fixed height so the connectors (.brk-c) meet each card's middle. Each team shows its points
+    // once its game has them, else its chance to win; phones show only the chance (.brk-w / .brk-n).
+    const brTree = (() => { if (!gdPO || !PLAN) return null;
+      const R = w => PLAN.find(r => r.w == w), W1 = R(RW + 1), W2 = R(RW + 2), W3 = R(RW + 3); if (!W1 || !W2 || !W3) return null;
+      const lst = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' or ' + l.at(-1);
+      const PH = { 'Semifinal winner': 'Winner', 'Consolation loser': 'Loser', 'Lowest seed left': 'Lowest seed', 'Other quarterfinal winner': 'QF winner' };
+      const phTxt = ph => { const ns = ph.split(/, | or /).map(n => BR.seeds[n]); return ns.every(Boolean) ? lst(ns.sort((a, b) => a - b).map(n => '#' + n)) : PH[ph] || ph; };
+      const phShort = ph => { const ns = ph.split(/, | or /).map(n => BR.seeds[n]).sort((a, b) => a - b); return ns.length > 1 && ns.every(Boolean) && ns.at(-1) - ns[0] == ns.length - 1 ? `#${ns[0]}–${ns.at(-1)}` : phTxt(ph); };
+      const row = (x, sc, g, isA, live) => { if (typeof x != 'string') return { n: '', m: phTxt(x.ph), mn: phShort(x.ph), init: '?', color: 'var(--line)', fg: 'var(--muted)', weight: 500, wide: '', narrow: '', open: () => {}, role: 'presentation', tab: '-1', cursor: 'default', cls: '' };
+        const win = g.winner ? g.winner == x : null, p = g.pa == null ? null : isA ? g.pa : 1 - g.pa, hasSc = sc != null && (!!g.winner || live);
+        return { n: BR.seeds[x] ?? '', m: x, mn: x, init: INIT[x], color: col(x), fg: win === false ? 'var(--muted)' : 'var(--ink)', weight: win === false ? 500 : win ? 700 : 600,
+          wide: hasSc ? f2(sc) : p != null ? oddsPct(p) : '', narrow: !g.winner && p != null ? oddsPct(p) : '', role: 'button', tab: '0', cursor: 'pointer', cls: 'hov',
+          open: () => { this.setState({ tab: 'Teams', team: x }); window.scrollTo(0, 0); } }; };
+      const card = (g, live, pos) => ({ card: true, pos, a: row(g.a, g.sa, g, true, live), b: row(g.b, g.sb, g, false, live) });
+      const bye = (m, pos) => ({ card: true, pos, a: row(m, null, {}, true, false), b: { n: '', m: 'Bye', mn: 'Bye', init: '', color: 'transparent', fg: 'var(--muted)', weight: 500, wide: '', narrow: '', open: () => {}, role: 'presentation', tab: '-1', cursor: 'default', cls: '' } });
+      const conn = (pos, h) => ({ conn: true, pos: pos + `;margin:${h}px 0` });
+      const H = 62, GAP = 8, at = (c, r) => `grid-column:${c};grid-row:${r}`;
+      const qf = W1.games.filter(g => g.label == 'Quarterfinal'), sf = W2.games.filter(g => g.label == 'Semifinal'), fin = W3.games.find(g => g.label == 'Championship');
+      const cons = W2.games.filter(g => g.label == 'Consolation'), tb = W3.games.find(g => g.label == 'Toilet Bowl');
+      const head = (t, w, c) => ({ t, w: `Week ${w.w}` + (w.live ? ' · live' : ''), pos: `grid-column:${c}` });
+      let title = null;
+      if (qf.length == 2 && sf.length == 2 && fin) {
+        // Each semifinal's top seed sat out Week 15; its quarterfinal is the one its opponent came from, or
+        // before that's known the one that pairs with it when the favorites win (1 with 4 v 5, 2 with 3 v 6).
+        const topOf = g => [g.a, g.b].filter(m => typeof m == 'string' && BR.seeds[m] <= 2)[0];
+        const has = (g, m) => g.a == m || g.b == m, used = new Set();
+        const src = sf.map(g => { const o = [g.a, g.b].find(m => typeof m == 'string' && BR.seeds[m] > 2), q = o ? qf.find(x => has(x, o)) : null; if (q) used.add(q); return q; });
+        sf.forEach((g, i) => { if (!src[i]) { const top = BR.seeds[topOf(g)], q = qf.filter(x => !used.has(x)).sort((x, y) => (top == 1 ? -1 : 1) * (Math.min(BR.seeds[x.a] ?? 99, BR.seeds[x.b] ?? 99) - Math.min(BR.seeds[y.a] ?? 99, BR.seeds[y.b] ?? 99)))[0]; src[i] = q; used.add(q); } });
+        const items = [];
+        sf.forEach((g, i) => { const t = topOf(g); items.push(t ? bye(t, at(1, 2 * i + 1)) : { card: false, pos: at(1, 2 * i + 1) }, card(src[i], W1.live, at(1, 2 * i + 2)),
+          conn(at(2, `${2 * i + 1}/${2 * i + 3}`), H / 2), card(g, W2.live, at(3, `${2 * i + 1}/${2 * i + 3}`) + ';align-self:center')); });
+        items.push(conn(at(4, '1/5'), H + GAP / 2), card(fin, W3.live, at(5, '1/5') + ';align-self:center'));
+        title = { heads: [head('Quarterfinals', W1, 1), head('Semifinals', W2, 3), head('Final', W3, 5)], items, cols: 'minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr)' };
+      }
+      const toilet = cons.length == 2 && tb ? { heads: [head('Consolation', W2, 1), head('Toilet Bowl', W3, 3)],
+        items: [card(cons[0], W2.live, at(1, 1)), card(cons[1], W2.live, at(1, 2)), conn(at(2, '1/3'), H / 2), card(tb, W3.live, at(3, '1/3') + ';align-self:center')], cols: 'minmax(0,1fr) 14px minmax(0,1fr)' } : null;
+      return title || toilet ? { title, toilet, hasTitle: !!title, hasToilet: !!toilet } : null; })();
     const pathOf = m => { const n = nextOf(m); return n ? `Week ${n.w} ${n.label.toLowerCase()} vs ${n.opp}${n.win == null ? '' : ` · ${oddsPct(n.win)} to win`}` : ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
@@ -1972,7 +2011,7 @@ class Component extends DCLogic {
       heroMine,
       // Playoff weeks link to the title odds and bracket on the week line (Matt, Dec 20, 2026); the time drops
       // "Scores" there so the line still fits a phone.
-      gdPO, gdRace: gdRace || { rows: [], king: [] }, gdAhead, hasGdAhead: gdAhead.length > 0, gdRound: gdPO ? ROUND[gdWk] || 'Playoffs' : 'Matchups',
+      gdPO, gdRace: gdRace || { rows: [], king: [] }, gdAhead, hasGdAhead: gdAhead.length > 0, brTree: brTree || {}, hasBrTree: !!brTree, gdRound: gdPO ? ROUND[gdWk] || 'Playoffs' : 'Matchups',
       gdByes: gdPO && gdWk == RW + 1 ? Object.entries(BR.seeds).filter(([, n]) => n <= 2).sort((a, b) => a[1] - b[1]).map(([m]) => m).join(' and ') : '',
       poLink: wk > RW && !!BR, toPlayoffs: () => { this.setState({ tab: 'Season', seasonView: 'Playoffs', sheet: null }); window.scrollTo(0, 0); },
       scoresAsOf: wk == LW && LIVE?.asOf ? (wk > RW && BR ? asOfLabel(LIVE.asOf).replace('Scores as of', 'As of') : asOfLabel(LIVE.asOf)) : '', hasAsOf: wk == LW && !!LIVE?.asOf,
