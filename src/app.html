@@ -1800,13 +1800,13 @@ button{font-family:inherit;color:inherit}
         <sc-for list="{{ rd.games }}" as="g" hint-placeholder-count="2">
           <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px 4px">
             <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accentInk)">{{ g.label }}</div>
-            <div sc-camel-on-click="{{ g.a.open }}" class="hov" tabindex="0" role="button" style="display:grid;grid-template-columns:18px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;cursor:pointer">
+            <div sc-camel-on-click="{{ g.a.open }}" class="{{ g.a.cls }}" tabindex="{{ g.a.tab }}" role="{{ g.a.role }}" style="display:grid;grid-template-columns:18px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;cursor:{{ g.a.cursor }}">
               <span style="font-family:'Big Shoulders Display';font-weight:800;font-size:17px;color:var(--muted)">{{ g.a.n }}</span>
               <div class="crest" style="width:26px;height:26px;background:{{ g.a.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:11px;flex:none"><span class="ini" data-i="{{ g.a.init }}">{{ g.a.init }}</span></div>
               <span style="font-weight:{{ g.a.weight }};font-size:15px;color:{{ g.a.fg }}">{{ g.a.m }}</span>
               <span style="font-family:'JetBrains Mono';font-size:13px;font-weight:{{ g.a.weight }};color:{{ g.a.fg }}">{{ g.a.score }}</span>
             </div>
-            <div sc-camel-on-click="{{ g.b.open }}" class="hov" tabindex="0" role="button" style="display:grid;grid-template-columns:18px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer">
+            <div sc-camel-on-click="{{ g.b.open }}" class="{{ g.b.cls }}" tabindex="{{ g.b.tab }}" role="{{ g.b.role }}" style="display:grid;grid-template-columns:18px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:{{ g.b.cursor }}">
               <span style="font-family:'Big Shoulders Display';font-weight:800;font-size:17px;color:var(--muted)">{{ g.b.n }}</span>
               <div class="crest" style="width:26px;height:26px;background:{{ g.b.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:11px;flex:none"><span class="ini" data-i="{{ g.b.init }}">{{ g.b.init }}</span></div>
               <span style="font-weight:{{ g.b.weight }};font-size:15px;color:{{ g.b.fg }}">{{ g.b.m }}</span>

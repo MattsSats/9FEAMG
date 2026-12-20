@@ -672,8 +672,15 @@ export function bracketPlan(season, BR = playoffBracket(season), odds = null) {
   const wk = {};
   for (const w of W) if (BR.weeks[w]) wk[w] = BR.weeks[w].map(g => ({ label: g.label, a: g.a, b: g.b, g }));
   wk[W[0]] ||= [[3, 6], [4, 5]].map(([x, y]) => G('Quarterfinal', bySeed[x], bySeed[y]));
-  if (!wk[W[1]]) { const ws = wk[W[0]].filter(x => x.label == 'Quarterfinal').map(won), f = ws.every(Boolean) ? [bySeed[1], bySeed[2], ...ws].sort(bySd) : null;
-    wk[W[1]] = [...(f ? [G('Semifinal', f[0], f[3]), G('Semifinal', f[1], f[2])] : [G('Semifinal', bySeed[1], { ph: 'Lowest seed left' }), G('Semifinal', bySeed[2], { ph: 'Other quarterfinal winner' })]),
+  // The semifinals before Yahoo has them: each top seed's opponent is whoever it would face for every way the
+  // quarterfinals still to finish can go ("Tristan, Colin or Pablo"), a team once that's one name.
+  if (!wk[W[1]]) { const qf = wk[W[0]].filter(x => x.label == 'Quarterfinal'), ws = qf.map(won), f = ws.every(Boolean) ? [bySeed[1], bySeed[2], ...ws].sort(bySd) : null;
+    const opp = { [bySeed[1]]: new Set(), [bySeed[2]]: new Set() };
+    if (!f && qf.length == 2) for (const a of ws[0] ? [ws[0]] : [qf[0].a, qf[0].b]) for (const b of ws[1] ? [ws[1]] : [qf[1].a, qf[1].b]) {
+      const four = [bySeed[1], bySeed[2], a, b].sort(bySd); opp[four[0]].add(four[3]); opp[four[1]].add(four[2]); }
+    const list = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' or ' + l.at(-1);
+    const vs = (top, ph) => opp[top].size == 1 ? [...opp[top]][0] : opp[top].size ? { ph: list([...opp[top]].sort(bySd)) } : { ph };
+    wk[W[1]] = [...(f ? [G('Semifinal', f[0], f[3]), G('Semifinal', f[1], f[2])] : [G('Semifinal', bySeed[1], vs(bySeed[1], 'Lowest seed left')), G('Semifinal', bySeed[2], vs(bySeed[2], 'Other quarterfinal winner'))]),
       G('Consolation', bySeed[7], bySeed[10]), G('Consolation', bySeed[8], bySeed[9])]; }
   if (!wk[W[2]]) { const sw = wk[W[1]].filter(x => x.label == 'Semifinal').map(won).filter(Boolean).sort(bySd), cl = wk[W[1]].filter(x => x.label == 'Consolation').map(lost).filter(Boolean).sort(bySd);
     wk[W[2]] = [G('Championship', sw[0] || { ph: 'Semifinal winner' }, sw[1] || { ph: 'Semifinal winner' }), G('Toilet Bowl', cl[0] || { ph: 'Consolation loser' }, cl[1] || { ph: 'Consolation loser' })]; }

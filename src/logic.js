@@ -1442,14 +1442,14 @@ class Component extends DCLogic {
     const seedOf = n => { const s = ST[n - 1]; return { n, m: s.m, init: INIT[s.m], color: col(s.m), wl: s.w + '–' + s.l, open: () => { this.setState({ tab: 'Teams', team: s.m }); window.scrollTo(0, 0); } }; };
     // Once Yahoo has playoff games (playoffBracket): each playoff week's games with their round and
     // score (points so far in the live week), the Week 15 byes, and the final places once Week 17 is in.
-    const bSide = (m, sc, win) => ({ n: BR?.seeds?.[m] ?? '', m, init: INIT[m], color: col(m), score: sc == null ? '' : f2(sc), weight: win === false ? 500 : 700, fg: win === false ? 'var(--muted)' : 'var(--ink)',
+    const bSide = (m, sc, win) => ({ role: 'button', tab: '0', cls: 'hov', cursor: 'pointer', n: BR?.seeds?.[m] ?? '', m, init: INIT[m], color: col(m), score: sc == null ? '' : f2(sc), weight: win === false ? 500 : 700, fg: win === false ? 'var(--muted)' : 'var(--ink)',
       open: () => { this.setState({ tab: 'Teams', team: m }); window.scrollTo(0, 0); } });
     // The whole bracket (Matt, Dec 20, 2026): every playoff week, Yahoo's games where it has them, else the
     // games the rules set up (the semifinals reseed: the top seed left plays the lowest), with a placeholder
     // where a team isn't known yet. Each game still to finish carries its favorite's odds on its label line:
     // the win odds in the live week, else the title odds' levels (pairOdds).
     const BO = S.tab == 'Season' ? this.titleOdds() : null;
-    const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {} });
+    const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {}, role: 'presentation', tab: '-1', cls: '', cursor: 'default' });
     // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
     const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
     const poRounds = (bracketPlan(D, BR, gameOdds) || null)?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.live ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
@@ -1521,7 +1521,7 @@ class Component extends DCLogic {
     const poCell = (o, k) => k == 'king' ? (BR.king == o.m ? 'King' : o.kingOut ? '–' : oddsPct(o.king)) : o[k] == 1 ? 'In' : !o.alive ? 'Out' : oddsPct(o[k]);
     // A team's next game in the bracket, with its chance to win when both sides are known.
     const pathOf = m => { for (const r of poRounds || []) for (const g of r.games) { const x = g.raw; if (x.done || (x.a != m && x.b != m)) continue;
-      const o = x.a == m ? x.b : x.a; return `Week ${r.w} ${x.label.toLowerCase()} vs ${o || (x.a == m ? x.phB : x.phA).toLowerCase()}${x.pa == null ? '' : ` · ${oddsPct(x.a == m ? x.pa : 1 - x.pa)} to win`}`; }
+      const o = x.a == m ? x.b : x.a; return `Week ${r.w} ${x.label.toLowerCase()} vs ${o || (ph => /^(Lowest|Other|Semifinal|Consolation) /.test(ph) ? ph.toLowerCase() : ph)(x.a == m ? x.phB : x.phA)}${x.pa == null ? '' : ` · ${oddsPct(x.a == m ? x.pa : 1 - x.pa)} to win`}`; }
       return ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
