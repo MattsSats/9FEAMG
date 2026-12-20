@@ -1450,35 +1450,23 @@ class Component extends DCLogic {
     // the win odds in the live week, else the title odds' levels (pairOdds).
     const BO = S.tab == 'Season' ? this.titleOdds() : null;
     const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {} });
-    const poRounds = BR && NF >= RW ? (() => {
-      const sd = BR.seeds, bySeed = Object.fromEntries(Object.entries(sd).map(([m, n]) => [n, m])), W = [RW + 1, RW + 2, RW + 3];
-      const winOfG = x => x.g?.winner || null, loseOfG = x => x.g?.winner ? (x.g.winner == x.g.a ? x.g.b : x.g.a) : null, G = (label, a, b) => ({ label, a, b });
-      const wk = {};
-      for (const w of W) if (BR.weeks[w]) wk[w] = BR.weeks[w].map(g => ({ label: g.label, a: g.a, b: g.b, g }));
-      wk[W[0]] ||= [[3, 6], [4, 5]].map(([x, y]) => G('Quarterfinal', bySeed[x], bySeed[y]));
-      if (!wk[W[1]]) { const ws = wk[W[0]].filter(x => x.label == 'Quarterfinal').map(winOfG), f = ws.every(Boolean) ? [bySeed[1], bySeed[2], ...ws].sort((x, y) => sd[x] - sd[y]) : null;
-        wk[W[1]] = [...(f ? [G('Semifinal', f[0], f[3]), G('Semifinal', f[1], f[2])] : [G('Semifinal', bySeed[1], { ph: 'Lowest seed left' }), G('Semifinal', bySeed[2], { ph: 'Other quarterfinal winner' })]),
-          G('Consolation', bySeed[7], bySeed[10]), G('Consolation', bySeed[8], bySeed[9])]; }
-      if (!wk[W[2]]) { const sw = wk[W[1]].filter(x => x.label == 'Semifinal').map(winOfG).sort((x, y) => sd[x] - sd[y]), cl = wk[W[1]].filter(x => x.label == 'Consolation').map(loseOfG).sort((x, y) => sd[x] - sd[y]);
-        wk[W[2]] = [G('Championship', sw[0] || { ph: 'Semifinal winner' }, sw[1] || { ph: 'Semifinal winner' }), G('Toilet Bowl', cl[0] || { ph: 'Consolation loser' }, cl[1] || { ph: 'Consolation loser' })]; }
-      const top = x => Math.min(...[x.a, x.b].map(m => typeof m == 'string' ? sd[m] : 99)), champ = x => ['Toilet Bowl', 'Consolation', '7th place'].includes(x.label) ? 1 : 0;
-      return W.map(w => { const lv = w == LW && !doneWk(w) ? LIVE?.scores : null;
-        return { w, title: `Week ${w}` + (lv ? ' · live' : ''), byes: w == RW + 1 ? MGR.filter(m => sd[m] <= 2).sort((x, y) => sd[x] - sd[y]).map(m => bSide(m, null, null)) : [],
-          games: [...wk[w]].sort((x, y) => champ(x) - champ(y) || top(x) - top(y)).map(x => { const g = x.g, known = typeof x.a == 'string' && typeof x.b == 'string';
-            const pa = !known || g?.winner ? null : lv ? winOf(S.rosters)[x.a + '|' + x.b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[x.b + '|' + x.a]) : BO?.now ? pairOdds(BO.now, x.a, x.b) : null;
-            const odds = pa == null ? '' : ` · ${pa >= 0.5 ? x.a : x.b} ${oddsPct(Math.max(pa, 1 - pa))}`;
-            const side = (m, sc, win) => typeof m == 'string' ? bSide(m, sc, win) : phSide(m.ph);
-            return { raw: { label: x.label, a: typeof x.a == 'string' ? x.a : null, b: typeof x.b == 'string' ? x.b : null, phA: x.a?.ph, phB: x.b?.ph, done: !!g?.winner, pa }, label: x.label + odds, a: side(x.a, g?.sa ?? lv?.[x.a]?.[0], g?.winner ? g.winner == x.a : null), b: side(x.b, g?.sb ?? lv?.[x.b]?.[0], g?.winner ? g.winner == x.b : null) }; }) }; });
-    })() : null;
+    // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
+    const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
+    const poRounds = (bracketPlan(D, BR, gameOdds) || null)?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.live ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
+      games: r.games.map(x => { const side = (m, sc) => typeof m == 'string' ? bSide(m, sc, x.winner ? x.winner == m : null) : phSide(m.ph);
+        return { raw: { label: x.label, a: typeof x.a == 'string' ? x.a : null, b: typeof x.b == 'string' ? x.b : null, phA: x.a?.ph, phB: x.b?.ph, done: !!x.winner, pa: x.pa },
+          label: x.label + (x.pa == null ? '' : ` · ${x.pa >= 0.5 ? x.a : x.b} ${oddsPct(Math.max(x.pa, 1 - x.pa))}`), a: side(x.a, x.sa), b: side(x.b, x.sb) }; }) })) || null;
     const PLACE = { 1: 'Champion', 2: 'Runner-up', 10: 'Toilet Bowl King' };
     const places = BR?.champion ? Object.entries(BR.places).sort((x, y) => x[1] - y[1]).map(([m, n]) => ({ n, m, title: PLACE[n] || ord(n), init: INIT[m], color: col(m) })) : [];
     const pic = ST.length == 10 && P == 6 ? { sub: BR?.champion ? `Champion: ${BR.champion} · Toilet Bowl King: ${BR.king}` : poRounds ? `Weeks ${RW + 1}–${RW + 3} · Yahoo’s games, later rounds by the bracket’s rules` : NF < RW ? `If the season ended today · through Week ${NF}` : 'The regular season is over: these are the seeds.',
       projected: !poRounds, rounds: poRounds || [], hasRounds: !!poRounds, places, hasPlaces: places.length > 0,
       byes: [seedOf(1), seedOf(2)], qf: [[3, 6], [4, 5]].map(([a, b]) => ({ a: seedOf(a), b: seedOf(b) })), cons: [[7, 10], [8, 9]].map(([a, b]) => ({ a: seedOf(a), b: seedOf(b) })) } : null;
     // Playoff odds (playoffOdds in api/_shared.js) with the change since the week before (this.odds).
-    const OD = S.tab == 'Season' ? this.odds(true) : null, oddsDone = OD?.now?.weeksLeft == 0;
+    // Once the seeds are set the title odds take the table over, so the regular season's odds and scenarios
+    // (40,000 more simulated seasons) aren't worked out there.
+    const poSet = !!BR && NF >= RW, OD = S.tab == 'Season' && !poSet ? this.odds(true) : null, oddsDone = OD?.now?.weeksLeft == 0;
     // Playoff scenarios (playoffScenarios in api/_shared.js), once per set of final scores.
-    const scnKey = S.tab == 'Season' ? JSON.stringify(SC) : null;
+    const scnKey = S.tab == 'Season' && !poSet ? JSON.stringify(SC) : null;
     if (scnKey && this.scnKey != scnKey) { this.scnKey = scnKey; this.scn = playoffScenarios(D); }
     const SCN = scnKey ? this.scn : null;
     // In a team's panel under the exact sentences, for a team still in the race (Matt, Nov 17, 2026), from the simulations:
@@ -1529,14 +1517,16 @@ class Component extends DCLogic {
       });
     // Title odds (Matt, Dec 20, 2026): once the seeds are set, the table plays out the bracket: the title (bar),
     // the final, and the Toilet Bowl crown. Out, In and – only where the games already settle it.
-    const poCell = (o, k) => k == 'king' ? (BR.king == o.m ? 'King' : o.kingOut ? '–' : oddsPct(o.king)) : !o.alive ? 'Out' : o[k] == 1 ? 'In' : oddsPct(o[k]);
+    // A share of exactly 1 is settled by the games (a team in the final stays In there after losing it).
+    const poCell = (o, k) => k == 'king' ? (BR.king == o.m ? 'King' : o.kingOut ? '–' : oddsPct(o.king)) : o[k] == 1 ? 'In' : !o.alive ? 'Out' : oddsPct(o[k]);
     // A team's next game in the bracket, with its chance to win when both sides are known.
     const pathOf = m => { for (const r of poRounds || []) for (const g of r.games) { const x = g.raw; if (x.done || (x.a != m && x.b != m)) continue;
       const o = x.a == m ? x.b : x.a; return `Week ${r.w} ${x.label.toLowerCase()} vs ${o || (x.a == m ? x.phB : x.phA).toLowerCase()}${x.pa == null ? '' : ` · ${oddsPct(x.a == m ? x.pa : 1 - x.pa)} to win`}`; }
       return ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
-        const ch = p && o.alive ? Math.round(o.title * 100) - Math.round(p.title * 100) : p && !o.kingOut ? Math.round(p.king * 100) - Math.round(o.king * 100) : null;
+        // ± is the title odds' change alone, so it means one thing in every row (Toilet Bowl side rows go blank).
+        const ch = p && o.alive ? Math.round(o.title * 100) - Math.round(p.title * 100) : null;
         const lost = Object.entries(BR.weeks).flatMap(([w, gs]) => gs.filter(g => g.winner && (g.a == m || g.b == m) && g.winner != m).map(g => `Lost to ${g.winner} in the Week ${w} ${g.label.toLowerCase()}, ${f2(g.winner == g.a ? g.sa : g.sb)}–${f2(g.winner == g.a ? g.sb : g.sa)}.`));
         const why = [
           pathOf(m) && { k: 'Next', t: pathOf(m) },
@@ -2056,7 +2046,7 @@ class Component extends DCLogic {
       linkHero: e => this.shareLink(location.origin + '/#w' + S.week, '9FEAMG · Week ' + S.week, e),
       linkStandings: e => this.shareLink(location.origin + '/#season', '9FEAMG · Standings', e),
       linkTeam: e => this.shareLink(location.origin + '/#team-' + teamSlug(S.team), '9FEAMG · ' + S.team, e),
-      shotHero: `Week ${wk} · ${wk == LW ? 'Live' : 'Final'}`, shotStandings: `Standings · through week ${NF}`, shotOdds: `Playoff odds · through week ${NF}${OD?.now?.live ? ' + Week ' + LW + ' projections' : ''}`, shotTeam: `${tm} · through week ${NF}`,
+      shotHero: `Week ${wk} · ${wk == LW ? 'Live' : 'Final'}`, shotStandings: `Standings · through week ${NF}`, shotOdds: titleRows ? `Title odds${BO.now.live ? ' · Week ' + LW + ' live' : ''}` : `Playoff odds · through week ${NF}${OD?.now?.live ? ' + Week ' + LW + ' projections' : ''}`, shotTeam: `${tm} · through week ${NF}`,
       toastOn: !!S.toast, toastText: S.toast?.text ?? '', toastAct: !!S.toast?.file,
       toastDo: () => { const f = S.toast?.file; this.setState({ toast: null }); if (f) navigator.share({ files: [f] }).catch(() => {}); }
     };

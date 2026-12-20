@@ -654,7 +654,35 @@ export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, 
   const wonTB = new Set(Object.values(BR.weeks).flat().filter(g => g.side == 'toilet' && g.winner).map(g => g.winner));
   for (const m of MGR) { const o = out[m]; for (const k of ['semis', 'final', 'title', 'king']) o[k] /= sims;
     o.alive = seed(m) <= P && !lostIn[m]; o.kingOut = seed(m) <= P || wonTB.has(m) || !!(BR.king && BR.king != m); }
-  return { teams: out, level: avg, sd: Math.sqrt(2) * Math.sqrt(sd * sd + tau * tau), sims, live: !!LW, liveWeek: LW, seeds: BR.seeds };
+  return { teams: out, level: avg, sd: Math.sqrt(2) * Math.sqrt(sd * sd + tau * tau), sims, live: !!LW, liveWeek: LW, seeds: BR.seeds, king: BR.king };
+}
+// The whole bracket (Matt, Dec 20, 2026), for the playoff picture and its share image: every playoff week,
+// Yahoo's games where it has them (playoffBracket), else the games the rules set up (quarterfinals 3 v 6 and
+// 4 v 5; the semifinals reseed, the top seed left playing the lowest; 7 v 10 and 8 v 9; then the
+// Championship and the Toilet Bowl), with { ph: text } where a team isn't known yet. Returns
+// [{ w, live, byes: [m], games: [{ label, a, b, sa, sb, winner, pa }] }] in each week's order (the title
+// side first, by its best seed): sa and sb are final scores, else the live week's points so far; pa is
+// a's chance to win, from odds(w, a, b, live) when given, for a game still to finish with both teams known.
+// null before the regular season is over.
+export function bracketPlan(season, BR = playoffBracket(season), odds = null) {
+  const R = season.regularSeasonWeeks || 14, NF = Math.max(0, ...season.managers.map(x => (season.scores[x.m] || []).length));
+  if (!BR || NF < R) return null;
+  const sd = BR.seeds, bySeed = Object.fromEntries(Object.entries(sd).map(([m, n]) => [n, m])), W = [R + 1, R + 2, R + 3];
+  const won = x => x.g?.winner || null, lost = x => x.g?.winner ? (x.g.winner == x.g.a ? x.g.b : x.g.a) : null, G = (label, a, b) => ({ label, a, b }), bySd = (x, y) => sd[x] - sd[y];
+  const wk = {};
+  for (const w of W) if (BR.weeks[w]) wk[w] = BR.weeks[w].map(g => ({ label: g.label, a: g.a, b: g.b, g }));
+  wk[W[0]] ||= [[3, 6], [4, 5]].map(([x, y]) => G('Quarterfinal', bySeed[x], bySeed[y]));
+  if (!wk[W[1]]) { const ws = wk[W[0]].filter(x => x.label == 'Quarterfinal').map(won), f = ws.every(Boolean) ? [bySeed[1], bySeed[2], ...ws].sort(bySd) : null;
+    wk[W[1]] = [...(f ? [G('Semifinal', f[0], f[3]), G('Semifinal', f[1], f[2])] : [G('Semifinal', bySeed[1], { ph: 'Lowest seed left' }), G('Semifinal', bySeed[2], { ph: 'Other quarterfinal winner' })]),
+      G('Consolation', bySeed[7], bySeed[10]), G('Consolation', bySeed[8], bySeed[9])]; }
+  if (!wk[W[2]]) { const sw = wk[W[1]].filter(x => x.label == 'Semifinal').map(won).filter(Boolean).sort(bySd), cl = wk[W[1]].filter(x => x.label == 'Consolation').map(lost).filter(Boolean).sort(bySd);
+    wk[W[2]] = [G('Championship', sw[0] || { ph: 'Semifinal winner' }, sw[1] || { ph: 'Semifinal winner' }), G('Toilet Bowl', cl[0] || { ph: 'Consolation loser' }, cl[1] || { ph: 'Consolation loser' })]; }
+  const top = x => Math.min(...[x.a, x.b].map(m => typeof m == 'string' ? sd[m] : 99)), low = x => ['Toilet Bowl', 'Consolation', '7th place'].includes(x.label) ? 1 : 0;
+  return W.map(w => { const live = season.live?.week == w && !BR.weeks[w]?.every(g => g.winner), lv = live ? season.live.scores || {} : {};
+    return { w, live, byes: w == R + 1 ? Object.keys(sd).filter(m => sd[m] <= 2).sort(bySd) : [],
+      games: [...wk[w]].sort((x, y) => low(x) - low(y) || top(x) - top(y)).map(x => { const g = x.g, known = typeof x.a == 'string' && typeof x.b == 'string';
+        return { label: x.label, a: x.a, b: x.b, sa: g?.sa ?? lv[x.a]?.[0] ?? null, sb: g?.sb ?? lv[x.b]?.[0] ?? null, winner: g?.winner || null,
+          pa: known && !g?.winner && odds ? odds(w, x.a, x.b, live) ?? null : null }; }) }; });
 }
 export function pairOdds(BO, a, b) {
   const d = BO.level[a] - BO.level[b], x = d / (BO.sd * Math.SQRT2);

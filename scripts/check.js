@@ -119,7 +119,7 @@ if (OD?.swingWeek) out.push(`Playoff odds by team (Week ${OD.swingWeek} win/loss
   ${m}: ${oddsPct(o.ifWin)}/${oddsPct(o.ifLose)} · ${o.records.filter(r => r.share >= 0.01).map(r => `${r.w}–${r.l} ${oddsPct(r.in)}`).join(', ')} · ${o.root.slice(0, 3).map(r => `${r.a} v ${r.b} ${oddsPct(r.inA)}/${oddsPct(r.inB)}`).join(', ')}`).join(''));
 // Title odds once the seeds are set (bracketOdds): the bracket played out, as the Playoffs view shows them.
 { const BO = bracketOdds(S, { rosters: RL }); if (BO) out.push(`Title odds (semis/final/title · Toilet Bowl King)${BO.live ? ', Week ' + BO.liveWeek + ' live' : ''}: ` + Object.entries(BO.teams).sort((a, b) => b[1].title - a[1].title || a[1].king - b[1].king)
-  .map(([m, o]) => o.alive ? `${m} ${o.semis == 1 ? "In" : oddsPct(o.semis)}/${oddsPct(o.final)}/${oddsPct(o.title)}` : `${m} ${o.kingOut ? 'out' : 'King ' + oddsPct(o.king)}`).join(', ')); }
+  .map(([m, o]) => o.alive || o.final == 1 ? `${m} ${o.semis == 1 ? "In" : oddsPct(o.semis)}/${o.final == 1 ? "In" : oddsPct(o.final)}/${o.title == 1 ? "Champion" : oddsPct(o.title)}` : `${m} ${o.king == 1 && BO.king == m ? 'Toilet Bowl King' : o.kingOut ? 'out' : 'King ' + oddsPct(o.king)}`).join(', ')); }
 const SCN = playoffScenarios(S);
 if (SCN) out.push(`Playoff scenarios (a win or loss means Week ${SCN.week}):` + Object.entries(SCN.teams).map(([m, t]) => `
   ${m}: ${t.lines.join(' ')}`).join(''));

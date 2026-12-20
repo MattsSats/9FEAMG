@@ -9,7 +9,7 @@ import { loadSeason, escapeHtml, hash, anchorFor, describe, BOTS, goTo } from '.
 import { readJson, readData, dataOrigin } from './_yahoo.js';
 import { seasonStats, loadBox, powerRanks } from './_stats.js';
 import { loadTx, wireOf } from './_wire.js';
-import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardCount, awardHeadline, raceText, matchupOdds, bracketOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad, historyBook } from './_shared.js';
+import { lineupIssues, playoffOdds, oddsBase, oddsPct, pickChip, seasonAwards, awardCount, awardHeadline, raceText, matchupOdds, bracketOdds, bracketPlan, pairOdds, pointSources, liveRosters, faabOf, roastOf, playoffBracket, byStandings, paRankLabel, spreadDots, scatterPad, historyBook } from './_shared.js';
 import { C, F, h, fonts, mgrColor, ImageResponse } from './_ogkit.js';
 
 const CHARTS = { luck: 'Luck', xw: 'Expected wins', src: 'Where the points come from', bench: 'Points left on bench', pfpa: 'Points for vs against', ledger: 'Parlay ledger' };
@@ -351,8 +351,8 @@ function oddsOf(season, st, rosters = null) {
   if (BO) {
     const L = season.live, started = L?.week > (season.regularSeasonWeeks || 14) && (Object.keys(L.playerPoints || {}).length > 0 || Object.values(L.scores || {}).some(s => s[0] > 0));
     const prev = started ? bracketOdds(season, { live: false }) : null, look = Object.fromEntries(st.rows.map(r => [r.m, r]));
-    const cell = (o, k) => k == 'king' ? (o.kingOut ? '–' : oddsPct(o.king)) : !o.alive ? 'Out' : o[k] == 1 ? 'In' : oddsPct(o[k]);
-    const rows = Object.entries(BO.teams).map(([m, t]) => ({ m, r: look[m], o: { ...t, playoffs: t.title }, ch: !prev ? null : t.alive ? Math.round(t.title * 100) - Math.round(prev.teams[m].title * 100) : !t.kingOut ? Math.round(prev.teams[m].king * 100) - Math.round(t.king * 100) : null }))
+    const cell = (o, k) => k == 'king' ? (o.king == 1 && o.kingOut === false && BO.king == o.m ? 'King' : o.kingOut ? '–' : oddsPct(o.king)) : o[k] == 1 ? 'In' : !o.alive ? 'Out' : oddsPct(o[k]);
+    const rows = Object.entries(BO.teams).map(([m, t]) => ({ m, r: look[m], o: { ...t, playoffs: t.title }, ch: prev && t.alive ? Math.round(t.title * 100) - Math.round(prev.teams[m].title * 100) : null }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BO.seeds[a.m] - BO.seeds[b.m]);
     return { NF: st.NF, live: BO.live, liveWeek: BO.liveWeek, title: true, heads: ['TITLE', 'FINAL', 'KING'], rows, pct: (o, k) => cell(o, { playoffs: 'title', bye: 'final', toilet: 'king' }[k]) };
   }
@@ -559,14 +559,19 @@ function boothCard(B) {
 // Playoff picture (/s/bracket, Matt, Oct 31, 2026): the bracket if the season ended today, seeded by the
 // standings, or once Yahoo has playoff games the latest playoff week's games with their rounds and
 // scores (playoffBracket), and the champion and the Toilet Bowl King at the end.
-function bracketOf(season, st) {
+function bracketOf(season, st, rosters = null) {
   const BR = playoffBracket(season), look = Object.fromEntries(season.managers.map(x => [x.m, x]));
+  // Once the seeds are set, the whole bracket as the page shows it (bracketPlan, Matt, Dec 20, 2026): every
+  // playoff week, placeholders for teams not known yet, and each game's favorite with its odds.
+  const BO = st.NF >= (season.regularSeasonWeeks || 14) && BR ? bracketOdds(season, { rosters }) : null, MO = BO ? matchupOdds(season, rosters) || [] : [];
+  const gameOdds = (w, a, b, live) => live ? (x => x ? (x.a == a ? x.pa : 1 - x.pa) : null)(MO.find(x => (x.a == a && x.b == b) || (x.a == b && x.b == a))) : pairOdds(BO, a, b);
+  const plan = BO ? bracketPlan(season, BR, gameOdds) : null;
   const seeds = BR?.seeds || Object.fromEntries([...st.rows].sort(byStandings).map((r, i) => [r.m, i + 1]));
   const at = n => Object.keys(seeds).find(m => seeds[m] == n), rec = m => { const r = st.rows.find(x => x.m == m); return r ? `${r.w}–${r.l}` : ''; };
   const ws = Object.keys(BR?.weeks || {}).map(Number).sort((a, b) => a - b), wk = ws.at(-1);
   const pair = (a, b, label, sa, sb) => ({ a: { ...look[a], n: seeds[a], rec: rec(a), score: sa }, b: { ...look[b], n: seeds[b], rec: rec(b), score: sb }, label });
   const games = wk ? BR.weeks[wk].map(g => pair(g.a, g.b, g.label, g.sa ?? season.live?.scores?.[g.a]?.[0], g.sb ?? season.live?.scores?.[g.b]?.[0])) : null;
-  return { NF: st.NF, wk, live: wk && season.live?.week == wk, games, champion: BR?.champion, king: BR?.king,
+  return { NF: st.NF, wk, live: wk && season.live?.week == wk, games, champion: BR?.champion, king: BR?.king, plan, seeds, look,
     byes: [1, 2].map(n => ({ ...look[at(n)], n, rec: rec(at(n)) })),
     champ: [[3, 6], [4, 5]].map(([a, b]) => pair(at(a), at(b), 'Week 15')), toilet: [[7, 10], [8, 9]].map(([a, b]) => pair(at(a), at(b), 'Week 16')) };
 }
@@ -576,12 +581,30 @@ function bracketCard(B) {
   const game = g => h('div', { flexDirection: 'column', padding: '4px 0', borderTop: `1px solid ${C.line}` },
     h('div', { fontFamily: F.mono, fontSize: 15, fontWeight: 600, letterSpacing: 2, color: C.accentInk, marginTop: 4 }, g.label.toUpperCase()), side(g.a), side(g.b));
   const col = (head, kids) => h('div', { flex: 1, flexDirection: 'column' }, h('div', { fontFamily: F.mono, fontSize: 16, fontWeight: 600, letterSpacing: 2, color: C.muted, marginBottom: 4 }, head), ...kids);
-  const body = B.games
+  // The whole bracket: a column a week, compact rows, a placeholder crest where a team isn't known yet. The
+  // 3rd, 5th and 7th place games stay on the page only, so four games at most fit a column.
+  const pSide = (m, sc, win) => typeof m == 'string'
+    ? h('div', { alignItems: 'center', gap: 10, height: 31 }, h('div', { width: 22, fontFamily: F.display, fontSize: 20, fontWeight: 800, color: C.muted }, String(B.seeds[m])), crest(B.look[m], 25),
+        h('div', { flex: 1, fontFamily: F.sans, fontSize: 20, fontWeight: win === false ? 500 : 600, color: win === false ? C.muted : C.ink }, m),
+        h('div', { fontFamily: F.mono, fontSize: 17, fontWeight: 600, color: win === false ? C.muted : C.ink }, sc != null ? sc.toFixed(2) : ''))
+    : h('div', { alignItems: 'center', gap: 10, height: 31 }, h('div', { width: 22 }, ''),
+        h('div', { width: 25, height: 25, borderRadius: 6, background: C.surface2, alignItems: 'center', justifyContent: 'center', fontFamily: F.mono, fontSize: 15, color: C.muted }, '?'),
+        h('div', { flex: 1, fontFamily: F.sans, fontSize: 18, color: C.muted }, m.ph));
+  const pGame = g => h('div', { flexDirection: 'column', padding: '3px 0 2px', borderTop: `1px solid ${C.line}` },
+    h('div', { fontFamily: F.mono, fontSize: 13, fontWeight: 600, letterSpacing: 2, color: C.accentInk, marginTop: 3 }, (g.label + (g.pa == null ? '' : ` · ${g.pa >= 0.5 ? g.a : g.b} ${oddsPct(Math.max(g.pa, 1 - g.pa))}`)).toUpperCase()),
+    pSide(g.a, g.sa, g.winner ? g.winner == g.a : null), pSide(g.b, g.sb, g.winner ? g.winner == g.b : null));
+  const pByes = r => r.byes.length ? [h('div', { flexDirection: 'column', paddingBottom: 3 }, ...r.byes.map(m => h('div', { alignItems: 'center', gap: 10, height: 31 },
+    h('div', { width: 22, fontFamily: F.display, fontSize: 20, fontWeight: 800, color: C.muted }, String(B.seeds[m])), crest(B.look[m], 25),
+    h('div', { flex: 1, fontFamily: F.sans, fontSize: 20, fontWeight: 600, color: C.ink }, m), h('div', { fontFamily: F.mono, fontSize: 15, color: C.muted }, 'BYE'))))] : [];
+  const body = B.plan
+    ? h('div', { gap: 28, marginTop: 10 }, ...B.plan.map(r => h('div', { flex: 1, flexDirection: 'column' },
+        h('div', { fontFamily: F.mono, fontSize: 15, fontWeight: 600, letterSpacing: 2, color: C.muted, marginBottom: 3 }, `WEEK ${r.w}${r.live ? ' · LIVE' : ''}`), ...pByes(r), ...r.games.filter(g => !['3rd place', '5th place', '7th place'].includes(g.label)).slice(0, 4).map(pGame))))
+    : B.games
     ? h('div', { gap: 48, marginTop: 12 }, col(`WEEK ${B.wk}${B.live ? ' · LIVE' : ''}`, B.games.filter((g, i) => i % 2 == 0).map(game)), col(' ', B.games.filter((g, i) => i % 2 == 1).map(game)))
     : h('div', { gap: 48, marginTop: 12 },
         col('CHAMPIONSHIP · WEEKS 15–17', [h('div', { flexDirection: 'column', paddingBottom: 4 }, ...B.byes.map(s => side({ ...s, rec: 'Week 15 bye' }))), ...B.champ.map(game)]),
         col('TOILET BOWL SIDE · WEEKS 16–17', [...B.toilet.map(game), h('div', { fontFamily: F.sans, fontSize: 19, color: C.muted, marginTop: 10, lineHeight: 1.35 }, 'The Week 16 losers meet in the Toilet Bowl for 9th. Its loser is the Toilet Bowl King.')]));
-  return frame(B.champion ? `CHAMPION: ${B.champion.toUpperCase()} · TOILET BOWL KING: ${String(B.king || '').toUpperCase()}` : B.games ? 'THE PLAYOFFS' : `IF THE SEASON ENDED TODAY · THROUGH WEEK ${B.NF}`, 'Playoff picture', null, panel(body, 10));
+  return frame(B.champion ? `CHAMPION: ${B.champion.toUpperCase()} · TOILET BOWL KING: ${String(B.king || '').toUpperCase()}` : B.plan ? 'THE PLAYOFFS · WEEKS 15–17' : B.games ? 'THE PLAYOFFS' : `IF THE SEASON ENDED TODAY · THROUGH WEEK ${B.NF}`, 'Playoff picture', null, panel(body, 10));
 }
 
 // Team page sections (/s/team-tony-awards, -weeks, -h2h; Matt, Nov 16, 2026): the team's awards, its
@@ -781,14 +804,13 @@ async function sectionRoute(url, request, name) {
   if (kind == 'teamsec') { const [box, tx] = await Promise.all([loadBox(url.origin).catch(() => null), loadTx(url.origin).catch(() => null)]); data = teamSecOf(season, seasonStats(season, box), box, tx, tsec[1], tsec[2]); }
   if (kind == 'week') data = weekOf(season, st, +wkm[1]);
   if (kind == 'booth') data = boothOf(season);
-  if (kind == 'odds') {
+  if (kind == 'odds' || kind == 'bracket') {
     // The live week's rosters, as the site reads them, so the card's odds match the page's.
     let rosters = null;
     try { const r = await fetch(new URL('/uploads/9feamg-rosters.json', dataOrigin(url.origin)), { cache: 'no-store' }); rosters = r.ok ? await r.json() : null; } catch { /* Yahoo's projections alone then */ }
     if (rosters) try { rosters = liveRosters(rosters, await readData()); } catch { /* the file's lineups then */ }
-    data = oddsOf(season, st, rosters);
+    data = kind == 'odds' ? oddsOf(season, st, rosters) : bracketOf(season, st, rosters);
   }
-  if (kind == 'bracket') data = bracketOf(season, st);
   if (kind == 'awards') { const [box, tx] = await Promise.all([loadBox(url.origin).catch(() => null), loadTx(url.origin).catch(() => null)]); data = awardsOf(season, box, aws?.[1], tx, st); }
   if (kind == 'wire') { const tx = await loadTx(url.origin); if (!tx) return isImg ? fallback() : Response.redirect(dest, 302); data = wireOf(season, tx, await loadBox(url.origin), name == 'wire-season' ? 'season' : 'week'); }
   if ((kind == 'team' || kind == 'teamsec' || kind == 'week' || kind == 'booth' || kind == 'odds' || kind == 'awards') && !data) return isImg ? fallback() : Response.redirect(dest, 302);
