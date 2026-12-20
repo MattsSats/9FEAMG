@@ -606,7 +606,7 @@ button{font-family:inherit;color:inherit}
 /* Gameday's bracket (Matt, Dec 20, 2026): cards 62px tall so the connectors meet their middles. */
 .brk-g{display:grid;column-gap:0;row-gap:8px;margin-top:8px}
 .brk-h{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accentInk);line-height:1.3}
-.brk-h span{display:block;color:var(--muted);letter-spacing:.04em}
+.brk-h>span{display:block}.brk-h>span:last-child{color:var(--muted);letter-spacing:.04em}
 .brk-h .brk-w{display:inline}.brk-h .brk-n{display:none}
 .brk-card{height:62px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 8px;min-width:0}
 .brk-r{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;height:30px}
