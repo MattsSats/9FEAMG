@@ -9,7 +9,7 @@
 // derive() sets it at load, and again when the game-day poll brings new numbers for the same week, so
 // the page redraws in place instead of reloading (Matt, Oct 31, 2026).
 // What a hurt player's row says, by ESPN's latest note (Dec 20, 2026; addLiveProj's RETURN_ODDS).
-const HURT_SUB = { hurt: 'hurt · no ruling', p: 'P to return', q: 'Q to return', d: 'D to return', out: 'out for game' };
+const HURT_SUB = { hurt: 'no ruling', p: 'P to return', q: 'Q to return', d: 'D to return', out: 'ruled out' };
 let STAND, D, MGR, INIT, HUE, SC, NF, LIVE, LW, NEXT, LIVEPTS, PLAYING, LIVE_STARTED, HOME_WK, BOOTH_WK, PPROJ, PAIRS, PROJ, ST, WIN, PO, BR, RW, LASTDONE;
 function derive() {
   D = mergeYahoo(mergeYahoo(window.SEASON, window.YAHOO), window.YAHOO_LIVE);
