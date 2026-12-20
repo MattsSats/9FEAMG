@@ -383,6 +383,9 @@ export const projOf = (p, rosters, wk) => p.espn != null && p.proj > 0 && roster
 export function liveSides(season, rosters = null, now = Date.now(), { best = true } = {}) {
   const L = season.live, wk = L?.week;
   if (!L?.scores) return null;
+  // A rosters file for another week (the playoffs: nobody pulls Yahoo's lineups past Week 14) says nothing
+  // about this week's lineups; the team's PROJ (addLiveProj, ESPN's projections) carries the week alone (Dec 20, 2026).
+  if (rosters?.week != null && wk != null && +rosters.week != +wk) rosters = null;
   const pts = L.playerPoints || {}, playing = new Set(L.inProgress || []);
   const proj = p => projOf(p, rosters, wk), started = p => pts[p.name] != null || playing.has(p.name) || now >= (kickoffAt(season, wk, nflGameOf(season, p.nfl, wk) || 'Sun 12:00 PM')?.getTime() ?? Infinity);
   // Starters still to play: { cut: expected points lost to Q/D tags, v: variance added, espn: what
@@ -425,7 +428,8 @@ export function liveSides(season, rosters = null, now = Date.now(), { best = tru
     return Math.max(0, best - set);
   };
   const side = m => { const [pnow, proj] = L.scores[m] || [0, 0], I = injOf(m);
-    return { proj: (proj || pnow || 0) + I.espn - I.cut + (best ? fillOf(m) : 0), left: proj > 0 ? Math.max(0, proj - (pnow || 0)) / proj : 0, iv: I.v }; };
+    // Never below the points already scored: Yahoo's pregame number can be passed mid-game.
+    return { proj: Math.max(pnow || 0, (proj || pnow || 0) + I.espn - I.cut + (best ? fillOf(m) : 0)), left: proj > 0 ? Math.max(0, proj - (pnow || 0)) / proj : 0, iv: I.v }; };
   return Object.fromEntries(season.managers.map(x => [x.m, side(x.m)]));
 }
 export function matchupOdds(season, rosters = null, now = Date.now(), opts = {}) {

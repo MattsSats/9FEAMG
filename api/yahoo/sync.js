@@ -98,6 +98,33 @@ async function getJson(url) {
 }
 // The last good copy of each, per server instance: a bad read falls back to it.
 const lastGood = { ros: null, sb: null, inj: {} };
+// ESPN's projection for each player in week w (Matt, Dec 20, 2026), for weeks the rosters file isn't for: in the
+// playoffs nobody pulls Yahoo's player projections, so without these PROJ stayed Yahoo's pregame number all day.
+// Half-PPR as roster-strength.mjs reads it (the average of ESPN's standard and PPR), kickers and defenses
+// included. Read at most every 30 minutes; a read that fails keeps the last good one.
+const espnKey = n => String(n || '').toLowerCase().replace(/\s*d\/st$/, '').replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z0-9]/g, '');
+async function espnWeekProj(season, w) {
+  const c = lastGood.espn;
+  if (c?.w == w && Date.now() - c.at < 30 * 60e3) return c.get;
+  const POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF' };
+  const feed = async scoring => {
+    const filter = { players: { filterSlotIds: { value: [0, 2, 4, 6, 16, 17] }, filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: [`11${season}${w}`] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 2000 } };
+    const r = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${season}/segments/0/leaguedefaults/${scoring}?view=kona_player_info`, { headers: { 'x-fantasy-filter': JSON.stringify(filter), accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`ESPN ${r.status}`);
+    const m = new Map();
+    for (const { player: p } of (await r.json()).players || []) {
+      const st = (p.stats || []).find(x => x.statSourceId == 1 && x.scoringPeriodId == w && x.seasonId == +season), k = espnKey(p.fullName);
+      if (POS[p.defaultPositionId] && st?.appliedTotal != null) (m.get(k) || m.set(k, []).get(k)).push({ pos: POS[p.defaultPositionId], pts: st.appliedTotal });
+    }
+    return m;
+  };
+  try {
+    const [std, ppr] = await Promise.all([feed(1), feed(3)]);
+    const get = (name, pos) => { const pick = m => { const l = m.get(espnKey(name)) || []; return l.length == 1 ? l[0] : l.find(x => x.pos == pos) || null; }, a = pick(std), b = pick(ppr); return a && b ? (a.pts + b.pts) / 2 : null; };
+    lastGood.espn = { w, at: Date.now(), get };
+    return get;
+  } catch (e) { console.error('ESPN projections:', e.message); return c?.w == w ? c.get : null; }
+}
 // Players hurt mid-game (Matt, Nov 15, 2026), from ESPN's play-by-play for each game in progress: Yahoo
 // often tags a player Q or nothing for a while after he leaves. Each player's latest injury note wins:
 // "LV-B.Bowers was injured during the play." or "** Injury Update: ... is out for the game / will not
@@ -162,10 +189,12 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     wk.hurt = rows.filter(r => stateOf(r) == 'out').map(r => r[1]);
     wk.back = rows.filter(r => stateOf(r) == 'back').map(r => r[1]);
     const hurt = new Set(wk.hurt), back = new Set(wk.back);
-    if (!ros) return;
-    if (ros.week != w) return;
+    // The rosters file is for another week (the playoffs): every starter at ESPN's projection for this week.
+    const espnW = ros?.week == w ? null : await espnWeekProj(season, w);
+    if (!ros && !espnW) return;
+    if (ros?.week != w && !espnW) return;
     for (const m of Object.keys(wk.teams)) {
-      const players = ros.teams?.find(t => t.name == m)?.players || [], starters = wk.box[m]?.starters || [];
+      const players = espnW ? [] : ros.teams?.find(t => t.name == m)?.players || [], starters = wk.box[m]?.starters || [];
       if (!starters.length) continue;
       let total = 0, known = true;
       for (const [, name, nfl, pos, pts, , inj] of starters) {
@@ -174,7 +203,8 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
         const out = share > 0 && share < 1 && hurt.has(name) || (inj == 'O' || inj == 'IR') && !back.has(name);
         // A starter still to play with no Yahoo projection yet (a new add, Nov 8, 2026) counts at ESPN's;
         // with neither, the team keeps Yahoo's own projection rather than counting him at 0.
-        const proj = p?.proj > 0 ? p.proj : p?.espn > 0 ? p.espn : null;
+        const ep = espnW ? espnW(name, pos == 'W/R/T' || pos == 'WRT' ? undefined : pos) : null;
+        const proj = espnW ? (ep != null ? Math.max(0, ep) : null) : p?.proj > 0 ? p.proj : p?.espn > 0 ? p.espn : null;
         if (share > 0 && !out && proj == null) { known = false; break; }
         total += out ? pts : share == 1 ? proj || 0 : pts + (pos == 'DEF' ? 0 : (proj || 0) * share);
       }
