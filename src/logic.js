@@ -1563,7 +1563,8 @@ class Component extends DCLogic {
       const H = 62, GAP = 8, at = (c, r) => `grid-column:${c};grid-row:${r}`;
       const qf = W1.games.filter(g => g.label == 'Quarterfinal'), sf = W2.games.filter(g => g.label == 'Semifinal'), fin = W3.games.find(g => g.label == 'Championship');
       const cons = W2.games.filter(g => g.label == 'Consolation'), tb = W3.games.find(g => g.label == 'Toilet Bowl');
-      const head = (t, w, c) => ({ t, w: `Week ${w.w}` + (w.live ? ' · live' : ''), x: w.live ? ' proj' : '', pos: `grid-column:${c}` });
+      // Live: wide screens show PROJ in the cards ("· proj"), phones the chance to win ("· live").
+      const head = (t, w, c) => ({ t, w: `Week ${w.w}`, n: w.live ? ' · live' : '', x: w.live ? ' · proj' : '', pos: `grid-column:${c}` });
       let title = null;
       if (qf.length == 2 && sf.length == 2 && fin) {
         // Each semifinal's top seed sat out Week 15; its quarterfinal is the one its opponent came from, or
