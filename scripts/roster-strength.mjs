@@ -16,8 +16,14 @@
 // defense, or a player ESPN doesn't project that week (bye, not found) counts at his nearest Yahoo projection
 // from the box scores, so the number stays a read on the roster for the weeks after this one too. Out and IR
 // don't count. bracketOdds uses the latest week here for the title odds' later games.
+// Two guards on the playoff week (Matt, Dec 20, 2026; Andy's Week 15 read 78.75 against 97.94 the week before):
+// - A team Yahoo has no lineup for that week (a first-round bye) keeps the week before's number: its only
+//   roster is the rosters file from the regular season's last week, with that week's lineup and injury tags.
+// - A team whose number moved 15 points or more with no add, drop or trade since the week before
+//   ended (rosterJumps) keeps the week before's number too: a jump with no move is the data, not the roster.
 import fs from 'fs';
 import vm from 'vm';
+import { rosterJumps } from '../api/_shared.js';
 
 const SEASON = 'data/season.js', dry = process.argv.includes('--dry-run');
 const src = fs.readFileSync(SEASON, 'utf8'), box = { window: {} };
@@ -98,6 +104,12 @@ if (LW && R.week == LW && !(PW > RS)) out[LW] = Object.fromEntries(MGR.map(m => 
   return [m, best(ps)];
 }));
 
+// The playoff week's guards (see the top): carry the week before's number for a bye team or an unexplained jump.
+if (PW > RS && out[PW] && out[PW - 1]) {
+  const YB = Y?.weeks?.[PW]?.box || {}, tx = JSON.parse(fs.readFileSync('uploads/9feamg-transactions.json', 'utf8'));
+  for (const m of MGR) if (!YB[m] && out[PW - 1][m] > 0) { console.log(`Week ${PW} ${m}: no Yahoo lineup this week (bye), keeping Week ${PW - 1}'s ${out[PW - 1][m]} (would be ${out[PW][m]}).`); out[PW][m] = out[PW - 1][m]; }
+  for (const j of rosterJumps(S, out, tx, { w: PW })) { console.log(`Week ${PW} ${j.m}: ${j.from} → ${j.to} with no moves since Week ${PW - 1}, keeping ${j.from}.`); out[PW][j.m] = j.from; }
+}
 for (const w of Object.keys(out)) if (MGR.some(m => out[w][m] == null)) delete out[w];
 const weeks = Object.keys(out).map(Number).sort((a, b) => a - b);
 for (const w of weeks) console.log(`Week ${w}: ` + MGR.map(m => `${m} ${out[w][m].toFixed(2)}`).join(', '));
