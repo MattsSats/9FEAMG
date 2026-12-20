@@ -610,8 +610,8 @@ function bracketCard(B) {
     const lst = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' or ' + l.at(-1);
     const PH = { 'Semifinal winner': 'Winner', 'Consolation loser': 'Loser', 'Lowest seed left': 'Lowest seed', 'Other quarterfinal winner': 'QF winner' };
     const phTxt = ph => { const ns = ph.split(/, | or /).map(n => sd[n]).sort((a, b) => a - b); return !ns.every(Boolean) ? PH[ph] || ph : ns.length > 2 && ns.at(-1) - ns[0] == ns.length - 1 ? `#${ns[0]}–${ns.at(-1)}` : lst(ns.map(n => '#' + n)); };
-    const CH = 84, PITCH = 98, RH = 41, CG = 22;
-    const row = (m, sc, win, val, top, fs = 20) => h('div', { alignItems: 'center', gap: 6, height: RH, padding: '0 10px', borderTop: top ? 'none' : `1px solid ${C.line}` },
+    const CH = 84, PITCH = 98, RH = 41, CG = 18;
+    const row = (m, sc, win, val, top, fs = 19) => h('div', { alignItems: 'center', gap: 6, height: RH, padding: '0 10px', borderTop: top ? 'none' : `1px solid ${C.line}` },
       typeof m == 'string' ? crest(B.look[m], 24) : m === null ? h('div', { width: 24 }, '') : h('div', { width: 24, height: 24, borderRadius: 6, background: C.surface2, alignItems: 'center', justifyContent: 'center', fontFamily: F.mono, fontSize: 14, color: C.muted }, '?'),
       typeof m == 'string' ? h('div', { fontFamily: F.mono, fontSize: 14, fontWeight: 600, color: C.muted, width: 18 }, String(sd[m] ?? '')) : null,
       h('div', { flex: 1, fontFamily: F.sans, fontSize: fs, fontWeight: typeof m != 'string' ? 500 : win === false ? 500 : win ? 700 : 600, color: typeof m != 'string' || win === false ? C.muted : C.ink, whiteSpace: 'nowrap', overflow: 'hidden' },
@@ -626,15 +626,15 @@ function bracketCard(B) {
       h('div', { position: 'absolute', left: x + CG / 2, top: (y1 + y2) / 2, width: CG / 2, height: 2, background: C.line }, '')];
     const head = (t, w, x) => h('div', { position: 'absolute', left: x, top: 0, flexDirection: 'column', fontFamily: F.mono, fontSize: 15, fontWeight: 600, letterSpacing: 2 },
       h('div', { color: C.accentInk }, t.toUpperCase()), h('div', { color: C.muted }, `WEEK ${w.w}${w.live ? ' · LIVE' : ''}`));
-    const HT = 46, W = 190, X = [0, W + CG, 2 * (W + CG)], mid = y => y + CH / 2;
+    const HT = 46, W = 204, X = [0, W + CG, 2 * (W + CG)], mid = y => y + CH / 2;
     const kids = [head('Quarterfinals', W1, X[0]), head('Semifinals', W2, X[1]), head('Final', W3, X[2])];
     const sy = [0, 1].map(i => HT + (PITCH * (2 * i) + PITCH * (2 * i + 1)) / 2);
     sf.forEach((g, i) => { const y0 = HT + PITCH * 2 * i, y1 = y0 + PITCH, t = topOf(g);
       kids.push(t ? bye(t, X[0], y0, W) : h('div', {}, ''), card(src[i], W1.live, X[0], y1, W), ...conn(X[0] + W, mid(y0), mid(y1)), card(g, W2.live, X[1], sy[i], W)); });
     kids.push(...conn(X[1] + W, mid(sy[0]), mid(sy[1])), card(fin, W3.live, X[2], (sy[0] + sy[1]) / 2, W));
     // The Toilet Bowl side to the right, the same way: two games into one.
-    if (cons.length == 2 && tb) { const TW = 172, TX = X[2] + W + 34, T0 = HT + PITCH * 0.5, T1 = HT + PITCH * 2.5;
-      kids.push(h('div', { position: 'absolute', left: TX - 22, top: 0, bottom: 0, width: 1.5, background: C.line }, ''),
+    if (cons.length == 2 && tb) { const TW = 170, TX = X[2] + W + 26, T0 = HT + PITCH * 0.5, T1 = HT + PITCH * 2.5;
+      kids.push(h('div', { position: 'absolute', left: TX - 14, top: 0, bottom: 0, width: 1.5, background: C.line }, ''),
         head('Consolation', W2, TX), head('Toilet Bowl', W3, TX + TW + CG),
         card(cons[0], W2.live, TX, T0, TW), card(cons[1], W2.live, TX, T1, TW), ...conn(TX + TW, mid(T0), mid(T1)), card(tb, W3.live, TX + TW + CG, (T0 + T1) / 2, TW)); }
     return h('div', { position: 'relative', marginTop: 18, height: HT + PITCH * 3 + CH }, ...kids); })();
