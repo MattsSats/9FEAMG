@@ -601,11 +601,24 @@ export function playoffBracket(season) {
 // Yahoo already has (playoffBracket's weeks) is played as Yahoo has it, a final one counts as it ended,
 // and the live week counts like the win odds (liveSides with `rosters`: points so far and what's left).
 // Other games use each team's level as playoffOdds has it after the regular season: its average pulled
-// toward the league's, blended with its latest roster projection, and a true level drawn once per run.
+// toward the league's, blended half and half with its latest roster projection (Matt, Dec 20, 2026: 70%
+// let one week's ESPN read of a roster swamp 14 weeks of scores), and a true level drawn once per run.
 // Returns { teams: { m: { semis, final, title, king, alive, kingOut } }, level, sd, sims, live } with
 // shares of runs; `alive` false once a team is out of the title race, `kingOut` true once it can't be
 // the Toilet Bowl King. null before there are seeds or when the format isn't 6 of 10.
 // pairOdds(BO, a, b): a's chance to beat b in a game not yet played, from the same levels.
+export const ROSTER_WEIGHT_PLAYOFFS = 0.5;
+// Roster strength that jumped (Matt, Dec 20, 2026): teams whose number for week w moved `min` points or more
+// from week w − 1's with no add, drop or trade since week w − 1 ended (weekEndAt). A jump like that with no
+// move is a data problem (a stale lineup, a projection source that changed), not a new roster.
+// rp is rosterProj or the same shape; w defaults to its latest week. Returns [{ m, w, from, to }].
+export function rosterJumps(season, rp, tx, { w, min = 15 } = {}) {
+  w ??= Math.max(...Object.keys(rp || {}).map(Number));
+  const A = rp?.[w - 1], B = rp?.[w]; if (!A || !B) return [];
+  const since = weekEndAt(season, w - 1).getTime();
+  const moved = new Set((tx || []).filter(t => t.manager && (parseCT(t.when, season.year)?.getTime() ?? 0) >= since).map(t => t.manager));
+  return season.managers.map(x => x.m).filter(m => A[m] > 0 && B[m] > 0 && Math.abs(B[m] - A[m]) >= min && !moved.has(m)).map(m => ({ m, w, from: A[m], to: B[m] }));
+}
 export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, now = Date.now(), live = true } = {}) {
   const BR = playoffBracket(season); if (!BR) return null;
   const R = season.regularSeasonWeeks || 14, P = season.playoffTeams || 6, MGR = season.managers.map(x => x.m), N = MGR.length, SC = season.scores;
@@ -614,7 +627,7 @@ export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, 
   const all = MGR.flatMap(m => SC[m].slice(0, R)), lg = all.reduce((s, x) => s + x, 0) / (all.length || 1);
   const avg = Object.fromEntries(MGR.map(m => { const s = SC[m].slice(0, R); return [m, (s.reduce((t, x) => t + x, 0) + shrink * lg) / (s.length + shrink)]; }));
   const rk = Object.keys(season.rosterProj || {}).map(Number).filter(w => w <= R + 3).sort((a, b) => b - a)[0], RP = rk ? season.rosterProj[rk] : null;
-  if (RP && MGR.every(m => RP[m] > 0)) { const a = 0.7, mu = MGR.reduce((t, m) => t + RP[m], 0) / N; for (const m of MGR) avg[m] = (1 - a) * avg[m] + a * (RP[m] - mu + lg); }
+  if (RP && MGR.every(m => RP[m] > 0)) { const a = ROSTER_WEIGHT_PLAYOFFS, mu = MGR.reduce((t, m) => t + RP[m], 0) / N; for (const m of MGR) avg[m] = (1 - a) * avg[m] + a * (RP[m] - mu + lg); }
   const sd = weeklySpread(season, R), tau = sd / Math.sqrt(R + shrink);
   const L = season.live, LW = live && L?.week > R && L.scores && !BR.weeks[L.week]?.every(g => g.winner) ? L.week : null;
   const SIDES = LW ? liveSides(season, rosters, now) : null;
