@@ -1073,7 +1073,7 @@ button{font-family:inherit;color:inherit}
 <div class="cols gd-cols" data-view="{{ gdView }}">
 <div id="matchups" class="jump-to stick">
   <div class="mu-head" style="display:none;padding:28px 20px 0">
-    <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;line-height:34px;text-transform:uppercase">Matchups</div>
+    <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;line-height:34px;text-transform:uppercase">{{ gdRound }}</div>
     <div style="margin-top:8px;font-size:13px;color:var(--muted)">{{ weekStatus }}<sc-if value="{{ hasAsOf }}" hint-placeholder-val="{{ false }}"> · {{ scoresAsOf }}</sc-if><sc-if value="{{ poLink }}" hint-placeholder-val="{{ false }}"> · <button type="button" sc-camel-on-click="{{ toPlayoffs }}" class="hov" style="padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer;text-decoration:underline;text-underline-offset:2px">Title odds ›</button></sc-if></div>
   </div>
   <div data-shot="hero" sc-camel-on-click="{{ hero.open }}" tabindex="0" role="button" style="margin:16px 20px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer">
@@ -1140,10 +1140,53 @@ button{font-family:inherit;color:inherit}
         <p style="margin:0"><b>Booth pick</b> is who the Booth picked in its preview, before the week’s first kickoff; the odds it was made at are on the Booth’s line. It doesn’t change after that, so it can differ from the live odds. After the week it shows ✓ or ✗, and the season record is under the Booth.</p>
       </div></sc-if>
     </div></sc-if>
+    <!-- Gameday in the playoffs (Matt, Dec 20, 2026): the bracket still to come, under this week's games. -->
+    <sc-if value="{{ hasGdAhead }}" hint-placeholder-val="{{ false }}"><div style="padding:22px 0 0">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+        <div role="heading" aria-level="3" style="font-family:'Big Shoulders Display';font-weight:900;font-size:22px;text-transform:uppercase">Still to come</div>
+        <button type="button" class="share-btn no-shot" sc-camel-on-click="{{ menuBracket }}" aria-label="Share the playoff picture">Share</button>
+      </div>
+      <sc-if value="{{ gdByes }}" hint-placeholder-val="{{ false }}"><div style="margin-top:4px;font-size:13px;color:var(--muted)">On bye this week: {{ gdByes }}. The semifinals reseed: the top seed left plays the lowest.</div></sc-if>
+      <sc-for list="{{ gdAhead }}" as="rd" hint-placeholder-count="2">
+        <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px">{{ rd.title }}</div>
+        <div class="gd-ahead" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
+          <sc-for list="{{ rd.games }}" as="g" hint-placeholder-count="4">
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px 3px">
+              <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accentInk);line-height:1.4">{{ g.label }}</div>
+              <div sc-camel-on-click="{{ g.a.open }}" class="{{ g.a.cls }}" tabindex="{{ g.a.tab }}" role="{{ g.a.role }}" style="display:grid;grid-template-columns:18px 22px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;cursor:{{ g.a.cursor }}"><span style="font-family:'Big Shoulders Display';font-weight:800;font-size:15px;color:var(--muted)">{{ g.a.n }}</span><div class="crest" style="width:22px;height:22px;background:{{ g.a.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:9px;flex:none"><span class="ini" data-i="{{ g.a.init }}">{{ g.a.init }}</span></div><span style="font-weight:600;font-size:14px;color:{{ g.a.fg }};min-width:0;line-height:1.25;overflow-wrap:anywhere">{{ g.a.m }}</span></div>
+              <div sc-camel-on-click="{{ g.b.open }}" class="{{ g.b.cls }}" tabindex="{{ g.b.tab }}" role="{{ g.b.role }}" style="display:grid;grid-template-columns:18px 22px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);cursor:{{ g.b.cursor }}"><span style="font-family:'Big Shoulders Display';font-weight:800;font-size:15px;color:var(--muted)">{{ g.b.n }}</span><div class="crest" style="width:22px;height:22px;background:{{ g.b.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:9px;flex:none"><span class="ini" data-i="{{ g.b.init }}">{{ g.b.init }}</span></div><span style="font-weight:600;font-size:14px;color:{{ g.b.fg }};min-width:0;line-height:1.25;overflow-wrap:anywhere">{{ g.b.m }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div></sc-if>
   </div>
 </div>
 
 <div class="gd-booth stick">
+  <!-- Gameday in the playoffs (Matt, Dec 20, 2026): the title race beside the Booth. -->
+  <sc-if value="{{ gdPO }}" hint-placeholder-val="{{ false }}">
+    <div id="gd-race" style="padding:28px 20px 0">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+        <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;text-transform:uppercase">Title odds</div>
+        <button type="button" sc-camel-on-click="{{ toPlayoffs }}" class="hov" style="padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--accentInk);cursor:pointer">Full bracket ›</button>
+      </div>
+      <div style="margin-top:4px;font-size:13px;color:var(--muted)">{{ oddsSub }}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.8fr) 38px;gap:10px;padding:12px 0 6px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)"><span>STILL ALIVE</span><span>TITLE</span><span style="text-align:right">FINAL</span></div>
+      <sc-for list="{{ gdRace.rows }}" as="r" hint-placeholder-count="6">
+        <div sc-camel-on-click="{{ r.open }}" class="hov" tabindex="0" role="button" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.8fr) 38px;gap:10px;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="crest" style="width:26px;height:26px;background:{{ r.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:11px;flex:none"><span class="ini" data-i="{{ r.init }}">{{ r.init }}</span></div><div style="min-width:0"><div style="font-weight:600;font-size:15px">{{ r.m }}</div><div style="font-family:'JetBrains Mono';font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sub }}</div></div></div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0"><div style="flex:1;min-width:20px;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden"><div style="width:{{ r.bar }};height:100%;border-radius:4px;background:var(--accent)"></div></div><span style="font-family:'JetBrains Mono';font-size:13px;font-weight:600;min-width:34px;text-align:right">{{ r.pct }}</span></div>
+          <span style="text-align:right;font-family:'JetBrains Mono';font-size:12px">{{ r.fin }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ gdRace.hasKing }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0 0;font-size:13px;color:var(--muted)"><span style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase">Toilet Bowl King</span>
+          <sc-for list="{{ gdRace.king }}" as="k" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink)"><div class="crest" style="width:18px;height:18px;background:{{ k.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:8px;flex:none"><span class="ini" data-i="{{ k.init }}">{{ k.init }}</span></div>{{ k.m }} <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--muted)">{{ k.pct }}</span></span></sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ hasBooth }}" hint-placeholder-val="{{ true }}">
     <!-- The share image (Matt, Nov 16, 2026): hidden on the page; the awards style, with a header, each matchup's
          line in a white card, two across, and the footer. -->

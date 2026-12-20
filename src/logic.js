@@ -1450,7 +1450,7 @@ class Component extends DCLogic {
     // games the rules set up (the semifinals reseed: the top seed left plays the lowest), with a placeholder
     // where a team isn't known yet. Each game still to finish carries its favorite's odds on its label line:
     // the win odds in the live week, else the title odds' levels (pairOdds).
-    const BO = S.tab == 'Season' || S.tab == 'Teams' ? this.titleOdds() : null;
+    const BO = S.tab == 'Season' || S.tab == 'Teams' || (S.tab == 'Gameday' && BR && NF >= RW) ? this.titleOdds() : null;
     const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {}, role: 'presentation', tab: '-1', cls: '', cursor: 'default' });
     // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
     const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
@@ -1527,6 +1527,18 @@ class Component extends DCLogic {
     const nextOf = m => { for (const r of poRounds || []) for (const g of r.games) { const x = g.raw; if (x.done || (x.a != m && x.b != m)) continue;
       const o = x.a == m ? x.b : x.a; return { w: r.w, label: x.label, opp: o || (ph => /^(Lowest|Other|Semifinal|Consolation) /.test(ph) ? ph.toLowerCase() : ph)(x.a == m ? x.phB : x.phA), win: x.pa == null ? null : x.a == m ? x.pa : 1 - x.pa }; }
       return null; };
+    // Gameday in the playoffs (Matt, Dec 20, 2026: "it's the playoffs, why is the home page so bare"): the
+    // round in the headings, the title race beside the Booth, and the bracket still to come under the games.
+    const gdWk = S.week ?? LW, gdPO = S.tab == 'Gameday' && !!BR && NF >= RW && gdWk > RW && gdWk == LW && !BR.champion && !!BO?.now;
+    const ROUND = { [RW + 1]: 'Quarterfinals', [RW + 2]: 'Semifinals', [RW + 3]: 'Championship week' };
+    const gdRace = !gdPO ? null : (() => { const T = Object.fromEntries(MGR.map(m => [m, { ...BO.now.teams[m], m }])), short = m => { const n = nextOf(m); if (!n) return '';
+        const bye = gdWk == RW + 1 && BR.seeds[m] <= 2; return bye ? 'Bye this week' : `vs ${n.opp}${n.win == null ? '' : ' · ' + oddsPct(n.win)}`; };
+      const alive = MGR.filter(m => T[m].alive).sort((a, b) => T[b].title - T[a].title || BR.seeds[a] - BR.seeds[b]);
+      const king = MGR.filter(m => !T[m].kingOut && T[m].king > 0).sort((a, b) => T[b].king - T[a].king);
+      return { rows: alive.map(m => ({ m, init: INIT[m], color: col(m), sub: `#${BR.seeds[m]} · ${short(m)}`, pct: poCell(T[m], 'title'), bar: (T[m].title * 100).toFixed(1) + '%', fin: poCell(T[m], 'final'),
+          open: () => { this.setState({ tab: 'Teams', team: m }); window.scrollTo(0, 0); } })),
+        king: king.map(m => ({ m, init: INIT[m], color: col(m), pct: poCell(T[m], 'king') })), hasKing: king.length > 0 }; })();
+    const gdAhead = !gdPO ? [] : (poRounds || []).filter(r => r.w > gdWk);
     const pathOf = m => { const n = nextOf(m); return n ? `Week ${n.w} ${n.label.toLowerCase()} vs ${n.opp}${n.win == null ? '' : ` · ${oddsPct(n.win)} to win`}` : ''; };
     const titleRows = !BO?.now ? null : MGR.map(m => ({ m, o: { ...BO.now.teams[m], m }, p: BO.prev?.teams[m], s: ST.find(x => x.m == m) }))
       .sort((a, b) => b.o.title - a.o.title || b.o.final - a.o.final || a.o.king - b.o.king || BR.seeds[a.m] - BR.seeds[b.m]).map(({ m, o, p, s }) => {
@@ -1946,7 +1958,7 @@ class Component extends DCLogic {
       toggleFormer: () => this.setState({ histFormer: !S.histFormer }),
       histSource: HB ? `From Yahoo Fantasy: ${HB.from}–${HB.to - 1} as Yahoo has them, ${HB.to} from this site. Playoff records count the championship bracket; single-game records count every game. Rate records need 20 games.${HB.livePulled ? ` This season's roster moves are counted through ${new Date(HB.livePulled).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.` : ''}` : '', openAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); }, backToSeason: () => { this.setState({ tab: 'Season' }); window.scrollTo(0, 0); }, awardGroups, awardHeadlineCards, awardsThrough: seasonAw?.through || '', trophyCase, hasTrophy: trophyCase.length > 0, awardsSub: seasonAw ? `Regular season through Week ${seasonAw.through} · updates when each week goes final` : '', hasAwards: awardGroups.length > 0, noAwards: !awardGroups.length,
       // Gameday header, jump links, your-team prompt, scores time, request toggle, share sheet.
-      gamedaySub: hasRecap ? (isFinal ? 'Week recap · scores + Booth' : LIVE_STARTED ? 'Live week · scores + Booth' : 'Week preview · projections + Booth') : '9 Fantasy Experts & Mr. Glenn',
+      gamedaySub: gdPO ? `Playoffs · ${(ROUND[gdWk] || 'Playoffs').toLowerCase()} · scores + Booth` : hasRecap ? (isFinal ? 'Week recap · scores + Booth' : LIVE_STARTED ? 'Live week · scores + Booth' : 'Week preview · projections + Booth') : '9 Fantasy Experts & Mr. Glenn',
       gamedayShare: hasRecap ? this.shareMenu(`Week ${wk}`, e => this.shareLink(location.origin + '/s/w' + wk, '9FEAMG · Week ' + wk, e), e => this.share('recap', e)) : null, hasGamedayShare: !!hasRecap,
       // The same three chips on every week, so the row never moves (Matt, Nov 15, 2026): one with nothing to
       // jump to on that week is dimmed. Parlays always has the ledger.
@@ -1960,6 +1972,8 @@ class Component extends DCLogic {
       heroMine,
       // Playoff weeks link to the title odds and bracket on the week line (Matt, Dec 20, 2026); the time drops
       // "Scores" there so the line still fits a phone.
+      gdPO, gdRace: gdRace || { rows: [], king: [] }, gdAhead, hasGdAhead: gdAhead.length > 0, gdRound: gdPO ? ROUND[gdWk] || 'Playoffs' : 'Matchups',
+      gdByes: gdPO && gdWk == RW + 1 ? Object.entries(BR.seeds).filter(([, n]) => n <= 2).sort((a, b) => a[1] - b[1]).map(([m]) => m).join(' and ') : '',
       poLink: wk > RW && !!BR, toPlayoffs: () => { this.setState({ tab: 'Season', seasonView: 'Playoffs', sheet: null }); window.scrollTo(0, 0); },
       scoresAsOf: wk == LW && LIVE?.asOf ? (wk > RW && BR ? asOfLabel(LIVE.asOf).replace('Scores as of', 'As of') : asOfLabel(LIVE.asOf)) : '', hasAsOf: wk == LW && !!LIVE?.asOf,
       newScores: !!S.newScores, refreshNow: () => this.refreshInPlace(),
