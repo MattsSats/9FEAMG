@@ -646,7 +646,7 @@ function bracketCard(B) {
     : h('div', { gap: 48, marginTop: 12 },
         col('CHAMPIONSHIP · WEEKS 15–17', [h('div', { flexDirection: 'column', paddingBottom: 4 }, ...B.byes.map(s => side({ ...s, rec: 'Week 15 bye' }))), ...B.champ.map(game)]),
         col('TOILET BOWL SIDE · WEEKS 16–17', [...B.toilet.map(game), h('div', { fontFamily: F.sans, fontSize: 19, color: C.muted, marginTop: 10, lineHeight: 1.35 }, 'The Week 16 losers meet in the Toilet Bowl for 9th. Its loser is the Toilet Bowl King.')]));
-  return frame(B.champion ? `CHAMPION: ${B.champion.toUpperCase()} · TOILET BOWL KING: ${String(B.king || '').toUpperCase()}` : B.plan ? 'THE PLAYOFFS · WEEKS 15–17' : B.games ? 'THE PLAYOFFS' : `IF THE SEASON ENDED TODAY · THROUGH WEEK ${B.NF}`, 'Playoff picture', null, panel(body, 10));
+  return frame(B.champion ? `CHAMPION: ${B.champion.toUpperCase()} · TOILET BOWL KING: ${String(B.king || '').toUpperCase()}` : B.plan ? 'THE PLAYOFFS · WEEKS 15–17' : B.games ? 'THE PLAYOFFS' : `IF THE SEASON ENDED TODAY · THROUGH WEEK ${B.NF}`, tree ? 'The bracket' : 'Playoff picture', null, panel(body, 10));
 }
 
 // Team page sections (/s/team-tony-awards, -weeks, -h2h; Matt, Nov 16, 2026): the team's awards, its
