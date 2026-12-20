@@ -1155,12 +1155,12 @@ button{font-family:inherit;color:inherit}
       </div></sc-if>
     </div></sc-if>
     <!-- Gameday in the playoffs (Matt, Dec 20, 2026): the bracket drawn as a bracket, under this week's games. -->
-    <sc-if value="{{ hasBrTree }}" hint-placeholder-val="{{ false }}"><div style="padding:22px 0 0">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+    <sc-if value="{{ hasBrTree }}" hint-placeholder-val="{{ false }}"><div data-shot="gd-bracket" data-shot-w="560" data-shot-card data-shot-kick="9FEAMG · Playoffs" style="padding:22px 0 0">
+      <div class="sec-head">
         <div role="heading" aria-level="3" style="font-family:'Big Shoulders Display';font-weight:900;font-size:22px;text-transform:uppercase">The bracket</div>
-        <button type="button" class="share-btn no-shot" sc-camel-on-click="{{ menuBracket }}" aria-label="Share the playoff picture">Share</button>
+        <span class="sec-btns no-shot"><button class="share-btn" sc-camel-on-click="{{ menuGdBracket }}" aria-label="Share the bracket">Share</button></span>
+        <div class="sec-cap">The semifinals reseed: the top seed left plays the lowest.</div>
       </div>
-      <div style="margin-top:4px;font-size:13px;color:var(--muted)">The semifinals reseed: the top seed left plays the lowest.</div>
       <sc-if value="{{ brTree.hasTitle }}" hint-placeholder-val="{{ true }}"><div class="brk-g" style="grid-template-columns:{{ brTree.title.cols }}">
           <sc-for list="{{ brTree.title.heads }}" as="h" hint-placeholder-count="3"><div class="brk-h" style="{{ h.pos }}">{{ h.t }}<span>{{ h.w }}</span></div></sc-for>
         </div>
@@ -1169,7 +1169,8 @@ button{font-family:inherit;color:inherit}
             <sc-if value="{{ it.card }}" hint-placeholder-val="{{ true }}"><div class="brk-card" style="{{ it.pos }}"><div sc-camel-on-click="{{ it.a.open }}" class="brk-r {{ it.a.cls }}" tabindex="{{ it.a.tab }}" role="{{ it.a.role }}" style="cursor:{{ it.a.cursor }}"><div class="crest" style="width:18px;height:18px;background:{{ it.a.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:8px;flex:none"><span class="ini" data-i="{{ it.a.init }}">{{ it.a.init }}</span></div><span class="brk-m" style="color:{{ it.a.fg }};font-weight:{{ it.a.weight }}"><span class="brk-s">{{ it.a.n }}</span><span class="brk-w">{{ it.a.m }}</span><span class="brk-n">{{ it.a.mn }}</span></span><span class="brk-v brk-w">{{ it.a.wide }}</span><span class="brk-v brk-n">{{ it.a.narrow }}</span></div><div sc-camel-on-click="{{ it.b.open }}" class="brk-r {{ it.b.cls }}" tabindex="{{ it.b.tab }}" role="{{ it.b.role }}" style="cursor:{{ it.b.cursor }};border-top:1px solid var(--line)"><div class="crest" style="width:18px;height:18px;background:{{ it.b.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:8px;flex:none"><span class="ini" data-i="{{ it.b.init }}">{{ it.b.init }}</span></div><span class="brk-m" style="color:{{ it.b.fg }};font-weight:{{ it.b.weight }}"><span class="brk-s">{{ it.b.n }}</span><span class="brk-w">{{ it.b.m }}</span><span class="brk-n">{{ it.b.mn }}</span></span><span class="brk-v brk-w">{{ it.b.wide }}</span><span class="brk-v brk-n">{{ it.b.narrow }}</span></div></div></sc-if>
             <sc-if value="{{ it.conn }}" hint-placeholder-val="{{ false }}"><div class="brk-c" style="{{ it.pos }}"></div></sc-if>
           </sc-for>
-        </div></sc-if>
+          <div class="shot-footer"><b>9FEAMG</b><span>{{ shotGdBracket }}</span></div>
+    </div></sc-if>
       <sc-if value="{{ brTree.hasToilet }}" hint-placeholder-val="{{ true }}"><div style="margin-top:18px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Toilet Bowl side · the losers meet for 9th</div>
         <div class="brk-g" style="grid-template-columns:{{ brTree.toilet.cols }}">
           <sc-for list="{{ brTree.toilet.heads }}" as="h" hint-placeholder-count="3"><div class="brk-h" style="{{ h.pos }}">{{ h.t }}<span>{{ h.w }}</span></div></sc-for>
@@ -1187,12 +1188,12 @@ button{font-family:inherit;color:inherit}
 <div class="gd-booth stick">
   <!-- Gameday in the playoffs (Matt, Dec 20, 2026): the title race beside the Booth. -->
   <sc-if value="{{ gdPO }}" hint-placeholder-val="{{ false }}">
-    <div id="gd-race" style="padding:28px 20px 0">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+    <div id="gd-race" data-shot="gd-odds" data-shot-w="440" data-shot-card data-shot-kick="9FEAMG · Playoffs" style="padding:28px 20px 0">
+      <div class="sec-head">
         <div role="heading" aria-level="2" style="font-family:'Big Shoulders Display';font-weight:900;font-size:26px;text-transform:uppercase">Title odds</div>
-        <button type="button" sc-camel-on-click="{{ toPlayoffs }}" class="hov" style="padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--accentInk);cursor:pointer">Full bracket ›</button>
+        <span class="sec-btns no-shot"><button class="share-btn" sc-camel-on-click="{{ menuGdOdds }}" aria-label="Share the title odds">Share</button></span>
+        <div class="sec-cap">{{ oddsSub }}<span class="no-shot"> · <button type="button" sc-camel-on-click="{{ toPlayoffs }}" class="hov" style="padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--accentInk);cursor:pointer">Full bracket ›</button></span></div>
       </div>
-      <div style="margin-top:4px;font-size:13px;color:var(--muted)">{{ oddsSub }}</div>
       <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.8fr) 38px;gap:10px;padding:12px 0 6px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)"><span>STILL ALIVE</span><span>TITLE</span><span style="text-align:right">FINAL</span></div>
       <sc-for list="{{ gdRace.rows }}" as="r" hint-placeholder-count="6">
         <div sc-camel-on-click="{{ r.open }}" class="hov" tabindex="0" role="button" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.8fr) 38px;gap:10px;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer">
@@ -1206,6 +1207,7 @@ button{font-family:inherit;color:inherit}
           <sc-for list="{{ gdRace.king }}" as="k" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink)"><div class="crest" style="width:18px;height:18px;background:{{ k.color }};color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-family:'Big Shoulders Display';font-weight:800;font-size:8px;flex:none"><span class="ini" data-i="{{ k.init }}">{{ k.init }}</span></div>{{ k.m }} <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--muted)">{{ k.pct }}</span></span></sc-for>
         </div>
       </sc-if>
+      <div class="shot-footer"><b>9FEAMG</b><span>{{ shotOdds }}</span></div>
     </div>
   </sc-if>
   <sc-if value="{{ hasBooth }}" hint-placeholder-val="{{ true }}">

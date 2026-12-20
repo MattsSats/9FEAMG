@@ -2070,6 +2070,10 @@ class Component extends DCLogic {
       hasAwards: awardGroups.length > 0, shotAwards: `Season awards · through week ${NF}`,
       menuStandings: this.shareMenu('Standings', e => this.shareLink(location.origin + '/s/standings', '9FEAMG · Standings', e), e => this.share('standings', e)),
       menuOdds: this.shareMenu('Playoff odds', e => this.shareLink(location.origin + '/s/odds', '9FEAMG · Playoff odds', e), e => this.share('odds', e)),
+      // Gameday's playoff sections share like the site's others: the section's link and an image of it.
+      menuGdOdds: this.shareMenu('Title odds', e => this.shareLink(location.origin + '/s/odds', '9FEAMG · Title odds', e), e => this.share('gd-odds', e)),
+      menuGdBracket: this.shareMenu('The bracket', e => this.shareLink(location.origin + '/s/bracket', '9FEAMG · The bracket', e), e => this.share('gd-bracket', e)),
+      shotGdBracket: `The bracket · Week ${S.week ?? LW}${LIVE_STARTED ? ' live' : ''} · 9feamg.cloud`,
       menuBracket: this.shareMenu('Playoff picture', e => this.shareLink(location.origin + '/s/bracket', '9FEAMG · Playoff picture', e), e => this.share('bracket', e)),
       shotBracket: BR?.champion ? `Final · Champion: ${BR.champion}` : pic?.hasRounds ? 'The playoffs' : `If the season ended today · through week ${NF}`,
       menuPower: this.shareMenu('Power rankings', e => this.shareLink(location.origin + '/s/power', '9FEAMG · Power rankings', e), e => this.share('power', e)),
