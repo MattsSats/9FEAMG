@@ -85,7 +85,7 @@ window.SEASON = {
     12: { Tony: 123.16, Tristan: 113.89, Andy: 115.01, Matt: 120.55, Kurt: 82.27, Jerger: 115.36, 'Mr. G': 114.51, Colin: 109.3, DLin: 106.19, Pablo: 104.32 },
     13: { Tony: 134.2, Tristan: 114.96, Andy: 115.87, Matt: 126.37, Kurt: 107.65, Jerger: 114.26, 'Mr. G': 109.5, Colin: 113.59, DLin: 99.66, Pablo: 100.07 },
     14: { Tony: 123.48, Tristan: 117.24, Andy: 97.94, Matt: 127.6, Kurt: 112.51, Jerger: 113.79, 'Mr. G': 113.2, Colin: 116.38, DLin: 104.12, Pablo: 110.3 },
-    15: { Tony: 123.48, Tristan: 114.51, Andy: 97.94, Matt: 131.17, Kurt: 117.5, Jerger: 117.32, 'Mr. G': 107.88, Colin: 118.6, DLin: 100.08, Pablo: 106.24 }
+    15: { Tony: 123.48, Tristan: 114.51, Andy: 107.76, Matt: 131.17, Kurt: 117.5, Jerger: 117.32, 'Mr. G': 107.88, Colin: 118.6, DLin: 100.08, Pablo: 106.24 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
