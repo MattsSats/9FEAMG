@@ -85,7 +85,7 @@ window.SEASON = {
     12: { Tony: 123.16, Tristan: 113.89, Andy: 115.01, Matt: 120.55, Kurt: 82.27, Jerger: 115.36, 'Mr. G': 114.51, Colin: 109.3, DLin: 106.19, Pablo: 104.32 },
     13: { Tony: 134.2, Tristan: 114.96, Andy: 115.87, Matt: 126.37, Kurt: 107.65, Jerger: 114.26, 'Mr. G': 109.5, Colin: 113.59, DLin: 99.66, Pablo: 100.07 },
     14: { Tony: 123.48, Tristan: 117.24, Andy: 97.94, Matt: 127.6, Kurt: 112.51, Jerger: 113.79, 'Mr. G': 113.2, Colin: 116.38, DLin: 104.12, Pablo: 110.3 },
-    15: { Tony: 123.48, Tristan: 114.51, Andy: 107.76, Matt: 131.17, Kurt: 117.5, Jerger: 117.32, 'Mr. G': 107.88, Colin: 118.6, DLin: 100.08, Pablo: 106.24 }
+    15: { Tony: 123.48, Tristan: 114.47, Andy: 97.94, Matt: 127.6, Kurt: 112.51, Jerger: 117.49, 'Mr. G': 113.2, Colin: 117.28, DLin: 104.12, Pablo: 106.19 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
@@ -107,9 +107,9 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-20T11:00:00-06:00',
+    asOf: '2026-12-20T22:57:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Sun Dec 20, 11:00 AM CT.
+    // Yahoo API (/api/league) as of Sun Dec 20, 10:57 PM CT.
     scores: {
       Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
       Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
@@ -161,7 +161,7 @@ window.SEASON = {
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Sun 11:00 AM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Sun 10:57 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
