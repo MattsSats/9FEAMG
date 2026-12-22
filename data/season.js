@@ -107,9 +107,9 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-21T22:23:00-06:00',
+    asOf: '2026-12-21T23:43:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Mon Dec 21, 10:23 PM CT.
+    // Yahoo API (/api/league) as of Mon Dec 21, 11:43 PM CT.
     scores: {
       Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
       Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
@@ -161,7 +161,7 @@ window.SEASON = {
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
     // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
-    sheetNote: 'Yahoo as of Mon 10:23 PM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Mon 11:43 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
@@ -290,6 +290,15 @@ window.SEASON = {
         'Sun 12:00 PM · IND @ TEN', 'Sun 12:00 PM · CLE @ NYG', 'Sun 12:00 PM · BAL @ PIT', 'Sun 12:00 PM · NO @ TB',
         'Sun 12:00 PM · ATL @ WAS', 'Sun 12:00 PM · CIN @ CAR', 'Sun 12:00 PM · JAX @ HOU', 'Sun 3:05 PM · NYJ @ ARI',
         'Sun 3:25 PM · DEN @ LV', 'Sun 3:25 PM · DAL @ LAR', 'Sun 7:20 PM · DET @ MIN', 'Mon 7:15 PM · NE @ KC'
+      ],
+      byes: []
+    },
+    16: {
+      games: [
+        'Thu 7:15 PM · HOU @ PHI', 'Fri 12:00 PM · GB @ CHI', 'Fri 3:30 PM · BUF @ DEN', 'Fri 7:15 PM · LAR @ SEA',
+        'Sat 3:30 PM · CIN @ IND', 'Sat 7:00 PM · WAS @ MIN', 'Sun 12:00 PM · TB @ ATL', 'Sun 12:00 PM · LAC @ MIA',
+        'Sun 12:00 PM · ARI @ NO', 'Sun 12:00 PM · NE @ NYJ', 'Sun 12:00 PM · CAR @ PIT', 'Sun 12:00 PM · CLE @ BAL',
+        'Sun 3:05 PM · TEN @ LV', 'Sun 3:25 PM · SF @ KC', 'Sun 7:20 PM · JAX @ DAL', 'Mon 7:15 PM · NYG @ DET'
       ],
       byes: []
     }
