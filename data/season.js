@@ -431,6 +431,10 @@ window.SEASON = {
       ['Mr. G', 'Mr. G evened the season series with Jerger, 138.94–135.14, for a third straight win. Jerger’s 135.14 beat seven of the other nine teams, the unluckiest loss of the season. Payback had a window, and Mr. G found it.', '2026-12-15T08:50-06:00'],
       ['DLin', 'DLin beat Colin by 8.86 behind Goff’s 25.84, and the Booth’s pick of Colin at 67% went down with it. Colin clinched in Week 13, so this was a 98.18-point scrimmage. DLin played it like a final.', '2026-12-15T08:50-06:00'],
       ['Andy', 'Pablo clinched the last playoff spot by beating Andy by 9.10, with the Bengals defense scoring 15.00 on Andy’s bench while the Panthers started for 3.00. That swap wins it. Pablo can send the thank-you note to Carolina.', '2026-12-15T08:50-06:00']
+    ],
+    15: [
+      ['Colin', 'Colin added Waddle 26 minutes before kickoff Sunday, and Waddle’s 8.90 helped beat Tristan by 6.78. The only other receiver on Colin’s roster still to play was Rice, whose 1.70 would have lost it by 0.42. Add No. 57 of Colin’s season bought a semifinal.', '2026-12-21T22:43-06:00'],
+      ['Pablo', 'Pablo knocked out the reigning champ by 0.90. Nine more Kelce yards on Monday night would have tied it, and a tie sends Jerger through as the higher seed. Pablo’s team is called “He was #1,” and now it’s about Jerger.', '2026-12-21T22:43-06:00']
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
