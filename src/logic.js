@@ -29,7 +29,7 @@ function derive() {
   // Players still on the field: their points are so far, not final.
   PLAYING = new Set(LIVE?.inProgress || []);
   // The live week has points on the board (until then it's a preview: projections, "Week 6 · Preview").
-  LIVE_STARTED = !!LIVE && (Object.keys(LIVEPTS).length > 0 || Object.values(LIVE.scores || {}).some(s => s[0] > 0));
+  LIVE_STARTED = weekStarted(D);
   // Gameday opens on the week that just finished through Tuesday (Monday night's results), then
   // on the live week from Wednesday, or sooner once it has points on the board.
   HOME_WK = LW && (LIVE_STARTED || !NF || Date.now() >= (kickoffAt(D, LW, 'Wed 12:00 AM')?.getTime() ?? Infinity)) ? LW : LASTDONE;
@@ -1456,7 +1456,7 @@ class Component extends DCLogic {
     const phSide = t => ({ n: '', m: t, init: '?', color: 'var(--line)', score: '', weight: 500, fg: 'var(--muted)', open: () => {}, role: 'presentation', tab: '-1', cls: '', cursor: 'default' });
     // The live week's win odds (winOf) for a game in either order, else the title odds' levels (pairOdds).
     const gameOdds = (w, a, b, live) => live ? winOf(S.rosters)[a + '|' + b] ?? (p => p == null ? null : 1 - p)(winOf(S.rosters)[b + '|' + a]) : BO?.now ? pairOdds(BO.now, a, b) : null;
-    const PLAN = bracketPlan(D, BR, gameOdds) || null, poRounds = PLAN?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.live ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
+    const PLAN = bracketPlan(D, BR, gameOdds) || null, poRounds = PLAN?.map(r => ({ w: r.w, title: `Week ${r.w}` + (r.on ? ' · live' : ''), byes: r.byes.map(m => bSide(m, null, null)),
       games: r.games.map(x => { const side = (m, sc) => typeof m == 'string' ? bSide(m, sc, x.winner ? x.winner == m : null) : phSide(m.ph);
         return { raw: { label: x.label, a: typeof x.a == 'string' ? x.a : null, b: typeof x.b == 'string' ? x.b : null, phA: x.a?.ph, phB: x.b?.ph, done: !!x.winner, pa: x.pa },
           label: x.label + (x.pa == null ? '' : ` · ${x.pa >= 0.5 ? x.a : x.b} ${oddsPct(Math.max(x.pa, 1 - x.pa))}`), a: side(x.a, x.sa), b: side(x.b, x.sb) }; }) })) || null;
@@ -1564,7 +1564,7 @@ class Component extends DCLogic {
       const qf = W1.games.filter(g => g.label == 'Quarterfinal'), sf = W2.games.filter(g => g.label == 'Semifinal'), fin = W3.games.find(g => g.label == 'Championship');
       const cons = W2.games.filter(g => g.label == 'Consolation'), tb = W3.games.find(g => g.label == 'Toilet Bowl');
       // Live: wide screens show PROJ in the cards ("· proj"), phones the chance to win ("· live").
-      const head = (t, w, c) => ({ t, w: `Week ${w.w}`, n: w.live ? ' · live' : '', x: w.live ? ' · proj' : '', pos: `grid-column:${c}` });
+      const head = (t, w, c) => ({ t, w: `Week ${w.w}`, n: w.on ? ' · live' : '', x: w.live ? ' · proj' : '', pos: `grid-column:${c}` });
       let title = null;
       if (qf.length == 2 && sf.length == 2 && fin) {
         // Each semifinal's top seed sat out Week 15; its quarterfinal is the one its opponent came from, or
@@ -2142,7 +2142,7 @@ class Component extends DCLogic {
       linkHero: e => this.shareLink(location.origin + '/#w' + S.week, '9FEAMG · Week ' + S.week, e),
       linkStandings: e => this.shareLink(location.origin + '/#season', '9FEAMG · Standings', e),
       linkTeam: e => this.shareLink(location.origin + '/#team-' + teamSlug(S.team), '9FEAMG · ' + S.team, e),
-      shotHero: `Week ${wk} · ${wk == LW ? 'Live' : 'Final'}`, shotStandings: `Standings · through week ${NF}`, shotOdds: titleRows ? `Title odds${BO.now.live ? ' · Week ' + LW + ' live' : ''}` : `Playoff odds · through week ${NF}${OD?.now?.live ? ' + Week ' + LW + ' projections' : ''}`, shotTeam: `${tm} · through week ${NF}`,
+      shotHero: `Week ${wk} · ${wk == LW ? (LIVE_STARTED ? 'Live' : 'Preview') : 'Final'}`, shotStandings: `Standings · through week ${NF}`, shotOdds: titleRows ? `Title odds${BO.now.live ? ' · Week ' + LW + (LIVE_STARTED ? ' live' : ' preview') : ''}` : `Playoff odds · through week ${NF}${OD?.now?.live ? ' + Week ' + LW + ' projections' : ''}`, shotTeam: `${tm} · through week ${NF}`,
       toastOn: !!S.toast, toastText: S.toast?.text ?? '', toastAct: !!S.toast?.file,
       toastDo: () => { const f = S.toast?.file; this.setState({ toast: null }); if (f) navigator.share({ files: [f] }).catch(() => {}); }
     };

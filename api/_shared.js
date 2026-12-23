@@ -553,13 +553,15 @@ export function mergeYahoo(S, Y) {
       // Wk.clock (Nov 15, 2026): each NFL team's game on ESPN's clock, for the lineup sheet's progress
       // bars; box: Yahoo's lineups right now ([slot, name, nfl, pos, pts, proj, inj] rows), so the sheet
       // shows a FLEX player's real position and a starter tagged Out mid-game.
-      S.live = { status: 'Live', ...(same ? S.live : {}), sheetNote: 'Live from Yahoo. Each player is tagged Final, Live or proj.', week: live, playerPoints: pp, asOf: Y.syncedAt, ...(inProgress ? { inProgress } : {}),
+      const own = same && !['Live', 'Preview'].includes(S.live.status) ? S.live.status : null; // a status set by hand stays
+      S.live = { ...(same ? S.live : {}), sheetNote: 'Live from Yahoo. Each player is tagged Final, Live or proj.', week: live, playerPoints: pp, asOf: Y.syncedAt, ...(inProgress ? { inProgress } : {}),
         ...(Wk.clock ? { clock: Wk.clock } : {}), ...(Wk.box ? { box: Wk.box } : {}),
         // Wk.hurt / Wk.back (addLiveProj, ESPN's play-by-play): players who left their game, and ones who returned.
         ...(Wk.hurt ? { hurt: Wk.hurt, back: Wk.back || [], hurtNote: Wk.hurtNote || {} } : {}),
         // hurtV (Dec 20, 2026): the spread a hurt player's maybe-return adds to each team's PROJ, for the win odds.
         hurtV: Object.fromEntries(inWeek(live).filter(m => Wk.teams[m].liveV > 0).map(m => [m, Wk.teams[m].liveV])),
         scores: Object.fromEntries(inWeek(live).map(m => [m, [Wk.teams[m].pts, Wk.teams[m].live ?? Wk.teams[m].proj]])) };
+      S.live.status = own || (weekStarted(S) ? 'Live' : 'Preview');
     }
   } else if (S.live && Y.weeks[S.live.week]?.status == 'postevent' && full(S.live.week)) S.live = null;
   // Between playoff weeks nothing is live and nobody moves season.js on: the next playoff week Yahoo has
@@ -681,7 +683,14 @@ export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, 
 // Yahoo's games where it has them (playoffBracket), else the games the rules set up (quarterfinals 3 v 6 and
 // 4 v 5; the semifinals reseed, the top seed left playing the lowest; 7 v 10 and 8 v 9; then the
 // Championship and the Toilet Bowl), with { ph: text } where a team isn't known yet. Returns
-// [{ w, live, byes: [m], games: [{ label, a, b, sa, sb, winner, pa }] }] in each week's order (the title
+// Has the live week kicked off? Yahoo opens the week days earlier, and until a game starts the site says
+// Preview, never Live (Matt, Dec 23, 2026).
+export function weekStarted(season) {
+  const L = season?.live;
+  return !!L && (Object.keys(L.playerPoints || {}).length > 0 || Object.values(L.scores || {}).some(s => s[0] > 0));
+}
+// on: the live week has kicked off, for the "live" labels (live itself is also true before kickoff).
+// [{ w, live, on, byes: [m], games: [{ label, a, b, sa, sb, winner, pa }] }] in each week's order (the title
 // side first, by its best seed): sa and sb are final scores, else the live week's points so far; pa is
 // a's chance to win, from odds(w, a, b, live) when given, for a game still to finish with both teams known.
 // null before the regular season is over.
@@ -707,7 +716,7 @@ export function bracketPlan(season, BR = playoffBracket(season), odds = null) {
     wk[W[2]] = [G('Championship', sw[0] || { ph: 'Semifinal winner' }, sw[1] || { ph: 'Semifinal winner' }), G('Toilet Bowl', cl[0] || { ph: 'Consolation loser' }, cl[1] || { ph: 'Consolation loser' })]; }
   const top = x => Math.min(...[x.a, x.b].map(m => typeof m == 'string' ? sd[m] : 99)), low = x => ['Toilet Bowl', 'Consolation', '7th place'].includes(x.label) ? 1 : 0;
   return W.map(w => { const live = season.live?.week == w && !BR.weeks[w]?.every(g => g.winner), lv = live ? season.live.scores || {} : {};
-    return { w, live, byes: w == R + 1 ? Object.keys(sd).filter(m => sd[m] <= 2).sort(bySd) : [],
+    return { w, live, on: live && weekStarted(season), byes: w == R + 1 ? Object.keys(sd).filter(m => sd[m] <= 2).sort(bySd) : [],
       games: [...wk[w]].sort((x, y) => low(x) - low(y) || top(x) - top(y)).map(x => { const g = x.g, known = typeof x.a == 'string' && typeof x.b == 'string';
         return { label: x.label, a: x.a, b: x.b, sa: g?.sa ?? lv[x.a]?.[0] ?? null, sb: g?.sb ?? lv[x.b]?.[0] ?? null, winner: g?.winner || null,
           pa: known && !g?.winner && odds ? odds(w, x.a, x.b, live) ?? null : null }; }) }; });
