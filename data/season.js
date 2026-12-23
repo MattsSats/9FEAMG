@@ -447,7 +447,7 @@ window.SEASON = {
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
-  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02', 14: '2026-12-10' },
+  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02', 14: '2026-12-10', 16: '2026-12-23' },
   // The Booth's picks, made with the previews: [pick, win % when picked], one per matchup in schedule
   // order. The win % is check.js's "Win odds" line before kickoff. The site grades them once the week is
   // final and keeps the season record.
@@ -460,7 +460,8 @@ window.SEASON = {
     11: [['Andy', 53], ['Jerger', 66], ['Mr. G', 53], ['Kurt', 56], ['Colin', 56]],
     12: [['Matt', 59], ['Jerger', 57], ['Tony', 75], ['Mr. G', 59], ['Andy', 57]],
     13: [['Matt', 89], ['Colin', 58], ['Jerger', 64], ['Tony', 72], ['Mr. G', 69]],
-    14: [['Matt', 61], ['Tony', 64], ['Mr. G', 53], ['Colin', 67], ['Andy', 57]]
+    14: [['Matt', 61], ['Tony', 64], ['Mr. G', 53], ['Colin', 67], ['Andy', 57]],
+    16: [, ['Tony', 40], , ['Andy', 66]] // the semifinals only
   },
   // Jerger's weekly preview picks ("the experts"): one name per matchup in schedule order, graded
   // like the Booth's (Matt, Oct 20, 2026; Jerger agreed). Only the pick goes here; the write-up stays private.
@@ -495,6 +496,12 @@ window.SEASON = {
     ]
   },
   boothPreview: {
+    // Week 16: the two semifinals only, written by Claude at Matt's request (Wed Dec 23, after waivers) from a hand-built
+    // fact sheet (Yahoo read Wed 7:57 AM), two graders. Line i is still matchup i: the empty slots are the other three games.
+    16: [
+      , ['Tony', 'Pablo just knocked out the reigning champ and now gets Tony, who went from 2–12 last season to 12–2 this season. That turnaround took Tony a whole year. Pablo needs one win to make it a footnote.', '2026-12-23T08:07-06:00'],
+      , ['Andy', 'Andy beat Colin twice this season, and the third meeting is for a spot in the title game. Andy cut Waddle on December 12. Colin added Waddle on December 20, won a playoff game, and cut Waddle on December 23. They finally agree on something.', '2026-12-23T08:07-06:00']
+    ],
     // Week 14: written by Claude at Matt's request (Thu Dec 10, before MIN @ NE) from the fact sheet (Yahoo read
     // Thu 3:01 PM, ESPN 3:03 PM, check.js win and playoff odds), one grader. Every pair met in Week 5.
     14: [

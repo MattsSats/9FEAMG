@@ -1063,7 +1063,7 @@ class Component extends DCLogic {
       const tag = pk && label == 'Preview' ? `Pick: ${pk[0]} ${pk[1]}%` : graded ? `Pick: ${pk[0]}` : label == 'Post-SNF' ? when : '';
       return { crests: pair.map(m => ({ m, init: INIT[m], color: col(m) })), matchup: pair.join(' vs '),
         text: line[1] + (c ? ' *' : ''), label: tag, mark: graded ? (hit ? '✓' : '✗') : '', markColor: hit ? 'var(--pos)' : 'var(--neg)', draft: c };
-    });
+    }).filter(Boolean); // a week can leave some games without a line
     // Same order as the matchup cards: the featured one, then the rest.
     const cardOrder = hasWeek ? [hero, ...matchups].map(x => x.a.m) : [];
     const slotOf = b => { const i = cardOrder.findIndex(m => b.crests.some(c => c.m == m)); return i < 0 ? 99 : i; };

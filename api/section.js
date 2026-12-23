@@ -237,10 +237,10 @@ function matchupOf(season, st, wk, aSlug, bSlug, rosters) {
   const pickColor = !pk || live ? C.accentInk : winner == pk[0] ? C.pos : C.neg;
   // A finished week shows its recap line; otherwise the preview, labelled with the day it was
   // written so its projections don't read as a mistake next to the live numbers.
-  const recap = !live && (season.booth?.[wk] || []).find(([m]) => m == A.m || m == B.m);
+  const recap = !live && (season.booth?.[wk] || []).find(l => l && (l[0] == A.m || l[0] == B.m));
   // The Post-SNF line (Sunday, after the night game) is newer than the preview, so it wins.
-  const snf = (season.boothSnf?.[wk] || []).find(([m]) => m == A.m || m == B.m);
-  const pre = snf || (season.boothPreview?.[wk] || []).find(([m]) => m == A.m || m == B.m);
+  const snf = (season.boothSnf?.[wk] || []).find(l => l && (l[0] == A.m || l[0] == B.m));
+  const pre = snf || (season.boothPreview?.[wk] || []).find(l => l && (l[0] == A.m || l[0] == B.m));
   const line = recap || pre, booth = line ? line[1] + (line[3] == 'claude' ? ' *' : '') : '';
   const preAt = pre?.[2] || (!snf && season.boothPreviewAt?.[wk] ? season.boothPreviewAt[wk] + 'T12:00:00-05:00' : null);
   const preDay = preAt ? new Date(preAt).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' }) : '';
@@ -499,7 +499,7 @@ function boothOf(season) {
   const at = lines.map(l => l[2]).filter(Boolean).sort().at(-1) || (label == 'Preview' && season.boothPreviewAt?.[wk] ? season.boothPreviewAt[wk] + 'T12:00:00-05:00' : null);
   const o = { timeZone: 'America/Chicago' }, d = at ? new Date(at) : null;
   const when = !d ? '' : d.toLocaleDateString('en-US', { ...o, weekday: 'short' }) + (label == 'Post-SNF' ? ' ' + d.toLocaleTimeString('en-US', { ...o, hour: 'numeric', minute: '2-digit' }) : '');
-  const rows = lines.map((l, i) => ({ pair: (season.schedule[wk]?.[i] || [l[0]]).map(m => look[m]).filter(Boolean), text: l[1] + (l[3] == 'claude' ? ' *' : '') }));
+  const rows = lines.map((l, i) => ({ pair: (season.schedule[wk]?.[i] || [l[0]]).map(m => look[m]).filter(Boolean), text: l[1] + (l[3] == 'claude' ? ' *' : '') })).filter(Boolean); // a week can leave some games without a line
   return { wk, label, when, rows };
 }
 
