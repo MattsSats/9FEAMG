@@ -24,6 +24,7 @@
 import fs from 'fs';
 import vm from 'vm';
 import { rosterJumps } from '../api/_shared.js';
+import { espnPlayers } from '../api/_espn.js';
 
 const SEASON = 'data/season.js', dry = process.argv.includes('--dry-run');
 const src = fs.readFileSync(SEASON, 'utf8'), box = { window: {} };
@@ -64,11 +65,8 @@ const PW = wArg > 0 ? +process.argv[wArg + 1] : +Y?.currentWeek > RS ? +Y.curren
 if (PW > RS) {
   const key = n => String(n || '').toLowerCase().replace(/\s*d\/st$/, '').replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z0-9]/g, '');
   const feed = async scoring => {
-    const filter = { players: { filterSlotIds: { value: [0, 2, 4, 6, 16, 17] }, filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: [`11${S.year}${PW}`] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 2000 } };
-    const r = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${S.year}/segments/0/leaguedefaults/${scoring}?view=kona_player_info`, { headers: { 'x-fantasy-filter': JSON.stringify(filter), accept: 'application/json' } });
-    if (!r.ok) throw new Error(`ESPN ${r.status}`);
     const m = new Map(), POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE' };
-    for (const { player: p } of (await r.json()).players || []) { const st = (p.stats || []).find(x => x.statSourceId == 1 && x.scoringPeriodId == PW && x.seasonId == S.year);
+    for (const p of await espnPlayers(S.year, PW, scoring)) { const st = (p.stats || []).find(x => x.statSourceId == 1 && x.scoringPeriodId == PW && x.seasonId == S.year);
       if (POS[p.defaultPositionId] && st?.appliedTotal != null) (m.get(key(p.fullName)) || m.set(key(p.fullName), []).get(key(p.fullName))).push({ pos: POS[p.defaultPositionId], pts: st.appliedTotal }); }
     return m;
   };

@@ -12,6 +12,7 @@
 // managers holds each team's FAAB left and moves from Yahoo (Matt, Oct 30, 2026: injuries, moves and
 // FAAB come from the API, so nothing needs the Yahoo website sign-in).
 import { loadSeasonFile } from '../_parlays.js';
+import { espnPlayers } from '../_espn.js';
 import { accessToken, writeAuth, readData, writeData, writeJson, yahoo, merge, list, num, teamManager, dataOrigin, isAdmin, isCron, keyForm, TEAMS, STATUS_PATH } from '../_yahoo.js';
 
 export async function findLeague(token, auth) {
@@ -120,11 +121,8 @@ async function espnWeekProj(season, w) {
   if (c?.w == w && Date.now() - c.at < 30 * 60e3) return c.get;
   const POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF' };
   const feed = async scoring => {
-    const filter = { players: { filterSlotIds: { value: [0, 2, 4, 6, 16, 17] }, filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: [`11${season}${w}`] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 2000 } };
-    const r = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${season}/segments/0/leaguedefaults/${scoring}?view=kona_player_info`, { headers: { 'x-fantasy-filter': JSON.stringify(filter), accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`ESPN ${r.status}`);
     const m = new Map();
-    for (const { player: p } of (await r.json()).players || []) {
+    for (const p of await espnPlayers(season, w, scoring, 8000)) {
       const st = (p.stats || []).find(x => x.statSourceId == 1 && x.scoringPeriodId == w && x.seasonId == +season), k = espnKey(p.fullName);
       if (POS[p.defaultPositionId] && st?.appliedTotal != null) (m.get(k) || m.set(k, []).get(k)).push({ pos: POS[p.defaultPositionId], pts: st.appliedTotal });
     }

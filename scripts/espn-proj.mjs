@@ -15,6 +15,7 @@ import fs from 'fs';
 import vm from 'vm';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { espnPlayers } from '../api/_espn.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'uploads', '9feamg-rosters.json'), dry = process.argv.includes('--dry-run');
@@ -26,12 +27,8 @@ if (!year || !wk) throw new Error('season.js needs year and the rosters file nee
 // ESPN position ids: 1 QB, 2 RB, 3 WR, 4 TE, 5 K, 16 D/ST.
 const POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF' };
 async function feed(scoring) {
-  const filter = { players: { filterSlotIds: { value: [0, 2, 4, 6, 16, 17] }, filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: [`11${year}${wk}`] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 2000 } };
-  const r = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${year}/segments/0/leaguedefaults/${scoring}?view=kona_player_info`,
-    { headers: { 'x-fantasy-filter': JSON.stringify(filter), accept: 'application/json' } });
-  if (!r.ok) throw new Error(`ESPN ${r.status}`);
   const out = new Map();
-  for (const { player: p } of (await r.json()).players || []) {
+  for (const p of await espnPlayers(year, wk, scoring)) {
     const s = (p.stats || []).find(x => x.statSourceId == 1 && x.scoringPeriodId == wk && x.seasonId == year);
     if (POS[p.defaultPositionId] && s?.appliedTotal != null) (out.get(key(p.fullName)) || out.set(key(p.fullName), []).get(key(p.fullName))).push({ pos: POS[p.defaultPositionId], pts: s.appliedTotal });
   }
