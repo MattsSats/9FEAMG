@@ -160,7 +160,8 @@ export const RETURN_ODDS = { hurt: 0.5, p: 0.75, q: 0.35, d: 0.15, out: 0 };
 const playerKey = (name, nfl) => { const w = String(name).split(' '); return injKey(nfl, w[0], w.slice(1).join(' ')); };
 // leftGame: season.js live.leftGame, { 'Brock Bowers': '2026-11-15T16:05-06:00' }: players Matt reported leaving
 // their game before ESPN logged it (Nov 15, 2026). Each counts as out from that time unless ESPN logs a later
-// note saying he returned.
+// note saying he returned. A report from before his team's kickoff this week is an old one and is ignored
+// (Dec 25, 2026: Bowers's from Week 10 still had him out in Week 16).
 export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
   if (wk.status != 'midevent' || !wk.box) return;
   try {
@@ -169,7 +170,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     if (ros?.teams) lastGood.ros = ros; else ros = lastGood.ros;
     if (sb?.events && sb.week?.number == w) lastGood.sb = { at: Date.now(), w, sb }; else sb = lastGood.sb?.w == w ? lastGood.sb.sb : null;
     if (!sb) return;
-    const left = {}, playing = [], started = [], clock = {};
+    const left = {}, playing = [], started = [], clock = {}, kick = {};
     for (const e of sb.events || []) {
       const s = e.status, st = s.type.state, share = st == 'pre' ? 1 : st == 'post' ? 0 : Math.max(0, ((4 - s.period) * 900 + (s.clock || 0)) / 3600);
       // Each team's game on ESPN's clock (Nov 15, 2026), for the lineup sheet's progress bars:
@@ -178,7 +179,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
       for (const c of e.competitions[0].competitors) {
         const t = c.team.abbreviation.toUpperCase(), names = t == 'WSH' ? [t, 'WAS'] : [t];
         left[t] = share;
-        for (const n of names) clock[n] = g;
+        for (const n of names) { clock[n] = g; kick[n] = Date.parse(e.date); }
         // For mergeYahoo (Nov 8, 2026): teams on the field now show Live instead of Final, and a
         // player whose game has started counts at his points even at 0.
         if (st == 'in') playing.push(...names);
@@ -200,7 +201,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     // wk.back: players whose latest note says they returned (counted in full even if Yahoo tagged them O).
     const rows = [...Object.values(wk.box), ...Object.values(wk.byes || {})].flatMap(t => [...t.starters, ...t.bench]);
     const stateOf = r => { const n = notes[playerKey(r[1], r[2])], man = Date.parse(leftGame?.[r[1]]);
-      return man && (!n || man >= n.at) ? 'out' : n?.s; };
+      return man >= kick[String(r[2]).toUpperCase()] && (!n || man >= n.at) ? 'out' : n?.s; };
     // wk.hurtNote: each one's latest note ('hurt', 'p', 'q', 'd', 'out'), for the sheet's label and RETURN_ODDS.
     const noteOf = {}; for (const r of rows) { const s = stateOf(r); if (s && s != 'back') noteOf[r[1]] = s; }
     wk.hurt = Object.keys(noteOf); wk.hurtNote = noteOf;

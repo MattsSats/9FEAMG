@@ -519,19 +519,24 @@ export function mergeYahoo(S, Y) {
   // A week counts once Yahoo has every team in it: all of them in the regular season; in the playoffs
   // (the weeks after R), every team in that week's games, since byes and the eliminated sit out.
   const inWeek = w => w > R ? (Y.weeks[w].matchups || []).flat() : S.managers.map(x => x.m);
-  const full = w => inWeek(w).length > 0 && inWeek(w).every(m => Y.weeks[w].teams?.[m]);
+  // The page merges twice (/api/league, then /api/live with just the current week). Each playoff week keeps
+  // when it was read (at), and an older read never replaces a newer one's status, games or scores.
+  const stale = w => S.playoffs?.weeks?.[w]?.at > Y.syncedAt;
+  const full = w => !stale(w) && inWeek(w).length > 0 && inWeek(w).every(m => Y.weeks[w].teams?.[m]);
   S = { ...S, schedule: { ...S.schedule }, scores: Object.fromEntries(S.managers.map(x => [x.m, [...(S.scores[x.m] || [])]])) };
   // The playoffs (Matt, Oct 31, 2026) come from Yahoo alone: each playoff week's games go in the schedule,
   // with their kinds and, once final, their scores (season.scores stays the regular season), plus
   // Yahoo's seeds once it has them. playoffBracket labels the games and works out the places.
-  const PO = { weeks: {}, scores: {} };
+  // Weeks, scores, byes and seeds from an earlier merge stay (Dec 25, 2026: the live read's one week wiped
+  // Week 15's results, and an eliminated team had title odds).
+  const P0 = S.playoffs, PO = { weeks: { ...P0?.weeks }, scores: { ...P0?.scores }, ...(P0?.byes ? { byes: { ...P0.byes } } : {}) };
   for (const w of ws) {
     const Wk = Y.weeks[w];
     if (!full(w)) continue;
     if (w > R) {
       S.schedule[w] = Wk.matchups;
-      PO.weeks[w] = { status: Wk.status, kinds: Wk.kinds || Wk.matchups.map(() => 'playoffs') };
-      if (Wk.status == 'postevent') PO.scores[w] = Object.fromEntries(inWeek(w).map(m => [m, Wk.teams[m].pts]));
+      PO.weeks[w] = { status: Wk.status, at: Y.syncedAt, kinds: Wk.kinds || Wk.matchups.map(() => 'playoffs') };
+      if (Wk.status == 'postevent') PO.scores[w] = Object.fromEntries(inWeek(w).map(m => [m, Wk.teams[m].pts])); else delete PO.scores[w];
       // The teams with no game that week (byeScores): [points, on-pace PROJ or null], for Gameday's Byes card.
       if (Wk.byes && Object.keys(Wk.byes).length) (PO.byes ||= {})[w] = Object.fromEntries(Object.entries(Wk.byes).map(([m, b]) => [m, [b.pts, Wk.status == 'midevent' ? b.live ?? null : null]]));
       continue;
@@ -539,7 +544,7 @@ export function mergeYahoo(S, Y) {
     if (!S.schedule[w] && Wk.matchups?.length == S.managers.length / 2) S.schedule[w] = Wk.matchups;
     if (Wk.status == 'postevent') for (const x of S.managers) { const a = S.scores[x.m]; if (a.length >= w - 1) a[w - 1] = Wk.teams[x.m].pts; }
   }
-  const seeds = S.managers.every(x => Y.managers?.[x.m]?.seed) ? Object.fromEntries(S.managers.map(x => [x.m, Y.managers[x.m].seed])) : null;
+  const seeds = S.managers.every(x => Y.managers?.[x.m]?.seed) ? Object.fromEntries(S.managers.map(x => [x.m, Y.managers[x.m].seed])) : P0?.seeds || null;
   if (Object.keys(PO.weeks).length || seeds) S.playoffs = { ...PO, seeds };
   const live = ws.find(w => Y.weeks[w].status == 'midevent' && full(w));
   if (live) {
