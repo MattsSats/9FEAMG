@@ -159,8 +159,9 @@ window.SEASON = {
     },
     inProgress: [],
     // Players Matt reported leaving their game before ESPN's play-by-play logged it (Yahoo name: when, Central).
-    // Counted at their points from then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
-    leftGame: { 'Brock Bowers': '2026-11-15T16:04-06:00' },
+    // e.g. { 'Brock Bowers': '2026-11-15T16:04-06:00' }. Counted at their points from
+    // then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
+    leftGame: {},
     sheetNote: 'Yahoo as of Fri 3:51 PM CT. Orange = points so far; the rest are projections.'
   },
 
