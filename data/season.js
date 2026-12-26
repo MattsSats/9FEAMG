@@ -107,9 +107,9 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-25T15:51:00-06:00',
+    asOf: '2026-12-26T05:10:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Fri Dec 25, 3:51 PM CT.
+    // Yahoo API (/api/league) as of Sat Dec 26, 5:10 AM CT.
     scores: {
       Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
       Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
@@ -162,7 +162,7 @@ window.SEASON = {
     // e.g. { 'Brock Bowers': '2026-11-15T16:04-06:00' }. Counted at their points from
     // then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: {},
-    sheetNote: 'Yahoo as of Fri 3:51 PM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Sat 5:10 AM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
