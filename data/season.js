@@ -464,7 +464,7 @@ window.SEASON = {
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
-  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02', 14: '2026-12-10', 16: '2026-12-23' },
+  boothPreviewAt: { 5: '2026-10-07', 6: '2026-10-15', 7: '2026-10-21', 8: '2026-10-29', 9: '2026-11-04', 10: '2026-11-12', 11: '2026-11-18', 12: '2026-11-25', 13: '2026-12-02', 14: '2026-12-10', 16: '2026-12-23', 17: '2026-12-29' },
   // The Booth's picks, made with the previews: [pick, win % when picked], one per matchup in schedule
   // order. The win % is check.js's "Win odds" line before kickoff. The site grades them once the week is
   // final and keeps the season record.
@@ -478,7 +478,8 @@ window.SEASON = {
     12: [['Matt', 59], ['Jerger', 57], ['Tony', 75], ['Mr. G', 59], ['Andy', 57]],
     13: [['Matt', 89], ['Colin', 58], ['Jerger', 64], ['Tony', 72], ['Mr. G', 69]],
     14: [['Matt', 61], ['Tony', 64], ['Mr. G', 53], ['Colin', 67], ['Andy', 57]],
-    16: [, ['Tony', 40], , ['Andy', 66]] // the semifinals only
+    16: [, ['Tony', 40], , ['Andy', 66]], // the semifinals only
+    17: [['Andy', 55], ['Kurt', 66], ['Pablo', 69], ['Matt', 64]]
   },
   // Jerger's weekly preview picks ("the experts"): one name per matchup in schedule order, graded
   // like the Booth's (Matt, Oct 20, 2026; Jerger agreed). Only the pick goes here; the write-up stays private.
@@ -513,6 +514,13 @@ window.SEASON = {
     ]
   },
   boothPreview: {
+    // Week 17: written by Claude at Matt's request (Tue Dec 29), league history from data/history.json.
+    17: [
+      ['Andy', 'Andy lost last season’s final by 29.06. Tony needed seven seasons to reach one. They split two games this season, so the tiebreaker comes with somebody’s first title.', '2026-12-29T08:47-06:00'],
+      ['Kurt', 'Neither Kurt nor DLin has ever finished 7th, and one of them is about to. Kurt finished 9th the last two seasons, so even 8th is a step up. DLin has finished 8th or 9th in four of six seasons, so 8th would be tradition.', '2026-12-29T08:47-06:00'],
+      ['Pablo', 'Last season’s 3rd-place game went to Colin by 1.94, and this is the rematch. Pablo won their last meeting by 43.16. Other rivalries play for the title. This one has a standing reservation for third.', '2026-12-29T08:47-06:00'],
+      ['Mr. G', 'Mr. G won the league in 2021 and finished last in 2025, the only manager ever to do both. Matt won it in 2023 and has never finished last. The Toilet Bowl loser finishes last: Matt would be joining Mr. G’s club, and Mr. G would be renewing.', '2026-12-29T08:47-06:00']
+    ],
     // Week 16: the two semifinals only, written by Claude at Matt's request (Wed Dec 23, after waivers) from a hand-built
     // fact sheet (Yahoo read Wed 7:57 AM), two graders. Line i is still matchup i: the empty slots are the other three games.
     16: [
