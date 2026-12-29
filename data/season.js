@@ -107,9 +107,9 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-28T00:02:00-06:00',
+    asOf: '2026-12-28T23:43:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Mon Dec 28, 12:02 AM CT.
+    // Yahoo API (/api/league) as of Mon Dec 28, 11:43 PM CT.
     scores: {
       Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
       Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
@@ -162,7 +162,7 @@ window.SEASON = {
     // e.g. { 'Brock Bowers': '2026-11-15T16:04-06:00' }. Counted at their points from
     // then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: {},
-    sheetNote: 'Yahoo as of Mon 12:02 AM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Mon 11:43 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
@@ -300,6 +300,15 @@ window.SEASON = {
         'Sat 3:30 PM · CIN @ IND', 'Sat 7:00 PM · WAS @ MIN', 'Sun 12:00 PM · TB @ ATL', 'Sun 12:00 PM · LAC @ MIA',
         'Sun 12:00 PM · ARI @ NO', 'Sun 12:00 PM · NE @ NYJ', 'Sun 12:00 PM · CAR @ PIT', 'Sun 12:00 PM · CLE @ BAL',
         'Sun 3:05 PM · TEN @ LV', 'Sun 3:25 PM · SF @ KC', 'Sun 7:20 PM · JAX @ DAL', 'Mon 7:15 PM · NYG @ DET'
+      ],
+      byes: []
+    },
+    17: {
+      games: [
+        'Thu 7:15 PM · BAL @ CIN', 'Sat 3:30 PM · WAS @ JAX', 'Sat 7:00 PM · KC @ LAC', 'Sun 12:00 PM · NO @ ATL',
+        'Sun 12:00 PM · IND @ CLE', 'Sun 12:00 PM · NYG @ DAL', 'Sun 12:00 PM · PIT @ TEN', 'Sun 12:00 PM · BUF @ MIA',
+        'Sun 12:00 PM · MIN @ NYJ', 'Sun 12:00 PM · LAR @ TB', 'Sun 12:00 PM · SEA @ CAR', 'Sun 3:05 PM · LV @ ARI',
+        'Sun 3:25 PM · DET @ CHI', 'Sun 3:25 PM · PHI @ SF', 'Sun 7:20 PM · DEN @ NE', 'Mon 7:15 PM · HOU @ GB'
       ],
       byes: []
     }
