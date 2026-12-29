@@ -454,6 +454,13 @@ window.SEASON = {
     15: [
       ['Colin', 'Colin added Waddle 26 minutes before kickoff Sunday, and Waddle’s 8.90 helped beat Tristan by 6.78. The only other receiver on Colin’s roster still to play was Rice, whose 1.70 would have lost it by 0.42. Add No. 57 of Colin’s season bought a semifinal.', '2026-12-21T22:43-06:00'],
       ['Pablo', 'Pablo knocked out the reigning champ by 0.90. Nine more Kelce yards on Monday night would have tied it, and a tie sends Jerger through as the higher seed. Pablo’s team is called “He was #1,” and now it’s about Jerger.', '2026-12-21T22:43-06:00']
+    ],
+    16: [
+      ['Jerger', 'Jerger left Pat Bryant’s 22.10 and Braelon Allen’s 19.50 on the bench and still beat Tristan by 31.06 for fifth place. A week after losing by 0.90, Jerger had points to spare and nowhere to spend them.', '2026-12-29T08:38-06:00'],
+      ['Pablo', 'Tony is in the final by 6.64, and Pablo’s bench could have flipped it twice. Stroud for Caleb wins it by 0.02. Samaje Perine’s 30.10 for Breece Hall’s 7.00 wins it by 16.46. Pablo had two ways into the title game and started neither.', '2026-12-29T08:38-06:00'],
+      ['Kurt', 'Mr. G hung 177.82 on Kurt in Week 12, the best score anyone has had all season. This time Mr. G scored 60.40, a season low, lost to Kurt and landed in the Toilet Bowl. Kurt’s kicker, Cam Little, had 18.00, more than anyone Mr. G started.', '2026-12-29T08:38-06:00'],
+      ['Andy', 'Andy trailed by 17.14 going into Monday night. Gibbs erased that alone with 22.40 for the Lions, and Likely added 19.10 for the Giants. Colin had already lost to Andy twice this season, came back for a third opinion, and got the same one.', '2026-12-29T08:38-06:00'],
+      ['DLin', 'Matt has scored under 100 only twice this season, and DLin won both. The second, 73.16, sends Matt to the Toilet Bowl. DLin’s team is named Toilet Bowl King, and Matt is one loss from borrowing the name.', '2026-12-29T08:38-06:00']
     ]
   },
   // The day each week's previews were written; each line's own time (third field) wins when it has one.
