@@ -215,7 +215,7 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
     for (const [m, T, starters] of [...Object.keys(wk.teams).map(m => [m, wk.teams[m], wk.box[m]?.starters || []]), ...Object.entries(wk.byes || {}).map(([m, b]) => [m, b, b.starters || []])]) {
       const players = espnW ? [] : ros.teams?.find(t => t.name == m)?.players || [];
       if (!starters.length) continue;
-      let total = 0, vr = 0, known = true;
+      let total = 0, vr = 0, pre = 0, known = true;
       for (const [, name, nfl, pos, pts, , inj] of starters) {
         // Out: hurt mid-game per ESPN, or tagged O or IR by Yahoo unless ESPN says he returned. Counted at his points.
         const p = players.find(x => x.name == name), share = left[String(nfl).toUpperCase()] ?? 1;
@@ -227,11 +227,13 @@ export async function addLiveProj(wk, w, season, origin, leftGame = {}) {
         const ep = espnW ? espnW(name, pos == 'W/R/T' || pos == 'WRT' ? undefined : pos) : null;
         const proj = espnW ? (ep != null ? Math.max(0, ep) : null) : p?.proj > 0 ? p.proj : p?.espn > 0 ? p.espn : null;
         if (share > 0 && !out && proj == null) { known = false; break; }
+        // pre: the same projections before any of these games kicked off, where the title odds' change this week starts.
+        pre += (inj == 'O' || inj == 'IR') && (share == 1 || !pts) ? 0 : proj ?? (pts || 0);
         const rem = out || share == 1 || pos == 'DEF' ? 0 : (proj || 0) * share;
         total += out ? pts : share == 1 ? proj || 0 : pts + r * rem;
         vr += r * (1 - r) * rem * rem;
       }
-      if (known) { T.live = num(total); if (vr > 0) T.liveV = num(vr); }
+      if (known) { T.live = num(total); T.pre = num(pre); if (vr > 0) T.liveV = num(vr); }
     }
   } catch (e) { console.error('live projections:', e.message); }
 }

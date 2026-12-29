@@ -357,11 +357,11 @@ class Component extends DCLogic {
     return null;
   }
   // Title odds (bracketOdds, Matt, Dec 20, 2026), once per set of numbers, with the odds at the live week's
-  // kickoff (live: false) for the change so far this week.
+  // kickoff (kickoff: true) for the change so far this week.
   titleOdds() {
     if (!this.state.loaded || !BR || NF < RW) return null;
     const key = NF + '|' + this.sidesSig(this.state.rosters);
-    if (this.boMemo?.key != key) this.boMemo = { key, now: bracketOdds(D, { rosters: this.state.rosters }), prev: LIVE_STARTED && LW > RW ? bracketOdds(D, { live: false }) : null };
+    if (this.boMemo?.key != key) this.boMemo = { key, now: bracketOdds(D, { rosters: this.state.rosters }), prev: LIVE_STARTED && LW > RW ? bracketOdds(D, { kickoff: true }) : null };
     return this.boMemo;
   }
   // What the live week's odds start from, as a string: the odds are redone only when it changes.
@@ -1692,7 +1692,7 @@ class Component extends DCLogic {
     // Weekly scores: one column per regular-season week. Played weeks are shaded (darker = higher),
     // the live week shows current points, and future weeks are faint empty cells on desktop.
     // Phones show the weeks so far and fold the future into one "6–14" cell.
-    const total = D.regularSeasonWeeks, lastShown = LW ?? NF, restFrom = lastShown + 1;
+    const total = D.regularSeasonWeeks, lastShown = Math.min(LW ?? NF, total), restFrom = lastShown + 1;
     const restLabel = restFrom < total ? restFrom + '–' + total : restFrom == total ? 'W' + total : '';
     const weeksAll = [...Array(total).keys()].map(i => i + 1), fut = w => w > lastShown;
     const heatHead = weeksAll.map(w => ({ t: 'W' + w, cls: fut(w) ? 'heat-fut' : '', fg: w == LW ? 'var(--accentInk)' : 'inherit' }))
@@ -1785,9 +1785,11 @@ class Component extends DCLogic {
       rows: (srcAll ? teamAcq : teamAcq.slice(0, SRC_N)).map(a => ({ player: a.player, tag: howTag(a) + ' · ' + a.pos, wire: a.how != 'draft',
         tagFg: a.how == 'draft' ? 'var(--muted)' : 'var(--accentInk)', pts: a.started ? f2(a.started) : '—', starts: String(a.starts), bench: a.bench ? f2(a.bench) : '—' })),
       more: teamAcq.length > SRC_N, moreLabel: srcAll ? 'Show fewer ▴' : 'Show all ' + teamAcq.length + ' ▾', toggle: () => this.setState({ srcAll: !srcAll }) };
-    const pl = this.players(tm), lineupWeek = LW ?? NF + 1;
+    const pl = this.players(tm), lineupWeek = LW ?? (LASTDONE > NF ? LASTDONE : NF + 1), lineupBox = this.box(tm, lineupWeek);
+    // The live week's [points, PROJ]: a team with no playoff game that week has Yahoo's score for its lineup anyway (byes).
+    const [lnNow, lnProj] = !LW ? [] : LIVE.scores[tm] || PO?.byes?.[LW]?.[tm] || [];
     const lineupMsg = !S.loaded ? 'Loading rosters…' : !S.rosters ? 'Couldn’t load rosters. Try refreshing in a minute.'
-      : LW > RW && !opp(tm, LW) ? (LW == RW + 1 && BR?.seeds?.[tm] <= 2 ? `A Week ${LW} bye: the top two seeds skip the quarterfinals.` : `No game in Week ${LW}.`) : '';
+      : lineupWeek > RW && !opp(tm, lineupWeek) ? (lineupWeek == RW + 1 && BR?.seeds?.[tm] <= 2 ? `A Week ${lineupWeek} bye: the top two seeds skip the quarterfinals.` : `No game in Week ${lineupWeek}.`) : '';
     // Week by week (Matt, Nov 16, 2026): each final week's score as a bar, filled on a win, with a tick at the
     // opponent's score and a dashed mark at the league's average that week (regular season).
     const chartWks = logWeeks.filter(w => w != LW && opp(tm, w));
@@ -1812,12 +1814,12 @@ class Component extends DCLogic {
     const team = {
       m: tm, init: INIT[tm], color: col(tm), teamName: rt?.team ?? '', roast: roastOf(D, tm, NF), hasRoast: boothOn && !!roastOf(D, tm, NF),
       line: `${s.w}–${s.l} · ${ord(place)} place` + (NF ? ` · ${res[res.length - 1]}${k} streak` : ''),
-      lineupTitle: `${tm}’s Week ${lineupWeek} lineup`, proj: !LW ? '' : !LIVE_STARTED ? 'Proj ' + f2(PROJ[tm]) : (n => n == null ? 'Proj ' + f2(PROJ[tm]) : f2(n) == f2(PROJ[tm]) ? 'Now ' + f2(n) + ' · all games done' : 'Now ' + f2(n) + ' · proj ' + f2(PROJ[tm]))(LIVE.scores[tm]?.[0]),
+      lineupTitle: `${tm}’s Week ${lineupWeek} lineup`, proj: lnProj == null ? '' : !LIVE_STARTED || lnNow == null ? 'Proj ' + f2(lnProj) : f2(lnNow) == f2(lnProj) ? 'Now ' + f2(lnNow) + ' · all games done' : 'Now ' + f2(lnNow) + ' · proj ' + f2(lnProj),
       stats: [{ label: 'PF', value: f1(s.pf), sub: ord(pfRank) + ' in league' }, { label: 'PA', value: f1(s.pa), sub: paRankLabel(paRank, ST.length, ord) }, { label: 'Luck', value: sgn(s.luck), sub: 'W − xW', color: s.luck > 0 ? 'var(--pos)' : s.luck < 0 ? 'var(--neg)' : 'var(--ink)' }, { label: 'xW', value: s.xw.toFixed(2), sub: 'vs ' + s.w + ' real wins' }, { label: 'Max PF', value: maxOk ? f1(s.max) : '—', sub: maxOk ? ord(maxRank) + ' in league' : 'Best possible lineup' }, { label: 'Bench', value: maxOk ? f1(bn) : '—', sub: 'Points left sitting' }, { label: 'FAAB left', value: txOk ? '$' + (budget - spent[tm]) : '—', sub: 'of $' + budget }, { label: 'Adds', value: txOk ? String(adds[tm]) : '—', sub: 'This season' }].map(x => ({ color: 'var(--ink)', isLuck: x.label == 'Luck', isBench: x.label == 'Bench', ...x })),
       log, rest, hasRest: rest.length > 0, restSub, race, raceSwing, hasRace: !!race, hasRaceSwing: !!raceSwing, starters: this.starters(tm, lineupWeek), alerts: this.lineupAlerts(tm, lineupWeek).map(t => ({ t })), hasAlerts: this.lineupAlerts(tm, lineupWeek).length > 0,
-      bench: pl.filter(p => p.slot != 'starter').sort((a, b) => (a.slot == 'IR') - (b.slot == 'IR')).map(p => { const lp = LIVEPTS[p.name]; const v = lp ?? p.proj ?? p.projected ?? p.projections?.[lineupWeek] ?? PPROJ[p.name] ?? (lineupWeek == LW ? p.espn : null); return { slot: p.slot == 'IR' ? 'IR' : p.pos, name: p.name, meta: (p.nfl || '').toUpperCase() + (lp == null && p.slot != 'IR' && lineupWeek == LW ? this.preGame(p, lineupWeek) : '') + (lp == null && v != null && p.slot != 'IR' && !(lineupWeek == LW && (nflGame(p.nfl, lineupWeek) || onBye(p.nfl, lineupWeek))) ? ' · proj' : lp != null ? (PLAYING.has(p.name) ? ' · Live' : ' · Final') : ''), pts: p.slot == 'IR' ? '' : (v != null ? f2(+v) : '—') }; }),
+      bench: lineupBox ? this.boxPlayers(lineupBox.bench).map(p => ({ ...p, meta: p.meta.split(' · ')[0], slot: p.slot == 'BN' ? p.meta.split(' · ')[1] || 'BN' : p.slot })) : pl.filter(p => p.slot != 'starter').sort((a, b) => (a.slot == 'IR') - (b.slot == 'IR')).map(p => { const lp = LIVEPTS[p.name]; const v = lp ?? p.proj ?? p.projected ?? p.projections?.[lineupWeek] ?? PPROJ[p.name] ?? (lineupWeek == LW ? p.espn : null); return { slot: p.slot == 'IR' ? 'IR' : p.pos, name: p.name, meta: (p.nfl || '').toUpperCase() + (lp == null && p.slot != 'IR' && lineupWeek == LW ? this.preGame(p, lineupWeek) : '') + (lp == null && v != null && p.slot != 'IR' && !(lineupWeek == LW && (nflGame(p.nfl, lineupWeek) || onBye(p.nfl, lineupWeek))) ? ' · proj' : lp != null ? (PLAYING.has(p.name) ? ' · Live' : ' · Final') : ''), pts: p.slot == 'IR' ? '' : (v != null ? f2(+v) : '—') }; }),
       // Bench and IR counted apart ("BENCH · 6 · IR 1"): the IR slot isn't a bench spot.
-      benchCount: pl.filter(p => p.slot != 'starter' && p.slot != 'IR').length + (pl.some(p => p.slot == 'IR') ? ' · IR ' + pl.filter(p => p.slot == 'IR').length : ''), lineupMsg, hasLineup: !lineupMsg, src,
+      benchCount: ((n, ir) => n + (ir ? ' · IR ' + ir : ''))(...(lineupBox ? ['BN', 'IR'].map(k => lineupBox.bench.filter(r => r[0] == k).length) : [pl.filter(p => p.slot != 'starter' && p.slot != 'IR').length, pl.filter(p => p.slot == 'IR').length])), lineupMsg, hasLineup: !lineupMsg, src,
       chart, hasChart: chart.length > 0, chartMany: chart.length > 10, chartSub, awards: teamAwards, hasAwardsOn: !!seasonAw, hasTeamAwards: teamAwards.length > 0, noTeamAwards: !!seasonAw && !teamAwards.length,
       awardsSub: !seasonAw ? '' : teamAwards.length ? awardCount(teamAwards) + ' · through Week ' + seasonAw.through : 'Through Week ' + seasonAw.through,
       goAwards: () => { this.setState({ tab: 'Awards' }); window.scrollTo(0, 0); },

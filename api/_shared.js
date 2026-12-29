@@ -564,6 +564,9 @@ export function mergeYahoo(S, Y) {
         // Wk.hurt / Wk.back (addLiveProj, ESPN's play-by-play): players who left their game, and ones who returned.
         ...(Wk.hurt ? { hurt: Wk.hurt, back: Wk.back || [], hurtNote: Wk.hurtNote || {} } : {}),
         // hurtV (Dec 20, 2026): the spread a hurt player's maybe-return adds to each team's PROJ, for the win odds.
+        // pre (Dec 29, 2026): each team's projection before its games started, on the same footing as its PROJ
+        // (addLiveProj's pre; Yahoo's pregame number while PROJ is Yahoo's), for bracketOdds' kickoff odds.
+        pre: Object.fromEntries(inWeek(live).map(m => [m, (Wk.teams[m].live != null ? Wk.teams[m].pre : Wk.teams[m].proj) ?? null])),
         hurtV: Object.fromEntries(inWeek(live).filter(m => Wk.teams[m].liveV > 0).map(m => [m, Wk.teams[m].liveV])),
         scores: Object.fromEntries(inWeek(live).map(m => [m, [Wk.teams[m].pts, Wk.teams[m].live ?? Wk.teams[m].proj]])) };
       S.live.status = own || (weekStarted(S) ? 'Live' : 'Preview');
@@ -634,7 +637,16 @@ export function rosterJumps(season, rp, tx, { w, min = 15 } = {}) {
   const moved = new Set((tx || []).filter(t => t.manager && (parseCT(t.when, season.year)?.getTime() ?? 0) >= since).map(t => t.manager));
   return season.managers.map(x => x.m).filter(m => A[m] > 0 && B[m] > 0 && Math.abs(B[m] - A[m]) >= min && !moved.has(m)).map(m => ({ m, w, from: A[m], to: B[m] }));
 }
-export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, now = Date.now(), live = true } = {}) {
+// kickoff: the odds as the live week kicked off, for the change since: the same runs with every team at its
+// pregame projection (live.pre) and nothing played (Dec 29, 2026; it used season-long levels, so the change
+// showed a swing of 10 points before anyone had scored). null when the pregame projections aren't known.
+export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, now = Date.now(), live = true, kickoff = false } = {}) {
+  const scored = season.live?.scores;
+  if (kickoff) {
+    const P = season.live?.pre, ms = Object.keys(scored || {});
+    if (!ms.length || !ms.every(m => P?.[m] > 0)) return null;
+    season = { ...season, live: { week: season.live.week, scores: Object.fromEntries(ms.map(m => [m, [0, P[m]]])) } }; rosters = null;
+  }
   const BR = playoffBracket(season); if (!BR) return null;
   const R = season.regularSeasonWeeks || 14, P = season.playoffTeams || 6, MGR = season.managers.map(x => x.m), N = MGR.length, SC = season.scores;
   if (P != 6 || N != 10) return null;
@@ -648,7 +660,7 @@ export function bracketOdds(season, { sims = 20000, shrink = 5, rosters = null, 
   const SIDES = LW ? liveSides(season, rosters, now) : null;
   const liveOf = m => { if (!LW || !L.scores[m]) return null; const x = SIDES?.[m]; if (x) return [x.proj, Math.sqrt(sd * sd * x.left + x.iv)];
     const [p, pr] = L.scores[m]; if (!(pr > 0)) return [p || 0, 0]; return [pr, sd * Math.sqrt(Math.max(0, pr - (p || 0)) / pr)]; };
-  let rs = 20261220 + Math.round(MGR.reduce((t, m) => t + (L?.scores?.[m]?.[0] || 0) * 100, 0));
+  let rs = 20261220 + Math.round(MGR.reduce((t, m) => t + (scored?.[m]?.[0] || 0) * 100, 0));
   const rand = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const draw = (mu, s) => s ? mu + s * Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()) : mu;
   // A game in week w: Yahoo's result if it's final, else a draw. Returns the winner.
@@ -696,7 +708,7 @@ export function weekStarted(season) {
 }
 // on: the live week has kicked off, for the "live" labels (live itself is also true before kickoff).
 // [{ w, live, on, byes: [m], games: [{ label, a, b, sa, sb, winner, pa }] }] in each week's order (the title
-// side first, by its best seed): sa and sb are final scores, else the live week's points so far; pa is
+// side first, by its best seed): sa and sb are final scores, else the live week's points once it has kicked off; pa is
 // a's chance to win, from odds(w, a, b, live) when given, for a game still to finish with both teams known.
 // null before the regular season is over.
 export function bracketPlan(season, BR = playoffBracket(season), odds = null) {
@@ -720,8 +732,8 @@ export function bracketPlan(season, BR = playoffBracket(season), odds = null) {
   if (!wk[W[2]]) { const sw = wk[W[1]].filter(x => x.label == 'Semifinal').map(won).filter(Boolean).sort(bySd), cl = wk[W[1]].filter(x => x.label == 'Consolation').map(lost).filter(Boolean).sort(bySd);
     wk[W[2]] = [G('Championship', sw[0] || { ph: 'Semifinal winner' }, sw[1] || { ph: 'Semifinal winner' }), G('Toilet Bowl', cl[0] || { ph: 'Consolation loser' }, cl[1] || { ph: 'Consolation loser' })]; }
   const top = x => Math.min(...[x.a, x.b].map(m => typeof m == 'string' ? sd[m] : 99)), low = x => ['Toilet Bowl', 'Consolation', '7th place'].includes(x.label) ? 1 : 0;
-  return W.map(w => { const live = season.live?.week == w && !BR.weeks[w]?.every(g => g.winner), lv = live ? season.live.scores || {} : {};
-    return { w, live, on: live && weekStarted(season), byes: w == R + 1 ? Object.keys(sd).filter(m => sd[m] <= 2).sort(bySd) : [],
+  return W.map(w => { const live = season.live?.week == w && !BR.weeks[w]?.every(g => g.winner), on = live && weekStarted(season), lv = on ? season.live.scores || {} : {};
+    return { w, live, on, byes: w == R + 1 ? Object.keys(sd).filter(m => sd[m] <= 2).sort(bySd) : [],
       games: [...wk[w]].sort((x, y) => low(x) - low(y) || top(x) - top(y)).map(x => { const g = x.g, known = typeof x.a == 'string' && typeof x.b == 'string';
         return { label: x.label, a: x.a, b: x.b, sa: g?.sa ?? lv[x.a]?.[0] ?? null, sb: g?.sb ?? lv[x.b]?.[0] ?? null, winner: g?.winner || null,
           pa: known && !g?.winner && odds ? odds(w, x.a, x.b, live) ?? null : null }; }) }; });
