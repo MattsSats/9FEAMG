@@ -1078,14 +1078,16 @@ class Component extends DCLogic {
     const livePicks = !!LW && LW > NF && !!((D.boothPicks?.[LW] || []).length || (EP[LW] || []).some(Boolean));
     const pickWk = wk == LW && livePicks ? LW : pickWks.includes(wk) ? wk : pickWks.length ? pickWks[pickWks.length - 1] : livePicks ? LW : null;
     const pickMark = g => !g ? { pick: '—', mark: '', markColor: 'var(--muted)' } : { pick: g.pick, mark: !g.winner ? 'push' : g.hit ? '✓' : '✗', markColor: !g.winner ? 'var(--muted)' : g.hit ? 'var(--pos)' : 'var(--neg)' };
+    // A final playoff week's scores are in season.playoffs, not scores (like pickRecord; Dec 29, 2026).
+    const pickPO = pickWk ? D.playoffs?.scores?.[pickWk] : null;
     const pickRows = !pickWk ? [] : (D.schedule[pickWk] || []).map(([a, b], i) => {
-      if (pickWk > NF) {
+      if (pickWk > NF && !pickPO) {
         const plain = p => ({ pick: p || '—', mark: '', markColor: 'var(--muted)' });
         // A week in progress reads Live with the score now (Nov 15, 2026), not "not played yet".
         const ls = pickWk == LW && LIVE_STARTED ? [LIVE.scores[a]?.[0] ?? 0, LIVE.scores[b]?.[0] ?? 0] : null;
         return { won: a, init: INIT[a], color: col(a), vs: 'vs ' + b, beat: ls ? `Live · ${f2(ls[0])}–${f2(ls[1])}` : 'not played yet', booth: plain(D.boothPicks?.[pickWk]?.[i]?.[0]), experts: plain(EP[pickWk]?.[i]) };
       }
-      const sa = D.scores[a]?.[pickWk - 1], sb = D.scores[b]?.[pickWk - 1], won = sa >= sb ? a : b, lost = won == a ? b : a;
+      const sa = pickPO ? pickPO[a] : D.scores[a]?.[pickWk - 1], sb = pickPO ? pickPO[b] : D.scores[b]?.[pickWk - 1], won = sa >= sb ? a : b, lost = won == a ? b : a;
       const bg = PICKS.graded.find(g => g.wk == pickWk && g.i == i), xg = XPICKS.graded.find(g => g.wk == pickWk && g.i == i);
       return { won, init: INIT[won], color: col(won), vs: 'over ' + lost, beat: `${f2(Math.max(sa, sb))}–${f2(Math.min(sa, sb))}`, booth: pickMark(bg), experts: pickMark(xg) };
     });
