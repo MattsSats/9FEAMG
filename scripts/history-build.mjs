@@ -40,7 +40,7 @@ for (const s of H.seasons.filter(s => s.finished).sort((a, b) => a.season - b.se
     }
     out.forEach(t => alive.delete(t));
   }
-  const lineups = [], stars = [], fr = {}, pos = {};
+  const lineups = [], stars = [], fr = {}, pos = {}, ps = {};
   const regWeeks = new Set(weeks.filter(w => s.weeks[w].some(g => g.kind == 'regular')));
   // Only teams that played that week (a bye in the playoffs still has a roster).
   for (const w of weeks) for (const [tk, rows] of Object.entries(s.rosters[w] || {})) {
@@ -52,7 +52,7 @@ for (const s of H.seasons.filter(s => s.finished).sort((a, b) => a.season - b.se
       if (r[4] >= 30) stars.push([w, m, r[1], r[3], r[4]]);
       const k = r[1] + '|' + r[3] + '|' + m; fr[k] = (fr[k] || 0) + r[4];
       // Starter points by position, regular season (a flex counts as the player's own position).
-      if (regWeeks.has(w)) { const q = (pos[m + '|' + r[3]] ||= [0, 0]); q[0] += r[4]; q[1]++; }
+      if (regWeeks.has(w)) { const q = (pos[m + '|' + r[3]] ||= [0, 0]); q[0] += r[4]; q[1]++; const p = (ps[m + '|' + r[1]] ||= [0, 0]); p[0] += r[4]; p[1]++; }
     }
   }
   const franchise = Object.entries(fr).filter(([, v]) => v > 0).map(([k, v]) => [...k.split('|'), r2(v)]).sort((a, b) => b[3] - a[3]);
@@ -60,6 +60,8 @@ for (const s of H.seasons.filter(s => s.finished).sort((a, b) => a.season - b.se
     season: s.season, league: s.name, playoffTeams: s.numPlayoffTeams, playoffStart: s.playoffStartWeek,
     teams: s.teams.map(t => [who[t.teamKey], '', t.rank, t.seed, t.wins, t.losses, t.ties, r2(t.pf), r2(t.pa)]).sort((a, b) => a[2] - b[2]),
     games, lineups, stars, franchise,
+    // Regular-season starter points per player and team [m, player, points, starts], for draft value (Dec 19, 2026).
+    ps: Object.entries(ps).filter(([, [v]]) => v > 0).map(([k, [v, n]]) => [...k.split('|'), r2(v), n]),
     pos: Object.entries(pos).map(([k, [pts, n]]) => [...k.split('|'), r2(pts), n]),
     ...office(s, who)
   });
