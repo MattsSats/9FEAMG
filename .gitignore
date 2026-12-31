@@ -2,4 +2,4 @@
 node_modules/
 handoff/
 CLAUDE.md
-.env.local
+.env*
