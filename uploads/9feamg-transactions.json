@@ -1,5 +1,29 @@
 [
   {
+    "when": "Jan 1, 2:32 am",
+    "yahooTeam": "Definitely not a Boomer",
+    "manager": "Mr. G",
+    "action": "add",
+    "player": "Browns",
+    "nfl": "Cle",
+    "pos": "DEF",
+    "faab": "$30",
+    "via": "Waivers",
+    "notes": "Yahoo API Fri, Jan 1, 5:11 AM CT"
+  },
+  {
+    "when": "Jan 1, 2:32 am",
+    "yahooTeam": "Definitely not a Boomer",
+    "manager": "Mr. G",
+    "action": "drop",
+    "player": "Jets",
+    "nfl": "NYJ",
+    "pos": "DEF",
+    "faab": null,
+    "via": "Waivers",
+    "notes": "Yahoo API Fri, Jan 1, 5:11 AM CT"
+  },
+  {
     "when": "Dec 31, 5:27 pm",
     "yahooTeam": "11 Shots In",
     "manager": "Tony",
