@@ -132,10 +132,25 @@ if (AW) out.push(`Season awards (through Week ${AW.through}):` + AW.awards.map(a
 const pts = (n, w) => pointsOf(S, scores, n, w);
 out.push('Wire, this week: ' + wireOf(S, tx, pts, 'week').line);
 out.push('Wire, season:    ' + wireOf(S, tx, pts, 'season').line);
-if (LW) for (const t of RL.teams) {
-  const { bye, out: o, empty, noProj } = lineupIssues(S, t.players.filter(p => p.slot == 'starter'), LW, S.live.playerPoints || {});
-  const bits = [...bye.map(p => p.name + ' on bye'), ...o.map(p => p.name + ' Out'), ...(empty.length ? [empty.length + ' empty'] : []), ...(RL.week == LW ? noProj.map(p => p.name + ' no projection (Yahoo or ESPN)') : [])];
-  if (bits.length) out.push(`Alert, ${t.name}: ${bits.join(', ')}`);
+// Lineup alerts, with the week and the read they came from (Dec 31, 2026: they printed nothing when every lineup
+// was fine, and the rosters file says Week 14 all through the playoffs, so a run couldn't tell they were on
+// Week 17). Only teams with a game that week count. In the playoffs every lineup has to come from Yahoo.
+if (LW) {
+  const games = (S.schedule[LW] || []).flat(), inBox = m => [L, Y].some(d => d?.weeks?.[LW]?.box?.[m]);
+  const behind = !Y?.weeks && !L?.weeks && NF >= R, missing = LW > R ? games.filter(m => !inBox(m)) : [];
+  if (behind) warn.push(`Lineup alerts NOT checked: Yahoo couldn’t be read, and the rosters file stops at Week ${rosters.week}. Check the lineups in Yahoo or run this again.`);
+  else {
+    if (missing.length) warn.push(`Lineup alerts NOT checked for ${missing.join(', ')}: Yahoo sent no Week ${LW} lineup. Check them in Yahoo or run this again.`);
+    const alerts = [];
+    for (const t of RL.teams) {
+      if (!games.includes(t.name) || missing.includes(t.name)) continue;
+      const { bye, out: o, empty, noProj } = lineupIssues(S, t.players.filter(p => p.slot == 'starter'), LW, S.live.playerPoints || {});
+      const bits = [...bye.map(p => p.name + ' on bye'), ...o.map(p => p.name + ' Out'), ...(empty.length ? [empty.length + ' empty'] : []), ...(RL.week == LW ? noProj.map(p => p.name + ' no projection (Yahoo or ESPN)') : [])];
+      if (bits.length) alerts.push(`Alert, ${t.name}: ${bits.join(', ')}`);
+    }
+    const read = new Date(RL.asOf).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    out.push(`Lineup alerts, Week ${LW} (${games.length - missing.length} teams, lineups read ${read} CT): ${alerts.length || 'none'}`, ...alerts);
+  }
 }
 for (const p of S.parlays?.[LW] || []) { const s = parlayState(p); const f = parlayFair(p); out.push(`Ticket ${ticketSlug(LW, p)}: ${s.status}${s.priced ? ' ' + toAmerican(s.dec) : ''}${f ? ` (fair ${f.est ? '~' : ''}${toAmerican(f.dec)}${f.est ? ' est.' : ''}, book edge ${(f.edge * 100).toFixed(1)}%)` : ''}`); }
 
