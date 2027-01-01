@@ -85,7 +85,7 @@ window.SEASON = {
     12: { Tony: 123.16, Tristan: 113.89, Andy: 115.01, Matt: 120.55, Kurt: 82.27, Jerger: 115.36, 'Mr. G': 114.51, Colin: 109.3, DLin: 106.19, Pablo: 104.32 },
     13: { Tony: 134.2, Tristan: 114.96, Andy: 115.87, Matt: 126.37, Kurt: 107.65, Jerger: 114.26, 'Mr. G': 109.5, Colin: 113.59, DLin: 99.66, Pablo: 100.07 },
     14: { Tony: 123.48, Tristan: 117.24, Andy: 97.94, Matt: 127.6, Kurt: 112.51, Jerger: 113.79, 'Mr. G': 113.2, Colin: 116.38, DLin: 104.12, Pablo: 110.3 },
-    17: { Tony: 119.62, Tristan: 103.98, Andy: 121.58, Matt: 121.68, Kurt: 113.41, Jerger: 124.43, 'Mr. G': 105.59, Colin: 114.06, DLin: 98.83, Pablo: 108.92 }
+    17: { Tony: 122.02, Tristan: 104.1, Andy: 121.62, Matt: 113.61, Kurt: 114.01, Jerger: 124.41, 'Mr. G': 113.18, Colin: 114.12, DLin: 98.81, Pablo: 108.92 }
   },
 
   // Final scores (Yahoo, two decimals), one per completed week.
@@ -107,9 +107,9 @@ window.SEASON = {
     week: 14,
     status: 'Final · Monday PIT 9, JAX 27 · playoffs start Week 15',
     // When these numbers were pulled from Yahoo (Central); shows as "Scores as of Thu 10:19 PM".
-    asOf: '2026-12-30T09:24:00-06:00',
+    asOf: '2026-12-31T18:31:00-06:00',
     // [current points, projected final]
-    // Yahoo API (/api/league) as of Wed Dec 30, 9:24 AM CT.
+    // Yahoo API (/api/league) as of Thu Dec 31, 6:31 PM CT.
     scores: {
       Matt: [119.38, 121.21], Kurt: [98.78, 112.51],
       Tristan: [108.82, 115.82], Tony: [153.24, 123.44],
@@ -162,7 +162,7 @@ window.SEASON = {
     // e.g. { 'Brock Bowers': '2026-11-15T16:04-06:00' }. Counted at their points from
     // then, unless ESPN later says they returned (addLiveProj in api/yahoo/sync.js).
     leftGame: {},
-    sheetNote: 'Yahoo as of Wed 9:24 AM CT. Orange = points so far; the rest are projections.'
+    sheetNote: 'Yahoo as of Thu 6:31 PM CT. Orange = points so far; the rest are projections.'
   },
 
   // The NFL week: every game ('Sun 12:00 PM · CHI @ GB', kickoff Central, same form as parlay legs)
